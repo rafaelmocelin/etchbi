@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "title": "Units by site",
+  "as_of": "2026-01-03",
+  "columns": ["day", "site", "units"],
+  "rows": [
+    ["2026-01-01", "South", 0],
+    ["2026-01-02", "North", null],
+    ["2026-01-03", null, 4]
+  ],
+  "views": [
+    {"title": "Units recorded", "type": "number", "y": "units"},
+    {"title": "Units by site", "type": "bar", "x": "site", "y": "units"},
+    {"title": "Units over time", "type": "line", "x": "day", "y": "units"}
+  ]
+}

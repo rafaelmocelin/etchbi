@@ -1,0 +1,46 @@
+{
+  "_comment": "UX-006 Slice A item 2 — the canonical capability contract. The backend owns the policy (backend/permissions/resolver.py); this file is the authoritative statement of it that both languages read, exactly like shared/sse-events.json. Backend parity: backend/permissions/tests/test_capability_contract.py. Frontend parity: frontend/src/lib/__tests__/capabilities.test.ts. Order matters and mirrors the Capability enum.",
+  "capabilities": [
+    "manage_workspace",
+    "manage_connections",
+    "view_connections",
+    "manage_datasets",
+    "view_dataset",
+    "edit_semantic_layer",
+    "view_trace",
+    "chat_dataset",
+    "pin_create",
+    "dashboard_edit",
+    "dashboard_view",
+    "view_audit_log",
+    "view_operations",
+    "run_configurator"
+  ],
+  "roles": {
+    "admin": [
+      "manage_workspace",
+      "manage_connections",
+      "view_connections",
+      "manage_datasets",
+      "view_dataset",
+      "edit_semantic_layer",
+      "view_trace",
+        "chat_dataset",
+      "pin_create",
+      "dashboard_edit",
+      "dashboard_view",
+      "view_audit_log",
+      "view_operations",
+      "run_configurator"
+    ],
+    "member": [
+      "view_connections",
+      "view_dataset",
+      "chat_dataset",
+      "pin_create",
+      "dashboard_edit",
+      "dashboard_view"
+    ],
+    "viewer": ["view_connections", "view_dataset", "dashboard_view"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "events": [
+    "thinking_trace_entry",
+    "heartbeat",
+    "query_started",
+    "query_completed",
+    "query_failed",
+    "ask_clarification_started",
+    "prose_chunk",
+    "widget",
+    "follow_ups",
+    "dashboard_op_applied",
+    "done",
+    "error"
+  ]
+}

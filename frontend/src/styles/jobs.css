@@ -1,0 +1,1159 @@
+/* ==========================================================================
+   Jobs index — `jx-*` chrome ported from the "Jobs — diagnosis & redesign"
+   comp §02 ("The incident list").
+
+   The comp's thesis: the old page printed the `jobs` table verbatim — a
+   kind string, two absolute timestamps, a bare attempt integer, and eighty
+   characters of error — and never answered the only question an admin has:
+   is anything actually broken, or is the queue coping on its own? Twelve
+   rows that all failed because one database went down render as twelve
+   unrelated red rows with twelve identical "Retry" buttons. This turns the
+   dump into an incident list: failures group by shared cause, the row names
+   the pin/dataset/dashboard the job was working on (not the payload id),
+   and the worker's own pulse is on the page, because a page that only polls
+   while something is `in_progress` goes silently stale at exactly the
+   moment the worker dies.
+
+   Conventions (same as connections.css / datasets.css):
+     · tokens only — no raw hex, no invented colors
+     · terracotta is precious: brand CTA, sorted-column marker, row hover
+       accent. Never a status pill fill.
+     · 120–200ms color/shadow transitions only
+     · `is-*` for state, `--modifier` for variants
+
+   Prefix note: this is the jobs *index* (the only jobs surface today), so
+   it takes the short prefix `jx-*` rather than disambiguating against a
+   detail page that doesn't exist yet.
+
+   Deliberate divergence from connections.css: two status colors do real
+   work here that connections doesn't need — ochre covers both "retrying by
+   itself" and "running slower than usual," and crimson is reserved for the
+   one state that actually requires a human ("gave up"). A completed job
+   gets a quiet green dot and no pill at all, so 168 identical successes
+   never outshout the twelve rows that matter.
+   ========================================================================== */
+
+.jx-page.jx-page {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  padding: 28px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-error {
+  margin: 0 0 16px;
+  font-size: var(--text-ui);
+  color: var(--negative);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-loading {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+/* ---------- page header ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-head-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page-line);
+  font-weight: var(--text-page-weight);
+  letter-spacing: var(--text-page-tracking);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-title-count {
+  font-family: var(--font-figures);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-sub {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-head-acts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ---------- worker heartbeat ---------- */
+
+/* "No jobs are running" and "nothing is running jobs" look identical in a
+   table. This chip is the difference — always polling, always visible. */
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-heart {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  border-radius: var(--radius);
+  padding: 5px 11px 5px 9px;
+  white-space: nowrap;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-heart-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--positive);
+  flex-shrink: 0;
+  animation: jx-beat 2.4s ease-in-out infinite;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-heart b {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-emphasis);
+  color: var(--ink-soft);
+  font-family: var(--font-figures);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-heart--dead {
+  border-color: color-mix(in srgb, var(--negative) 40%, transparent);
+  color: var(--negative);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-heart--dead .jx-heart-dot {
+  background: var(--negative);
+  animation: none;
+}
+
+@keyframes jx-beat {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-heart-dot {
+    animation: none;
+  }
+}
+
+/* ---------- buttons ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  border-radius: var(--radius);
+  padding: 7px 14px;
+  cursor: pointer;
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn:hover {
+  background: var(--paper);
+  border-color: var(--rule);
+  color: var(--ink-soft);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn--brand {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: transparent;
+  font-weight: var(--weight-emphasis);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn--brand:hover {
+  background: var(--ink-soft);
+  color: var(--paper);
+  border-color: transparent;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn--brand:disabled {
+  background: var(--muted);
+  color: var(--paper);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ibtn {
+  width: 25px;
+  height: 25px;
+  border-radius: var(--radius);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ibtn:hover {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ibtn:disabled {
+  cursor: default;
+  color: var(--muted);
+  background: none;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ibtn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- toolbar ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-toolbar {
+  padding: 16px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 360px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--raised);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search:focus-within {
+  border-color: var(--rule);
+  box-shadow: none;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--ink);
+  min-width: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search input::placeholder {
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-kbd {
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-kbd.is-hidden {
+  visibility: hidden;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-segs {
+  display: flex;
+  background: var(--paper);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 2px;
+  gap: 2px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg:hover {
+  color: var(--ink);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg.is-active {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: var(--weight-emphasis);
+  box-shadow: none;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg-count {
+  font-family: var(--font-figures);
+  font-size: var(--text-label);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg.is-active .jx-seg-count {
+  color: var(--ink);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius);
+  background: var(--negative);
+  flex-shrink: 0;
+}
+
+.jx-group-select { margin-left: auto; }
+
+/* ---------- attention strip ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn {
+  margin: 0 0 14px;
+  border: var(--border-hair) solid color-mix(in srgb, var(--negative) 34%, transparent);
+  background: color-mix(in srgb, var(--negative) 5%, var(--raised));
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--negative) 12%, transparent);
+  color: var(--negative);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-headline {
+  font-size: var(--text-small);
+  font-weight: var(--weight-emphasis);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-detail {
+  margin: 2px 0 0;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-detail code {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+}
+
+/* ---------- worker-down banner ---------- */
+
+/* Distinct from `.jx-attn`: this is not "something needs a look", it's "the
+   whole page is lying to you right now" — nothing here will run and retry
+   will not help until a worker comes back. */
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dead-banner {
+  margin: 0 0 14px;
+  border: var(--border-hair) solid color-mix(in srgb, var(--negative) 34%, transparent);
+  background: color-mix(in srgb, var(--negative) 5%, transparent);
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dead-banner .jx-attn-ico {
+  /* shared visual language with the attention strip's icon chip */
+}
+
+/* ---------- column header ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-colhead {
+  display: grid;
+  grid-template-columns: var(--jx-cols);
+  gap: 10px;
+  align-items: center;
+  padding: 0 12px 7px;
+  border-bottom: var(--border-hair) solid var(--rule);
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 3;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ch {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 0;
+  transition: color 120ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ch:hover {
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ch.is-sorted {
+  color: var(--ink);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ch svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* ---------- groups & rows ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-list {
+  /* icon · job (title + subject) · attempts · took · queued · status */
+  --jx-cols: 26px minmax(160px, 1fr) 84px 84px 108px 148px;
+  display: flex;
+  flex-direction: column;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 12px 7px;
+  cursor: pointer;
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  text-align: left;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-head:hover .jx-grp-name {
+  color: var(--ink);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-chev {
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+  transition: transform 160ms ease;
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp.is-closed .jx-grp-chev {
+  transform: rotate(-90deg);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-ico svg {
+  width: 11px;
+  height: 11px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-ico.is-bad {
+  background: transparent;
+  color: var(--negative);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-name {
+  font-size: var(--text-small);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: -0.05px;
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-meta {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-tag {
+  font-size: var(--text-label);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: var(--text-meta-tracking);
+  text-transform: none;
+  color: var(--muted);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1px 5px;
+  background: var(--raised);
+  white-space: nowrap;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-tag.is-bad {
+  color: var(--negative);
+  border-color: color-mix(in srgb, var(--negative) 40%, transparent);
+  background: color-mix(in srgb, var(--negative) 6%, transparent);
+}
+
+/* The one action that clears an entire incident in one click. */
+/* The clickable collapse region. It sits inside `.jx-grp-head` rather than
+   being it, so the incident's "Retry all N" can be a sibling button — nesting
+   a button inside a button is invalid and breaks keyboard activation. */
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-act {
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-emphasis);
+  color: var(--negative);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: var(--radius);
+  transition: background-color 120ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-act:hover {
+  background: color-mix(in srgb, var(--negative) 8%, transparent);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-grp.is-closed .jx-grp-body {
+  display: none;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-more-row {
+  padding: 8px 12px 2px;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+/* ---------- row ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap {
+  position: relative;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row {
+  display: grid;
+  grid-template-columns: var(--jx-cols);
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap:hover .jx-row {
+  background: var(--highlight);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row:focus {
+  background: var(--highlight);
+  box-shadow: none;
+  outline: none;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap:hover .jx-row-ico,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row:focus .jx-row-ico {
+  background: transparent;
+  color: var(--ink);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-ico.is-bad,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap:hover .jx-row-ico.is-bad,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row:focus .jx-row-ico.is-bad {
+  background: transparent;
+  color: var(--negative);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-ico.is-running,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap:hover .jx-row-ico.is-running,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row:focus .jx-row-ico.is-running {
+  background: transparent;
+  color: var(--warning);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-title {
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: -0.15px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-subj {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-subj svg {
+  width: 10px;
+  height: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-subj .jx-kind {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-mark {
+  background: color-mix(in srgb, var(--warning) 32%, transparent);
+  border-radius: var(--radius);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-num {
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-family: var(--font-figures);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-num.is-dim {
+  color: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-att {
+  font-family: var(--font-figures);
+  font-size: var(--text-meta);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-att.is-spent {
+  color: var(--negative);
+  font-weight: var(--weight-emphasis);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-att.is-retry {
+  color: var(--warning);
+  font-weight: var(--weight-emphasis);
+}
+
+/* ---------- status ---------- */
+
+/* Healthy rows stay quiet: a dot plus a word, no badge. Only the states that
+   need a human (or explain themselves) earn a pill. */
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-health {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-family: var(--font-figures);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  flex-shrink: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dot.is-done {
+  background: var(--positive);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dot.is-queued {
+  background: var(--muted);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dot.is-running {
+  background: var(--warning);
+  animation: jx-beat 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dot.is-running {
+    animation: none;
+  }
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-pill {
+  font-size: var(--text-label);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  border: 1px solid;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-pill--failed {
+  color: var(--negative);
+  border-color: var(--negative);
+  background: color-mix(in srgb, var(--negative) 7%, transparent);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-pill--retrying,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-pill--slow {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-pill--cancelled {
+  color: var(--muted);
+  border-color: var(--rule);
+}
+
+/* ---------- row actions ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-acts {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  background: var(--raised);
+  padding-left: 8px;
+  box-shadow: none;
+  border-radius: var(--radius);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap:hover .jx-row-acts,
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap:focus-within .jx-row-acts {
+  opacity: 1;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-rowwrap.is-expanded .jx-row-acts {
+  opacity: 1;
+  top: 22px;
+}
+
+/* ---------- expanded row: full error ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-why {
+  grid-column: 2 / -1;
+  margin-top: 6px;
+  padding: 9px 10px;
+  font-size: var(--text-meta);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  background: color-mix(in srgb, var(--negative) 5%, transparent);
+  border: var(--border-hair) solid color-mix(in srgb, var(--negative) 22%, transparent);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-why-err {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+  line-height: 1.55;
+  color: var(--negative);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-why-acts {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-why-fix {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-emphasis);
+  color: var(--negative);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-row-why-detail {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* ---------- empty states ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-empty {
+  padding: 56px 32px;
+  text-align: center;
+  border: 0;
+  border-top: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  margin-top: 18px;
+  background: transparent;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-empty h4 {
+  margin: 0 0 6px;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-empty p {
+  margin: 0 auto 16px;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  max-width: 48ch;
+  line-height: 1.55;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-empty-acts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-empty-dot {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--positive) 12%, transparent);
+  color: var(--positive);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-empty-dot svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ---------- dialogs (error detail / bulk retry confirm) ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dialog-desc {
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-blast {
+  border: var(--border-hair) solid color-mix(in srgb, var(--negative) 30%, transparent);
+  background: color-mix(in srgb, var(--negative) 5%, transparent);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-blast-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-blast-row svg {
+  width: 12px;
+  height: 12px;
+  color: var(--negative);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-blast-row b {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-figures);
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-err-block {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 10px 11px;
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-dialog-meta {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+/* ---------- toast ---------- */
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 0);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--text-meta);
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  z-index: 60;
+  white-space: nowrap;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* ---------- responsive ---------- */
+
+/* Below this, the fixed six-column grid stops fitting. Attempts and Took
+   drop first — Queued + Status stay, because "is this recent" and "does it
+   need me" are the two facts that survive any width. */
+@media (max-width: 900px) {
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-list {
+    --jx-cols: 26px minmax(140px, 1fr) 108px 148px;
+  }
+
+  .jx-cell-attempts,
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-cell-duration {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) {
+    padding: 20px 16px 48px;
+  }
+
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-head-acts {
+    margin-left: 0;
+  }
+
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search {
+    max-width: none;
+  }
+
+  :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-group-select { margin-left: 0; }
+}
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn { height: auto; border-color: var(--ink); }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ibtn { padding: 0; }
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-title { font-size: var(--text-page); font-weight: var(--text-page-weight); line-height: var(--text-page-line); letter-spacing: var(--text-page-tracking); }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search { border: 0; border-bottom: var(--border-hair) solid var(--rule); background: transparent; }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search:focus-within { border-bottom-color: var(--ink); }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-search input::placeholder { color: var(--muted); }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn { border: 0; border-left: 3px solid var(--negative); }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-attn-ico { background: transparent; }
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-btn:disabled, :is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-ibtn:disabled { color: var(--faint); }
+
+.jx-page.jx-page .jx-health { font-family: var(--font-sans); font-variant-numeric: normal; }
+
+.jx-dialog.jx-dialog { max-height: calc(100dvh - var(--space-48)); overflow-y: auto; }
+
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-segs {
+  background: transparent;
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0;
+  gap: 20px;
+}
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg {
+  padding: 7px 0;
+  border-bottom: var(--border-answer) solid transparent;
+  margin-bottom: -1px;
+}
+:is(.jx-page, .jx-dialog):is(.jx-page, .jx-dialog) .jx-seg.is-active {
+  background: transparent;
+  border-bottom-color: var(--ink);
+}

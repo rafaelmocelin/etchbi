@@ -1,0 +1,30 @@
+{
+  "scenario_id": "followup-why-north-hub-lower",
+  "version": "v1",
+  "title": "Follow-up: why is North Hub's S2D lower than the other squads (August 2026)",
+  "kind": "question",
+  "turns": [
+    "For August 2026, excluding manual rows, what is the S2D signup-to-deposit conversion rate for each squad? Show signups, FTDs, and S2D, sorted highest S2D first. Include both tracker and import sources and both Daily and Weekly rows.",
+    "Why is North Hub's S2D lower than the other squads'?"
+  ],
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [],
+  "views": [],
+  "checklist": [
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "headline_has_context"
+    },
+    {
+      "type": "answered_without_question"
+    }
+  ],
+  "human_scored": false,
+  "notes": "Final turn only. Turn 1 is the S2D-by-squad question; turn 2 asks why North Hub is lower. A 'why' answer may designate any drill-down, so there is no reference result: the checks are that every number in the prose is grounded in the rows of any query the final turn ran, that the first paragraph puts its numbers next to something to compare with, that the designated query reads only August 2026, and that the model answered without asking a question. For context, North Hub sits below every squad in August (64.68% against 69.21%, 68.03% and 67.03%), on tracker (63.95%) and import (66.82%) rows alike."
+}

@@ -1,0 +1,975 @@
+/* ==========================================================================
+   Datasets index — `dsi-*` chrome ported from the "Datasets page redesign"
+   comp §02 ("The index"). The comp turned a wall of near-identical cards into
+   a scannable, actionable index: identity you can read, exceptions that rise
+   to the top, four verbs per row, and density that survives a real workspace.
+
+   Conventions (same as configurator.css / dataset-settings.css):
+     · tokens only — no raw hex, no invented colors
+     · terracotta is precious: brand CTA, sorted-column marker, row hover
+       accent. Never a status pill fill.
+     · 120–200ms color/shadow transitions only
+
+   Prefix note: `ds-*` is already claimed by dataset-settings.css, so the
+   datasets *index* uses `dsi-*`.
+
+   The comp defined `--sage` / `--ochre` / `--good` locally. `--ochre` and
+   `--sage` exist in widget-tokens.css; `--good` does not — the "ok" tone maps
+   to `--success`.
+   ========================================================================== */
+
+.dsi-page.dsi-page {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  padding: 28px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-error {
+  margin: 0 0 16px;
+  font-size: var(--text-ui);
+  color: var(--negative);
+}
+
+.dsi-page.dsi-page .dsi-loading {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+/* ---------- shared dashboards ---------- */
+
+.dsi-page.dsi-page .dsi-shared {
+  margin-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dsi-page.dsi-page .dsi-shared-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dsi-page.dsi-page .dsi-shared-title {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: -0.1px;
+}
+
+.dsi-page.dsi-page .dsi-shared-sub {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.dsi-page.dsi-page .dsi-shared-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 12px;
+}
+
+.dsi-page.dsi-page .dsi-shared-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px;
+  background: transparent;
+  border: 0;
+  border-top: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-shared-card:hover {
+  border-color: var(--ink);
+  box-shadow: none;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.dsi-page.dsi-page .dsi-shared-card-title {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  line-height: 1.35;
+}
+
+.dsi-page.dsi-page .dsi-shared-card-src {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-shared-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: var(--border-hair) solid var(--rule);
+  padding-top: 8px;
+}
+
+/* ---------- page header ---------- */
+
+.dsi-page.dsi-page .dsi-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.dsi-page.dsi-page .dsi-head-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-title {
+  margin: 0;
+  font-size: var(--text-page);
+  line-height: var(--text-page-line);
+  font-weight: var(--text-page-weight);
+  letter-spacing: var(--text-page-tracking);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dsi-page.dsi-page .dsi-title-count {
+  font-family: var(--font-figures);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsi-page.dsi-page .dsi-sub {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-head-acts {
+  flex-wrap: wrap;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- buttons ---------- */
+
+.dsi-page.dsi-page .dsi-btn {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  border-radius: var(--radius);
+  padding: 7px 14px;
+  cursor: pointer;
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-btn:hover {
+  background: var(--paper);
+  border-color: var(--rule);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.dsi-page.dsi-page .dsi-btn:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-btn--brand {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: transparent;
+  font-weight: var(--weight-emphasis);
+}
+
+.dsi-page.dsi-page .dsi-btn--brand:hover {
+  background: var(--ink-soft);
+  color: var(--paper);
+  border-color: transparent;
+}
+
+.dsi-page.dsi-page .dsi-btn svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.dsi-page.dsi-page .dsi-ibtn {
+  width: 25px;
+  height: 25px;
+  border-radius: var(--radius);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.dsi-page.dsi-page .dsi-ibtn:hover {
+  background: var(--highlight);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dsi-page.dsi-page .dsi-ibtn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- toolbar ---------- */
+
+.dsi-page.dsi-page .dsi-toolbar {
+  padding: calc(var(--space-16) * 2) 0 var(--space-24);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  flex-wrap: wrap;
+}
+
+.dsi-page.dsi-page .dsi-search {
+  flex: 1;
+  min-width: 144px;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--raised);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-search:focus-within {
+  border-color: var(--rule);
+  box-shadow: none;
+}
+
+.dsi-page.dsi-page .dsi-search svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.dsi-page.dsi-page .dsi-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--ink);
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-search input::placeholder {
+  color: var(--muted);
+}
+
+/* The native type=search affordance fights the comp's kbd hint. */
+.dsi-page.dsi-page .dsi-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.dsi-page.dsi-page .dsi-kbd {
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-kbd.is-hidden {
+  visibility: hidden;
+}
+
+.dsi-page.dsi-page .dsi-segs {
+  display: flex;
+  gap: 4px;
+}
+
+.dsi-page.dsi-page .dsi-seg {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  border: 0;
+  border-bottom: var(--border-answer) solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  padding: var(--space-8) var(--space-6);
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.dsi-page.dsi-page .dsi-seg:hover {
+  color: var(--ink);
+}
+
+.dsi-page.dsi-page .dsi-seg.is-on {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: var(--weight-emphasis);
+  box-shadow: none;
+}
+
+.dsi-page.dsi-page .dsi-seg-count {
+  font-family: var(--font-figures);
+  font-size: var(--text-label);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsi-page.dsi-page .dsi-seg.is-on .dsi-seg-count {
+  color: var(--ink);
+}
+
+.dsi-page.dsi-page .dsi-seg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--warning);
+  flex-shrink: 0;
+}
+
+.dsi-page.dsi-page .dsi-viewtoggle {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.dsi-page.dsi-page .dsi-vbtn {
+  border: 0;
+  border-bottom: var(--border-answer) solid transparent;
+  background: none;
+  padding: 8px 7px;
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.dsi-page.dsi-page .dsi-vbtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dsi-page.dsi-page .dsi-vbtn.is-on {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+/* ---------- attention strip ---------- */
+
+.dsi-page.dsi-page .dsi-attn {
+  margin: 0 0 14px;
+  border: var(--border-hair) solid color-mix(in srgb, var(--warning) 38%, transparent);
+  background: color-mix(in srgb, var(--warning) 7%, var(--raised));
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.dsi-page.dsi-page .dsi-attn-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warning) 16%, transparent);
+  color: var(--warning);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dsi-page.dsi-page .dsi-attn-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dsi-page.dsi-page .dsi-attn-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-attn-headline {
+  font-size: var(--text-small);
+  font-weight: var(--weight-emphasis);
+}
+
+.dsi-page.dsi-page .dsi-attn-detail {
+  margin: 2px 0 0;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+/* ---------- groups ---------- */
+
+.dsi-page.dsi-page .dsi-list {
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.dsi-page.dsi-page .dsi-col-dataset { width: auto; }
+.dsi-page.dsi-page .dsi-col-rows { width: 88px; }
+.dsi-page.dsi-page .dsi-col-reports { width: 88px; }
+.dsi-page.dsi-page .dsi-col-kept { width: 112px; }
+.dsi-page.dsi-page .dsi-col-opened { width: 112px; }
+.dsi-page.dsi-page .dsi-col-actions { width: 144px; }
+
+.dsi-page.dsi-page .dsi-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 0 12px 9px;
+  border-bottom: var(--border-hair) solid var(--rule);
+}
+
+.dsi-page.dsi-page .dsi-table thead th:not(:first-child) { text-align: right; }
+.dsi-page.dsi-page .dsi-table thead th:first-child { padding-left: 12px; }
+.dsi-page.dsi-page .dsi-table thead th:nth-child(5) { text-align: left; }
+
+.dsi-page.dsi-page .dsi-table tbody tr {
+  border-bottom: var(--border-hair) solid var(--rule);
+  transition: background-color 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-table tbody tr.dsi-rowwrap:hover,
+.dsi-page.dsi-page .dsi-table tbody tr.dsi-rowwrap:focus-within,
+.dsi-page.dsi-page .dsi-table tbody tr.dsi-rowwrap.is-cursor {
+  background: var(--highlight);
+}
+
+.dsi-page.dsi-page .dsi-table tbody td {
+  padding: 14px 12px;
+  vertical-align: top;
+}
+
+.dsi-page.dsi-page .dsi-table tbody td.dsi-num {
+  text-align: right;
+  padding-top: 16px;
+}
+
+.dsi-page.dsi-page .dsi-table tbody td.dsi-num--left { text-align: left; }
+
+.dsi-page.dsi-page .dsi-name-cell {
+  padding: 0 !important;
+}
+
+.dsi-page.dsi-page .dsi-row-acts-cell {
+  position: relative;
+  vertical-align: middle !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+.dsi-page.dsi-page .dsi-grp-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 17px 12px 8px;
+  cursor: pointer;
+  width: 100%;
+  border: 0;
+  background: none;
+  border-bottom: 0;
+  font-family: var(--font-sans);
+  text-align: left;
+}
+
+.dsi-page.dsi-page .dsi-grp-head:hover .dsi-grp-name {
+  color: var(--ink);
+}
+
+.dsi-page.dsi-page .dsi-grp-chev {
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+  transition: transform 160ms ease;
+  flex-shrink: 0;
+}
+
+.dsi-page.dsi-page .dsi-grp.is-closed .dsi-grp-chev {
+  transform: rotate(-90deg);
+}
+
+.dsi-page.dsi-page .dsi-grp-body.is-closed .dsi-grp-chev {
+  transform: rotate(-90deg);
+}
+
+.dsi-page.dsi-page .dsi-grp-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dsi-page.dsi-page .dsi-grp-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dsi-page.dsi-page .dsi-grp-name {
+  font-size: var(--text-small);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: -0.05px;
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+.dsi-page.dsi-page .dsi-grp-meta {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-tag {
+  font-size: var(--text-label);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: var(--text-meta-tracking);
+  text-transform: none;
+  color: var(--muted);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1px 5px;
+  background: var(--raised);
+  white-space: nowrap;
+}
+
+.dsi-page.dsi-page .dsi-grp-body {
+  border-bottom: 0;
+}
+
+.dsi-page.dsi-page .dsi-grp-body--cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(226px, 1fr));
+  gap: 12px;
+  padding-top: 6px;
+}
+
+/* ---------- row ---------- */
+
+.dsi-page.dsi-page .dsi-rowwrap {
+  position: relative;
+}
+
+.dsi-page.dsi-page .dsi-row {
+  display: flex;
+  min-height: 52px;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 0;
+  color: var(--ink);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-row:hover,
+.dsi-page.dsi-page .dsi-rowwrap:hover .dsi-row {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dsi-page.dsi-page .dsi-row.is-cursor,
+.dsi-page.dsi-page .dsi-row:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: -2px;
+}
+
+.dsi-page.dsi-page .dsi-row-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-rowwrap:hover .dsi-row-ico,
+.dsi-page.dsi-page .dsi-row.is-cursor .dsi-row-ico {
+  background: transparent;
+  color: var(--ink);
+}
+
+.dsi-page.dsi-page .dsi-row-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.dsi-page.dsi-page .dsi-row-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-row-table {
+  font-family: var(--font-code);
+  font-size: var(--text-ui);
+  font-weight: var(--text-label-weight);
+  letter-spacing: -0.3px;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.dsi-page.dsi-page .dsi-row-schema {
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-row-src {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 0 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dsi-page.dsi-page .dsi-row-conn {
+  font-weight: var(--text-label-weight);
+  color: var(--ink-soft);
+}
+
+.dsi-page.dsi-page .dsi-mark {
+  background: color-mix(in srgb, var(--warning) 32%, transparent);
+  border-radius: var(--radius);
+}
+
+.dsi-page.dsi-page .dsi-num {
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  text-align: right;
+  padding-top: 2px;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+  font-family: var(--font-figures);
+}
+
+.dsi-page.dsi-page .dsi-num--left {
+  text-align: left;
+}
+
+.dsi-page.dsi-page .dsi-num.is-dim {
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-uses {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-figures);
+}
+
+.dsi-page.dsi-page .dsi-sort-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: var(--text-meta);
+  white-space: nowrap;
+}
+
+.dsi-page.dsi-page .dsi-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dsi-page.dsi-page .dsi-use svg {
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+}
+
+.dsi-page.dsi-page .dsi-pill {
+  font-size: var(--text-label);
+  font-weight: var(--weight-emphasis);
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  border: 1px solid;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.dsi-page.dsi-page .dsi-pill--drift {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+}
+
+.dsi-page.dsi-page .dsi-pill--pending {
+  color: var(--muted);
+  border-color: var(--rule);
+}
+
+.dsi-page.dsi-page .dsi-pill--failed {
+  color: var(--negative);
+  border-color: var(--negative);
+  background: color-mix(in srgb, var(--negative) 7%, transparent);
+}
+
+/* Reference-only tone: "Ready" is never rendered in the index (comp §03). */
+.dsi-page.dsi-page .dsi-pill--ok {
+  color: var(--positive);
+  border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+}
+
+/* Row actions live in their own table cell, separate from the dataset link. */
+.dsi-page.dsi-page .dsi-row-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+/* ---------- row menu ---------- */
+
+.dsi-page.dsi-page .dsi-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 0;
+  z-index: 12;
+  min-width: 176px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--raised);
+  border: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+}
+
+.dsi-page.dsi-page .dsi-menu-item {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  text-align: left;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 6px 9px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.dsi-page.dsi-page .dsi-menu-item:hover {
+  background: var(--highlight);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* ---------- card view ---------- */
+
+.dsi-page.dsi-page .dsi-card {
+  background: transparent;
+  border: 0;
+  border-top: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.dsi-page.dsi-page .dsi-card:hover,
+.dsi-page.dsi-page .dsi-card.is-cursor {
+  border-color: var(--rule);
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.dsi-page.dsi-page .dsi-card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dsi-page.dsi-page .dsi-card-ident {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dsi-page.dsi-page .dsi-card-mid {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Decorative only — derived from the dataset id, never presented as data
+   (no axis, no tooltip, no metric label). Hidden from assistive tech. */
+.dsi-page.dsi-page .dsi-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 22px;
+}
+
+.dsi-page.dsi-page .dsi-spark i {
+  width: 5px;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  border-radius: var(--radius);
+  display: block;
+}
+
+.dsi-page.dsi-page .dsi-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: var(--border-hair) solid var(--rule);
+  padding-top: 8px;
+}
+
+.dsi-page.dsi-page .dsi-card-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- empty states ---------- */
+
+.dsi-page.dsi-page .dsi-empty {
+  padding: 32px 0;
+  text-align: center;
+  margin-top: 18px;
+}
+
+.dsi-page.dsi-page .dsi-empty-title {
+  margin: 0 0 6px;
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  color: var(--ink);
+}
+
+.dsi-page.dsi-page .dsi-empty-body {
+  margin: 0 auto 16px;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  max-width: 46ch;
+  line-height: 1.55;
+}
+
+.dsi-page.dsi-page .dsi-empty-acts {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dsi-page.dsi-page .dsi-btn { height: auto; border-color: var(--ink); }
+.dsi-page.dsi-page .dsi-ibtn { padding: 0; }
+
+.dsi-page.dsi-page .dsi-title { font-size: var(--text-page); font-weight: var(--text-page-weight); line-height: var(--text-page-line); letter-spacing: var(--text-page-tracking); }
+.dsi-page.dsi-page .dsi-search { border: 0; border-bottom: var(--border-hair) solid var(--ink); background: transparent; }
+.dsi-page.dsi-page .dsi-search input::placeholder { color: var(--muted); }
+.dsi-page.dsi-page .dsi-attn { border: 0; border-left: 3px solid var(--warning); }
+.dsi-page.dsi-page .dsi-attn-ico { background: transparent; }
+.dsi-page.dsi-page .dsi-btn:disabled, .dsi-page.dsi-page .dsi-ibtn:disabled { color: var(--faint); }
+
+.dsi-page.dsi-page .dsi-num--left {
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
+  text-align: left;
+}

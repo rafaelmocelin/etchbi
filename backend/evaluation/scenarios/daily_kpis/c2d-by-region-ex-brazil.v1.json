@@ -1,0 +1,106 @@
+{
+  "scenario_id": "c2d-by-region-ex-brazil",
+  "version": "v1",
+  "title": "Click-to-deposit rate by region (excluding Brazil) August 2026",
+  "kind": "question",
+  "prompt": "For August 2026, excluding manual rows, what is the click-to-deposit rate (FTDs divided by clicks) for each region except Brazil, highest first?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "c2d_by_region_ex_brazil",
+      "reference_sql": "SELECT region, round(sum(ftd)::numeric / nullif(sum(clicks), 0), 6) AS c2d FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual AND region <> 'Brazil' GROUP BY region ORDER BY c2d DESC",
+      "rows": [
+        {
+          "region": "Ireland",
+          "c2d": 0.117445
+        },
+        {
+          "region": "Switzerland",
+          "c2d": 0.11606
+        },
+        {
+          "region": "United Kingdom",
+          "c2d": 0.109994
+        },
+        {
+          "region": "Austria",
+          "c2d": 0.109977
+        },
+        {
+          "region": "Netherlands",
+          "c2d": 0.109804
+        },
+        {
+          "region": "Germany",
+          "c2d": 0.109123
+        },
+        {
+          "region": "Sweden",
+          "c2d": 0.101709
+        },
+        {
+          "region": "Spain",
+          "c2d": 0.099896
+        },
+        {
+          "region": "Finland",
+          "c2d": 0.099542
+        },
+        {
+          "region": "Denmark",
+          "c2d": 0.09852
+        },
+        {
+          "region": "Norway",
+          "c2d": 0.097093
+        },
+        {
+          "region": "Mexico",
+          "c2d": 0.092343
+        }
+      ],
+      "key_column": "region",
+      "value_columns": [
+        "c2d"
+      ],
+      "ratio_columns": [
+        "c2d"
+      ],
+      "ordered": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "row_count",
+      "n": 12
+    },
+    {
+      "type": "row_order",
+      "column": "c2d",
+      "direction": "desc"
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "12 regions excluding Brazil: Ireland (11.74%) down to Mexico (9.23%).",
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  }
+}

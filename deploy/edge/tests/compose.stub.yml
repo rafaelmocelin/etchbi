@@ -1,0 +1,18 @@
+# Test-only base file: replaces the api with the synthetic stub so the real
+# edge overlay can run without an EtchBI installation, database or data.
+# Paths resolve against the project directory, deploy/ (see run.sh).
+
+services:
+  api:
+    image: ${ETCHBI_EDGE_TEST_PYTHON_IMAGE:-python:3.13-alpine@sha256:8451adc2cf05f2fb0c76ef80e3a9f9b6866b1d20137f6d39e9dc955c41cb7f56}
+    command: ["python", "-I", "/stub/stub_api.py"]
+    volumes:
+      - ./edge/tests:/stub:ro
+    ports:
+      - target: 8000
+        published: "${ETCHBI_PORT:-8000}"
+        host_ip: "${ETCHBI_BIND_HOST:-127.0.0.1}"
+
+  worker:
+    image: ${ETCHBI_EDGE_TEST_PYTHON_IMAGE:-python:3.13-alpine@sha256:8451adc2cf05f2fb0c76ef80e3a9f9b6866b1d20137f6d39e9dc955c41cb7f56}
+    command: ["sleep", "infinity"]

@@ -1,0 +1,15 @@
+{
+  "scenario_id": "q04-weekly-signups-aug-vs-jul",
+  "version": "v1",
+  "title": "A trend against the previous period",
+  "kind": "question",
+  "prompt": "How do August's weekly signups compare with July's?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "checklist": [],
+  "human_scored": true,
+  "notes": "What a great answer gives the reader: Each week of August against July's weeks, readable as one story; which weeks were up or down."
+}

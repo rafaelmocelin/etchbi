@@ -1,0 +1,59 @@
+# Optional TLS edge for a shared EtchBI installation. See deploy/edge/README.md.
+#
+#   docker compose -f deploy/docker-compose.yml -f deploy/edge/compose.edge.yml up -d
+#
+# The edge publishes HTTPS and an HTTP redirect. The api keeps its port on the
+# host loopback only, whatever ETCHBI_BIND_HOST says, and the edge reaches it
+# over the Compose network.
+
+services:
+  api:
+    ports: !override
+      - target: 8000
+        published: "${ETCHBI_PORT:-8000}"
+        host_ip: 127.0.0.1
+    environment:
+      ETCHBI_COOKIE_SECURE: "true"
+      ETCHBI_PUBLIC_APP_URL: ${ETCHBI_EDGE_PUBLIC_ORIGIN:?Set ETCHBI_EDGE_PUBLIC_ORIGIN, for example https://etchbi.example.com}
+
+  worker:
+    environment:
+      ETCHBI_COOKIE_SECURE: "true"
+      ETCHBI_PUBLIC_APP_URL: ${ETCHBI_EDGE_PUBLIC_ORIGIN:?Set ETCHBI_EDGE_PUBLIC_ORIGIN}
+
+  edge:
+    image: ${ETCHBI_EDGE_IMAGE:-nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce}
+    depends_on:
+      api:
+        condition: service_started
+        restart: true
+    environment:
+      NGINX_ENVSUBST_FILTER: ^ETCHBI_EDGE_
+      ETCHBI_EDGE_PUBLIC_ORIGIN: ${ETCHBI_EDGE_PUBLIC_ORIGIN:?Set ETCHBI_EDGE_PUBLIC_ORIGIN}
+      ETCHBI_EDGE_SERVER_NAME: ${ETCHBI_EDGE_SERVER_NAME:-_}
+      ETCHBI_EDGE_UPSTREAM: ${ETCHBI_EDGE_UPSTREAM:-api:8000}
+      # Per client address, across all email addresses.
+      ETCHBI_EDGE_CLIENT_RATE: ${ETCHBI_EDGE_CLIENT_RATE:-10r/m}
+      ETCHBI_EDGE_CLIENT_BURST: ${ETCHBI_EDGE_CLIENT_BURST:-10}
+      # Every client together.
+      ETCHBI_EDGE_TOTAL_RATE: ${ETCHBI_EDGE_TOTAL_RATE:-60r/m}
+      ETCHBI_EDGE_TOTAL_BURST: ${ETCHBI_EDGE_TOTAL_BURST:-30}
+      ETCHBI_EDGE_RETRY_AFTER: ${ETCHBI_EDGE_RETRY_AFTER:-60}
+      ETCHBI_EDGE_HSTS_SECONDS: ${ETCHBI_EDGE_HSTS_SECONDS:-31536000}
+    ports:
+      - target: 443
+        published: "${ETCHBI_EDGE_HTTPS_PORT:-443}"
+        host_ip: "${ETCHBI_EDGE_BIND_HOST:-0.0.0.0}"
+      - target: 80
+        published: "${ETCHBI_EDGE_HTTP_PORT:-80}"
+        host_ip: "${ETCHBI_EDGE_BIND_HOST:-0.0.0.0}"
+    volumes:
+      - ./edge/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./edge/nginx/templates:/etc/nginx/templates:ro
+      - ${ETCHBI_EDGE_CERT_DIR:?Set ETCHBI_EDGE_CERT_DIR to a directory with fullchain.pem and privkey.pem}:/etc/nginx/certs:ro
+    healthcheck:
+      test: ["CMD-SHELL", "nginx -t -q || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'">
+<title>Proof review</title>
+<style>
+  :root {
+    --parchment: #f5f4ed;
+    --ivory: #faf9f5;
+    --warm-sand: #e8e6dc;
+    --border-warm: #e8e6dc;
+    --border-cream: #f0eee6;
+    --fg-primary: #141413;
+    --fg-secondary: #5e5d59;
+    --stone-gray: #87867f;
+    --terracotta: #c96442;
+    --sage: #5f7a5a;
+    --ring: 0 0 0 1px var(--border-warm);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--parchment); color: var(--fg-primary);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 14px 24px;
+    border-bottom: 1px solid var(--border-warm); background: var(--ivory);
+    position: sticky; top: 0; z-index: 2;
+  }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; }
+  .progress { color: var(--fg-secondary); font-size: 13px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  nav button {
+    border: 1px solid var(--border-warm); background: var(--ivory); color: var(--fg-secondary);
+    border-radius: 6px; padding: 3px 8px; font-size: 12px; cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  nav button.done { color: var(--sage); border-color: var(--sage); }
+  nav button.current { background: var(--warm-sand); color: var(--fg-primary); }
+  main { padding: 20px 24px 120px; }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--stone-gray);
+  }
+  .question { font-size: 18px; margin: 4px 0 18px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  body.stacked .pair { grid-template-columns: 1fr; }
+  .layout { margin-left: 8px; }
+  .side { background: var(--ivory); border-radius: 10px; box-shadow: var(--ring); padding: 10px; }
+  .side h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--fg-secondary); }
+  .side img { width: 100%; display: block; border-radius: 6px; }
+  .missing { color: var(--stone-gray); font-size: 13px; padding: 24px 8px; }
+  .panel {
+    margin-top: 18px; background: var(--ivory); border-radius: 10px; box-shadow: var(--ring);
+    padding: 16px; max-width: 760px;
+  }
+  .choices { display: flex; gap: 8px; margin: 10px 0; }
+  button.choice, button.secondary {
+    border: 1px solid var(--border-warm); background: var(--warm-sand); color: var(--fg-primary);
+    border-radius: 8px; padding: 8px 14px; font-size: 14px; cursor: pointer;
+    transition: background-color 150ms;
+  }
+  button.choice[aria-pressed="true"] { background: var(--fg-primary); color: var(--ivory); }
+  button.primary {
+    border: 0; background: var(--terracotta); color: #fff; border-radius: 8px;
+    padding: 8px 16px; font-size: 14px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  input[type="text"], textarea {
+    width: 100%; border: 1px solid var(--border-warm); border-radius: 8px; padding: 8px 10px;
+    font: inherit; background: #fff;
+  }
+  textarea { min-height: 70px; }
+  label { display: block; font-size: 13px; color: var(--fg-secondary); margin: 10px 0 4px; }
+  .note { font-size: 13px; color: var(--fg-secondary); }
+  .status { font-size: 13px; color: var(--sage); margin-left: 10px; }
+  .error { color: #a3402d; }
+  .timer { font-variant-numeric: tabular-nums; font-size: 22px; margin: 8px 0; }
+  .takeaway-shot img { width: 100%; max-width: 1440px; border-radius: 6px; box-shadow: var(--ring); }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Proof review</h1>
+  <span class="progress" id="progress"></span>
+  <button class="secondary layout" id="layout" type="button">One above the other</button>
+  <nav id="nav" aria-label="Items"></nav>
+</header>
+<main id="main"><p class="note">Loading…</p></main>
+<script>
+"use strict";
+let state = null;
+let index = 0;
+
+const layoutButton = document.getElementById("layout");
+function applyLayout(stacked) {
+  document.body.classList.toggle("stacked", stacked);
+  layoutButton.textContent = stacked ? "Side by side" : "One above the other";
+  try { localStorage.setItem("proof-review-stacked", stacked ? "1" : "0"); } catch {}
+}
+layoutButton.addEventListener("click", () => applyLayout(!document.body.classList.contains("stacked")));
+try { applyLayout(localStorage.getItem("proof-review-stacked") === "1"); } catch { applyLayout(false); }
+
+const el = (tag, attrs = {}, ...children) => {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== null && value !== undefined) node.setAttribute(key, value);
+  }
+  for (const child of children) {
+    if (child === null || child === undefined) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+};
+
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? {} : {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || response.statusText);
+  return data;
+}
+
+async function load() {
+  state = await api("/api/state");
+  const firstOpen = state.items.findIndex((item) => !state.verdicts[item.id]);
+  index = firstOpen === -1 ? 0 : firstOpen;
+  render();
+}
+
+function render() {
+  const items = state.items;
+  const reviewed = items.filter((item) => state.verdicts[item.id]).length;
+  document.getElementById("progress").textContent = `${reviewed} of ${items.length} reviewed`;
+  const nav = document.getElementById("nav");
+  nav.replaceChildren(...items.map((item, i) => el("button", {
+    class: [state.verdicts[item.id] ? "done" : "", i === index ? "current" : ""].join(" "),
+    onclick: () => { index = i; render(); },
+    title: item.question,
+  }, item.id)));
+  const item = items[index];
+  const main = document.getElementById("main");
+  if (item.kind === "report" && !state.takeaways[item.id] && !state.skipTest?.[item.id]) {
+    main.replaceChildren(takeawayView(item));
+  } else {
+    main.replaceChildren(pairView(item));
+  }
+  window.scrollTo(0, 0);
+}
+
+function shot(src, label) {
+  const image = el("img", { src, alt: `Answer ${label}` });
+  image.addEventListener("error", () => image.replaceWith(el("p", { class: "missing" }, "No capture.")));
+  return el("a", { href: src, target: "_blank", rel: "noopener" }, image);
+}
+
+function pairView(item) {
+  const saved = state.verdicts[item.id];
+  let choice = saved ? saved.verdict : null;
+  const buttons = [["A", "A better"], ["equal", "Equal"], ["B", "B better"]].map(([value, text]) =>
+    el("button", {
+      class: "choice", "aria-pressed": String(choice === value),
+      onclick: (event) => {
+        choice = value;
+        for (const other of buttons) other.setAttribute("aria-pressed", "false");
+        event.currentTarget.setAttribute("aria-pressed", "true");
+      },
+    }, text));
+  const reason = el("input", { type: "text", maxlength: "500", placeholder: "One line: why" });
+  reason.value = saved ? saved.reason : "";
+  const status = el("span", { class: "status" });
+  const after = el("div");
+  const save = el("button", { class: "primary", onclick: async () => {
+    status.className = "status";
+    try {
+      await api("/api/verdict", { item: item.id, verdict: choice, reason: reason.value });
+      state.verdicts[item.id] = { verdict: choice, reason: reason.value.trim() };
+      render();
+    } catch (error) {
+      status.className = "status error";
+      status.textContent = error.message;
+    }
+  } }, "Save verdict");
+  if (saved) renderAfter(item, after);
+  return el("div", {},
+    el("div", { class: "eyebrow" }, `${item.id} · ${item.kind}`),
+    el("p", { class: "question" }, item.question),
+    el("div", { class: "pair" },
+      el("div", { class: "side" }, el("h2", {}, "A"), shot(item.A, "A")),
+      el("div", { class: "side" }, el("h2", {}, "B"), shot(item.B, "B"))),
+    el("div", { class: "panel" },
+      el("div", { class: "note" }, "Which answer would you rather get, or send on as it is?"),
+      el("div", { class: "choices" }, ...buttons),
+      el("label", {}, "Reason"), reason,
+      el("div", { class: "row" }, save, status),
+      after));
+}
+
+async function renderAfter(item, container) {
+  let order;
+  try {
+    order = await api(`/api/reveal/${item.id}`);
+  } catch {
+    return;
+  }
+  const solLabel = order.A === "sol" ? "A" : "B";
+  const current = state.verdicts[item.id]?.sol_visual_shows_numbers;
+  const status = el("span", { class: "status" });
+  const answer = (value) => el("button", {
+    class: "choice", "aria-pressed": String(current === value),
+    onclick: async () => {
+      try {
+        await api("/api/sol-check", { item: item.id, sol_visual_shows_numbers: value });
+        state.verdicts[item.id].sol_visual_shows_numbers = value;
+        status.textContent = "Saved.";
+        renderAfter(item, container);
+      } catch (error) {
+        status.className = "status error";
+        status.textContent = error.message;
+      }
+    },
+  }, value ? "Yes" : "No");
+  const parts = [
+    el("p", { class: "note" },
+      `Revealed after your verdict: A was ${order.A === "etchbi" ? "EtchBI" : "direct Sol"}, `
+      + `B was ${order.B === "etchbi" ? "EtchBI" : "direct Sol"}.`),
+    el("label", {}, `Did direct Sol's visual (${solLabel}) show the numbers from its answer?`),
+    el("div", { class: "choices" }, answer(true), answer(false), status),
+    ];
+  if (index < state.items.length - 1) {
+    parts.push(el("button", { class: "secondary", onclick: () => { index += 1; render(); } }, "Next item"));
+  }
+  container.replaceChildren(...parts);
+}
+
+function takeawayView(item) {
+  const body = el("div");
+  let started = 0;
+  let ticker = null;
+  const timer = el("div", { class: "timer" }, "0.0 s");
+  const shotBox = el("div", { class: "takeaway-shot" });
+  const form = el("div");
+  const stop = el("button", { class: "primary", disabled: "true", onclick: () => {
+    const seconds = (performance.now() - started) / 1000;
+    clearInterval(ticker);
+    shotBox.replaceChildren();
+    stop.disabled = true;
+    const takeaway = el("textarea", { maxlength: "1000", placeholder: "The takeaway, in the reader's words" });
+    const reader = el("input", { type: "text", maxlength: "100", placeholder: "Who read it" });
+    const status = el("span", { class: "status" });
+    form.replaceChildren(
+      el("p", { class: "note" }, `Stopped at ${seconds.toFixed(1)} s.`),
+      el("label", {}, "Main takeaway"), takeaway,
+      el("label", {}, "Reader"), reader,
+      el("div", { class: "row" },
+        el("button", { class: "primary", onclick: async () => {
+          try {
+            const saved = await api("/api/takeaway", {
+              item: item.id, seconds, takeaway: takeaway.value, reader: reader.value,
+            });
+            state.takeaways[item.id] = saved;
+            render();
+          } catch (error) {
+            status.className = "status error";
+            status.textContent = error.message;
+          }
+        } }, "Save and go to the comparison"),
+        status));
+  } }, "Stop");
+  const start = el("button", { class: "primary", onclick: () => {
+    start.disabled = true;
+    stop.disabled = false;
+    shotBox.replaceChildren(el("img", { src: item.takeaway, alt: "The report" }));
+    started = performance.now();
+    ticker = setInterval(() => {
+      timer.textContent = `${((performance.now() - started) / 1000).toFixed(1)} s`;
+    }, 100);
+  } }, "Start");
+  const skip = el("button", { class: "secondary", onclick: () => {
+    state.skipTest = { ...(state.skipTest || {}), [item.id]: true };
+    render();
+  } }, "Skip the test for now");
+  body.append(
+    el("div", { class: "eyebrow" }, `${item.id} · 10-second test`),
+    el("p", { class: "question" }, "What is this report's main takeaway?"),
+    el("p", { class: "note" },
+      "Do this before the comparison: once the reader has seen both answers, the test is spoiled. "
+      + "Press Start, let the reader look, press Stop the moment they say the takeaway, "
+      + "then write it down."),
+    el("div", { class: "row" }, start, stop, skip),
+    timer, shotBox, form);
+  return body;
+}
+
+load().catch((error) => {
+  document.getElementById("main").replaceChildren(el("p", { class: "note error" }, error.message));
+});
+</script>
+</body>
+</html>

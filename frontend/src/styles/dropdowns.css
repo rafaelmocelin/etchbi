@@ -1,0 +1,86 @@
+/* Shared select controls and their floating option list. */
+.etchbi-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+  text-align: left;
+  cursor: pointer;
+}
+.etchbi-select > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.etchbi-select > span:last-child { flex-shrink: 0; }
+.etchbi-select--compact {
+  min-height: 30px;
+  padding: var(--space-4) var(--space-8);
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  background: transparent;
+}
+.etchbi-select:hover, .etchbi-select:focus-visible, .etchbi-select[data-state='open'] { border-color: var(--ink); }
+.etchbi-select:disabled { color: var(--muted); cursor: not-allowed; }
+.etchbi-select[data-placeholder] { color: var(--muted); }
+.etchbi-select[aria-invalid='true'] { border-color: var(--negative); }
+.etchbi-select__content {
+  z-index: 1000;
+  max-height: min(320px, var(--radix-select-content-available-height));
+  min-width: var(--radix-select-trigger-width);
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+}
+.etchbi-select__viewport { padding: var(--space-4); }
+.etchbi-select__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  min-height: 32px;
+  padding: var(--space-8) var(--space-12);
+  padding-right: 36px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.etchbi-select__item[data-highlighted] { background: var(--highlight); }
+.etchbi-select__item[data-disabled] { color: var(--muted); cursor: default; }
+.etchbi-select__indicator { position: absolute; right: var(--space-12); display: flex; }
+.etchbi-select__scroll { display: flex; align-items: center; justify-content: center; padding: var(--space-4); background: var(--raised); }
+
+/* Action menus share typography and row sizing with selection menus. */
+.etchbi-menu__content {
+  max-height: min(400px, calc(100dvh - 32px));
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+}
+.etchbi-menu__item {
+  min-height: 32px;
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-ui-line);
+}

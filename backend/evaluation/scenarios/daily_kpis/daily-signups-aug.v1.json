@@ -1,0 +1,176 @@
+{
+  "scenario_id": "daily-signups-aug",
+  "version": "v1",
+  "title": "Daily signups for August 2026",
+  "kind": "question",
+  "prompt": "Show daily signups for every day of August 2026, excluding manual rows.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "daily_signups_aug",
+      "reference_sql": "SELECT date::text AS date, sum(signups) AS signups FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY date ORDER BY date ASC",
+      "rows": [
+        {
+          "date": "2026-08-01",
+          "signups": 398
+        },
+        {
+          "date": "2026-08-02",
+          "signups": 391
+        },
+        {
+          "date": "2026-08-03",
+          "signups": 420
+        },
+        {
+          "date": "2026-08-04",
+          "signups": 491
+        },
+        {
+          "date": "2026-08-05",
+          "signups": 450
+        },
+        {
+          "date": "2026-08-06",
+          "signups": 446
+        },
+        {
+          "date": "2026-08-07",
+          "signups": 406
+        },
+        {
+          "date": "2026-08-08",
+          "signups": 379
+        },
+        {
+          "date": "2026-08-09",
+          "signups": 340
+        },
+        {
+          "date": "2026-08-10",
+          "signups": 418
+        },
+        {
+          "date": "2026-08-11",
+          "signups": 446
+        },
+        {
+          "date": "2026-08-12",
+          "signups": 393
+        },
+        {
+          "date": "2026-08-13",
+          "signups": 437
+        },
+        {
+          "date": "2026-08-14",
+          "signups": 446
+        },
+        {
+          "date": "2026-08-15",
+          "signups": 351
+        },
+        {
+          "date": "2026-08-16",
+          "signups": 362
+        },
+        {
+          "date": "2026-08-17",
+          "signups": 427
+        },
+        {
+          "date": "2026-08-18",
+          "signups": 413
+        },
+        {
+          "date": "2026-08-19",
+          "signups": 358
+        },
+        {
+          "date": "2026-08-20",
+          "signups": 416
+        },
+        {
+          "date": "2026-08-21",
+          "signups": 405
+        },
+        {
+          "date": "2026-08-22",
+          "signups": 409
+        },
+        {
+          "date": "2026-08-23",
+          "signups": 368
+        },
+        {
+          "date": "2026-08-24",
+          "signups": 447
+        },
+        {
+          "date": "2026-08-25",
+          "signups": 491
+        },
+        {
+          "date": "2026-08-26",
+          "signups": 394
+        },
+        {
+          "date": "2026-08-27",
+          "signups": 431
+        },
+        {
+          "date": "2026-08-28",
+          "signups": 328
+        },
+        {
+          "date": "2026-08-29",
+          "signups": 369
+        },
+        {
+          "date": "2026-08-30",
+          "signups": 418
+        },
+        {
+          "date": "2026-08-31",
+          "signups": 469
+        }
+      ],
+      "key_column": "date",
+      "value_columns": [
+        "signups"
+      ],
+      "ratio_columns": [],
+      "ordered": true,
+      "exact_keys": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "row_count",
+      "n": 31
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "31 rows for 2026-08-01 to 2026-08-31.",
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  }
+}

@@ -1,0 +1,198 @@
+.sidebar-shell {
+  background: var(--paper);
+  border-right: var(--border-hair) solid var(--rule);
+}
+
+.sidebar-brand {
+  padding: 16px 18px;
+}
+
+.sidebar-shell.is-collapsed .sidebar-brand {
+  padding: 16px 8px;
+}
+
+.sidebar-logo-link { gap: 8px; }
+
+.sidebar-toggle {
+  color: var(--muted);
+  border-radius: var(--radius);
+  transition: color 120ms ease;
+}
+
+.sidebar-toggle:hover { color: var(--ink); }
+
+.sidebar-dataset-zone { border-bottom: var(--border-hair) solid var(--rule); }
+.sidebar-footer { border-top: var(--border-hair) solid var(--rule); }
+
+.sidebar-item {
+  color: var(--ink-soft);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--text-body-weight);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.sidebar-item:hover {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.sidebar-item.active {
+  position: relative;
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: var(--weight-strong);
+}
+
+.sidebar-item.active::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--border-navigation);
+  background: var(--ink);
+  content: '';
+}
+
+.sidebar-count {
+  margin-left: auto;
+  padding: 1px 6px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-figures);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-meta-line);
+  flex-shrink: 0;
+}
+
+.sidebar-collapsible-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 10px;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  gap: 4px;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  line-height: var(--text-label-line);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.sidebar-collapsible-trigger:hover { color: var(--ink); }
+
+.sidebar-collapsible-trigger:focus-visible,
+.sidebar-toggle:focus-visible,
+.sidebar-workspace-trigger:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sidebar-divider {
+  height: var(--border-hair);
+  margin: 4px 10px;
+  background: var(--rule);
+}
+
+.sidebar-placeholder {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+}
+
+.sidebar-placeholder:hover { color: var(--ink-soft); }
+
+.sidebar-switch-label {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  line-height: var(--text-label-line);
+  text-transform: uppercase;
+}
+
+.sidebar-switch-message,
+.sidebar-membership-role {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+}
+
+.sidebar-switch-error {
+  color: var(--negative);
+  background: var(--negative-tint);
+  font-size: var(--text-ui);
+}
+
+.sidebar-switch-error button {
+  margin-top: 6px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: var(--weight-emphasis);
+  text-decoration: underline;
+}
+
+.sidebar-workspace-trigger {
+  background: transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.sidebar-workspace-trigger:hover { background: var(--highlight); }
+
+.sidebar-avatar {
+  background: var(--ink);
+  border-radius: var(--radius-round);
+  color: var(--paper);
+}
+
+.sidebar-workspace-name {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+}
+
+.sidebar-workspace-meta {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+}
+
+.sidebar-menu-more { color: var(--muted); }
+
+.sidebar-toggle,
+.sidebar-workspace-trigger {
+  border: 0;
+  background: transparent;
+}
+
+.sidebar-retry {
+  margin-top: 6px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font-weight: var(--weight-emphasis);
+  text-decoration: underline;
+}
+
+.sidebar-menu-icon { margin-right: 8px; }
+
+.sidebar-shell .sidebar-logo-link,
+.sidebar-shell .sidebar-item,
+.sidebar-shell .sidebar-placeholder {
+  text-decoration: none;
+}

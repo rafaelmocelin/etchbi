@@ -1,0 +1,125 @@
+[project]
+name = "etchbi-backend"
+version = "0.1.0"
+description = "EtchBI backend"
+requires-python = ">=3.12"
+dependencies = [
+  "aiomysql>=0.3.2,<1",
+  "alembic>=1.16.0",
+  "asyncpg>=0.30.0",
+  "boto3>=1.43.122",
+  "click>=8.3.0",
+  "cryptography>=46.0.0",
+  "defusedxml>=0.7.1,<1",
+  "fastapi>=0.116.0",
+  "httpx>=0.28.0",
+  "mcp>=2.3,<3",
+  "mypy>=1.18.0",
+  "openpyxl>=3.1.5,<4",
+  "pdfplumber>=0.11.8,<1",
+  "pglast>=7.10,<8",
+  "pydantic>=2.12.0",
+  "pydantic-settings>=2.11.0",
+  "pytest>=8.4.0",
+  "pytest-asyncio>=1.3.0",
+  "python-dateutil>=2.9.0.post0",
+  "python-multipart>=0.0.34,<1",
+  "ruff>=0.14.0",
+  "sqlalchemy[asyncio]>=2.0.44",
+  "sqlglot>=28,<40",
+  "structlog>=25.5.0",
+  "uvicorn>=0.38.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [".."]
+# Live provider and browser tests are excluded from the default (fast, free,
+# hermetic) suite. They require a configured acceptance environment.
+# `live_bedrock` remains a historical alias so historical commands and records
+# stay meaningful.
+addopts = "-m 'not live_opper and not live_bedrock and not browser'"
+markers = [
+  "live_opper: end-to-end test that calls a model through Opper (requires credentials)",
+  "live_bedrock: historical alias for live_opper; kept so historical commands and junit labels remain meaningful",
+  "browser: Playwright browser end-to-end test",
+]
+# Every `*/tests` directory in the package. Five were missing — construction,
+# dashboard_briefs, kept_answers, pin_refresh and migrations — so those suites
+# passed locally and were never executed by `make test` or CI. A stale
+# assertion in pin_refresh survived that way. Add new directories here.
+testpaths = [
+  "agents/tests",
+  "canvas_edit/tests",
+  "kept_answers/tests",
+  "migrations/tests",
+  "pin_refresh/tests",
+  "api/tests",
+  "context/tests",
+  "drift/tests",
+  "evaluation/tests",
+  "jobs/tests",
+  "models/tests",
+  "observability/tests",
+  "permissions/tests",
+  "query/tests",
+  "reports/tests",
+  "semantic/tests",
+  "shared/tests",
+  "skills/tests",
+  "storage/tests",
+  "tests",
+  "widgets/tests",
+]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = [".."]
+packages = ["backend"]
+ignore_missing_imports = true
+strict = true
+warn_unused_ignores = false
+
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*"]
+follow_imports = "silent"
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = [
+  "backend.api.tests.*",
+  "backend.agents.tests.*",
+  "backend.context.tests.*",
+  "backend.drift.tests.*",
+  "backend.evaluation.tests.*",
+  "backend.jobs.tests.*",
+  "backend.models.tests.*",
+  "backend.observability.tests.*",
+  "backend.permissions.tests.*",
+  "backend.query.tests.*",
+  "backend.semantic.tests.*",
+  "backend.shared.tests.*",
+  "backend.skills.tests.*",
+  "backend.storage.tests.*",
+  "backend.widgets.tests.*",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false
+warn_return_any = false
+
+[dependency-groups]
+dev = [
+    "types-jsonschema",
+    "types-python-dateutil>=2.9.0.20260807",
+]

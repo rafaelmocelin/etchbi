@@ -1,0 +1,93 @@
+.system-screen {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.system-screen--recovery {
+  background: var(--paper);
+}
+
+.system-screen__panel {
+  width: min(100%, 440px);
+  padding: 28px;
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.system-screen__panel--recovery {
+  width: min(100%, 460px);
+}
+
+.system-screen__eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  line-height: var(--text-label-line);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+}
+
+.system-screen__heading {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-page);
+  font-weight: var(--text-page-weight);
+  line-height: var(--text-page-line);
+  letter-spacing: var(--text-page-tracking);
+}
+
+.system-screen__heading--recovery {
+  font-size: var(--text-page);
+  line-height: var(--text-page-line);
+}
+
+.system-screen__body {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-line);
+}
+
+.system-screen__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-line);
+}
+
+.system-screen .system-screen__action {
+  width: 100%;
+  height: auto;
+  padding: 12px 14px;
+  border: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  line-height: var(--text-ui-line);
+  text-decoration: none;
+}
+
+.system-screen .system-screen__action:hover {
+  background: var(--ink-soft);
+  color: var(--paper);
+  text-decoration: none;
+}
+
+.system-screen .system-screen__action--secondary {
+  border-color: var(--ink);
+  background: var(--raised);
+  color: var(--ink);
+}
+
+.system-screen .system-screen__action--secondary:hover {
+  background: var(--highlight);
+  color: var(--ink);
+}

@@ -1,0 +1,1759 @@
+/* ==========================================================================
+   Connections index — `cxi-*` chrome ported from the "Connections page
+   redesign" comp §02 ("The source index").
+
+   The comp's thesis: the old page printed stored credentials (four labelled
+   fields per card, repeated) but never answered the only question worth
+   visiting for — can EtchBI still reach this database? So health is the last
+   column and the first job, and every destructive action carries its blast
+   radius.
+
+   Conventions (same as datasets.css / configurator.css):
+     · tokens only — no raw hex, no invented colors
+     · terracotta is precious: brand CTA, sorted-column marker, row hover
+       accent. Never a status pill fill.
+     · 120–200ms color/shadow transitions only
+     · `is-*` for state, `--modifier` for variants
+
+   Prefix note: `conn-*` reads ambiguously against the connection *detail*
+   page, so the connections *index* uses `cxi-*`, mirroring `dsi-*`.
+
+   Deliberate divergence from datasets.css: the attention strip here is
+   crimson, not ochre. On the datasets index attention means "drifted /
+   needs review"; here it means a database is unreachable and dashboards are
+   serving stale answers. That is a failure, not a warning.
+   ========================================================================== */
+
+.cxi-page {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  padding: 28px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cxi-error {
+  margin: 0 0 16px;
+  font-size: var(--text-ui);
+  color: var(--negative);
+}
+
+.cxi-loading {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+/* ---------- page header ---------- */
+
+.cxi-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cxi-head-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cxi-title {
+  margin: 0;
+  font-size: var(--text-page);
+  font-weight: var(--text-ui-weight);
+  letter-spacing: var(--text-body-tracking);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cxi-title-count {
+  font-family: var(--font-figures);
+  font-size: var(--text-small);
+  font-weight: var(--text-label-weight);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cxi-sub {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.cxi-head-acts {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- buttons ---------- */
+
+.cxi-btn {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--text-label-weight);
+  border-radius: var(--radius);
+  padding: 7px 14px;
+  cursor: pointer;
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.cxi-btn:hover {
+  background: var(--paper);
+  border-color: var(--rule);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.cxi-btn:disabled {
+  cursor: default;
+  color: var(--faint);
+}
+
+.cxi-btn--brand {
+  background: var(--ink);
+  color: var(--raised);
+  border-color: transparent;
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-btn--brand:hover {
+  background: var(--ink-soft);
+  color: var(--raised);
+  border-color: transparent;
+}
+
+.cxi-btn--brand:disabled {
+  background: var(--faint);
+  color: var(--raised);
+}
+
+.cxi-btn--danger {
+  background: var(--negative);
+  color: var(--raised);
+  border-color: transparent;
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-btn--danger:hover {
+  background: var(--negative);
+  color: var(--raised);
+  border-color: transparent;
+  filter: brightness(1.08);
+}
+
+.cxi-btn--danger:disabled {
+  opacity: 0.45;
+  filter: none;
+}
+
+.cxi-btn svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+/* "Test all" spins its refresh glyph while probes are in flight. */
+.cxi-btn.is-busy svg {
+  animation: cxi-spin 900ms linear infinite;
+}
+
+@keyframes cxi-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cxi-btn.is-busy svg {
+    animation: none;
+  }
+}
+
+.cxi-ibtn {
+  width: 25px;
+  height: 25px;
+  border-radius: var(--radius);
+  border: 0;
+  background: none;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cxi-ibtn:hover {
+  background: var(--highlight);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cxi-ibtn:disabled {
+  cursor: default;
+  color: var(--faint);
+  background: none;
+}
+
+.cxi-ibtn svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- toolbar ---------- */
+
+.cxi-toolbar {
+  padding: 16px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cxi-search {
+  flex: 1;
+  min-width: 200px;
+  max-width: 340px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--raised);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cxi-search:focus-within {
+  border-color: var(--rule);
+  box-shadow: none;
+}
+
+.cxi-search svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.cxi-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  color: var(--ink);
+  min-width: 0;
+}
+
+.cxi-search input::placeholder {
+  color: var(--muted);
+}
+
+.cxi-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.cxi-kbd {
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  color: var(--muted);
+}
+
+.cxi-kbd.is-hidden {
+  visibility: hidden;
+}
+
+.cxi-segs {
+  display: flex;
+  background: var(--paper);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 2px;
+  gap: 2px;
+}
+
+.cxi-seg {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  padding: 5px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cxi-seg:hover {
+  color: var(--ink);
+}
+
+.cxi-seg.is-on {
+  background: var(--raised);
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+  box-shadow: none;
+}
+
+.cxi-seg-count {
+  font-family: var(--font-figures);
+  font-size: var(--text-label);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cxi-seg.is-on .cxi-seg-count {
+  color: var(--ink);
+}
+
+/* Crimson, unlike the datasets index — see the header note. */
+.cxi-seg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius);
+  background: var(--negative);
+  flex-shrink: 0;
+}
+
+.cxi-group-select { margin-left: auto; }
+
+/* ---------- attention strip ---------- */
+
+.cxi-attn {
+  margin: 0 0 14px;
+  border: var(--border-hair) solid color-mix(in srgb, var(--negative) 34%, transparent);
+  background: color-mix(in srgb, var(--negative) 5%, var(--raised));
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.cxi-attn-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--negative) 12%, transparent);
+  color: var(--negative);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cxi-attn-ico svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cxi-attn-txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.cxi-attn-headline {
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-attn-detail {
+  margin: 2px 0 0;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  line-height: var(--text-body-line);
+}
+
+.cxi-attn-detail code {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+}
+
+/* ---------- column header ---------- */
+
+.cxi-colhead {
+  display: grid;
+  grid-template-columns: var(--cxi-cols);
+  gap: 10px;
+  align-items: center;
+  padding: 0 12px 7px;
+  border-bottom: var(--border-hair) solid var(--rule);
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  z-index: 3;
+}
+
+.cxi-ch {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--text-ui-weight);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 0;
+  transition: color 120ms ease;
+}
+
+.cxi-ch:hover {
+  color: var(--muted);
+}
+
+.cxi-ch.is-sorted {
+  color: var(--ink);
+}
+
+.cxi-ch svg {
+  width: 9px;
+  height: 9px;
+}
+
+/* ---------- groups ---------- */
+
+.cxi-list {
+  /* icon · name+DSN · used by · last query · health · actions */
+  --cxi-cols: 26px minmax(150px, 1fr) 108px 96px 124px 116px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cxi-grp-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 16px 12px 7px;
+  cursor: pointer;
+  width: 100%;
+  border: 0;
+  background: none;
+  font-family: var(--font-sans);
+  text-align: left;
+}
+
+.cxi-grp-head:hover .cxi-grp-name {
+  color: var(--ink);
+}
+
+.cxi-grp-chev {
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+  transition: transform 160ms ease;
+  flex-shrink: 0;
+}
+
+.cxi-grp.is-closed .cxi-grp-chev {
+  transform: rotate(-90deg);
+}
+
+.cxi-grp-ico {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cxi-grp-ico svg {
+  width: 11px;
+  height: 11px;
+}
+
+.cxi-grp-name {
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+  letter-spacing: var(--text-body-tracking);
+  white-space: nowrap;
+  transition: color 120ms ease;
+}
+
+.cxi-grp-meta {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.cxi-tag {
+  font-size: var(--text-label);
+  font-weight: var(--text-ui-weight);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 1px 5px;
+  background: var(--raised);
+  white-space: nowrap;
+}
+
+/* Bulk "Remove N unused" on the sample group — destructive, so it only
+   picks up crimson on hover rather than shouting from rest state. */
+.cxi-grp-act {
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: var(--radius);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.cxi-grp-act:hover {
+  color: var(--negative);
+  background: color-mix(in srgb, var(--negative) 8%, transparent);
+}
+
+.cxi-grp-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cxi-grp.is-closed .cxi-grp-body {
+  display: none;
+}
+
+/* ---------- row ---------- */
+
+.cxi-rowwrap {
+  position: relative;
+}
+
+.cxi-row {
+  display: grid;
+  grid-template-columns: var(--cxi-cols);
+  gap: 10px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cxi-row:hover,
+.cxi-rowwrap:hover .cxi-row {
+  background: var(--highlight);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cxi-row.is-cursor,
+.cxi-row:focus-visible {
+  background: var(--highlight);
+  box-shadow: none;
+  outline: none;
+}
+
+.cxi-row-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.cxi-rowwrap:hover .cxi-row-ico,
+.cxi-row.is-cursor .cxi-row-ico {
+  background: transparent;
+  color: var(--ink);
+}
+
+/* A failing connection keeps its crimson icon through hover — the row's
+   state outranks the hover accent. */
+.cxi-row-ico.is-bad,
+.cxi-rowwrap:hover .cxi-row-ico.is-bad,
+.cxi-row.is-cursor .cxi-row-ico.is-bad {
+  background: transparent;
+  color: var(--negative);
+}
+
+.cxi-row-ico svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* The single-engine mark — the empty state's sample card and the
+   add-connection page's "Engine" section (comp corrects the comp's 8-driver
+   badge row to one uniform, non-brand-colored mark: PostgreSQL is the only
+   engine EtchBI connects to, so there is nothing here to differentiate by
+   color). Neutral like the row icon's rest state, never terracotta — that
+   stays reserved for the brand CTA. */
+.cxi-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-row-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cxi-row-title {
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  letter-spacing: var(--text-body-tracking);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The DSN replaces the four labelled columns the old cards printed. */
+.cxi-row-dsn {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cxi-row-dsn .cxi-dsn-punct {
+  color: var(--faint);
+}
+
+.cxi-mark {
+  background: color-mix(in srgb, var(--warning) 32%, transparent);
+  border-radius: var(--radius);
+}
+
+.cxi-num {
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-family: var(--font-figures);
+}
+
+.cxi-num.is-dim {
+  color: var(--muted);
+}
+
+.cxi-uses {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-figures);
+}
+
+.cxi-use {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cxi-use svg {
+  width: 11px;
+  height: 11px;
+  color: var(--muted);
+}
+
+.cxi-use.is-zero {
+  color: var(--muted);
+}
+
+/* ---------- health ---------- */
+
+/* Healthy rows stay quiet: a dot plus latency, no badge. Only genuine
+   failures get a pill, so the broken connections are the only coloured
+   things on the page. */
+.cxi-health {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-family: var(--font-figures);
+}
+
+.cxi-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  flex-shrink: 0;
+}
+
+.cxi-dot.is-ok {
+  background: var(--positive);
+}
+
+.cxi-dot.is-warn {
+  background: var(--warning);
+}
+
+.cxi-pill {
+  font-size: var(--text-label);
+  font-weight: var(--text-ui-weight);
+  letter-spacing: var(--text-label-tracking);
+  padding: 2px 7px;
+  border-radius: var(--radius);
+  border: var(--border-hair) solid;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.cxi-pill--drift {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: color-mix(in srgb, var(--warning) 8%, transparent);
+}
+
+.cxi-pill--pending {
+  color: var(--muted);
+  border-color: var(--rule);
+}
+
+.cxi-pill--failed {
+  color: var(--negative);
+  border-color: var(--negative);
+  background: color-mix(in srgb, var(--negative) 7%, transparent);
+}
+
+.cxi-pill--ok {
+  color: var(--positive);
+  border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+}
+
+/* ---------- row actions ---------- */
+
+/* Overlaid on the reserved trailing grid column so no interactive control is
+   nested inside the row anchor. */
+.cxi-row-acts {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: flex-end;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.cxi-rowwrap:hover .cxi-row-acts,
+.cxi-rowwrap:focus-within .cxi-row-acts,
+.cxi-rowwrap.is-cursor .cxi-row-acts {
+  opacity: 1;
+}
+
+/* A row whose failure is expanded pins its actions open — the fix is right
+   there and shouldn't vanish when the pointer leaves. */
+.cxi-rowwrap.is-expanded .cxi-row-acts {
+  opacity: 1;
+}
+
+/* ---------- inline failure explanation ---------- */
+
+/* The failure explains itself in place: a plain-language cause (from
+   `connectionDiagnosis`), this row's own blast radius, then the verbatim
+   driver error — comp 1a's reading order. No detail-page round trip to find
+   out what went wrong. */
+.cxi-row-why {
+  grid-column: 2 / -1;
+  margin-top: 5px;
+  font-size: var(--text-meta);
+  line-height: var(--text-body-line);
+  color: var(--ink-soft);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cxi-row-why > svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--negative);
+}
+
+.cxi-row-why-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.cxi-row-why-cause {
+  color: var(--ink-soft);
+}
+
+.cxi-row-why code {
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  color: var(--negative);
+  background: color-mix(in srgb, var(--negative) 7%, transparent);
+  padding: 1px 5px;
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+  align-self: flex-start;
+}
+
+.cxi-row-why-fix {
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-ui-weight);
+  color: var(--negative);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0;
+}
+
+/* ---------- empty states ---------- */
+
+.cxi-empty {
+  padding: 30px 12px 22px;
+  text-align: center;
+  border: 0;
+  margin-top: 8px;
+  background: transparent;
+}
+
+.cxi-empty h2 {
+  margin: 0 0 6px;
+  font-size: var(--text-title);
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-empty h4 {
+  margin: 0 0 6px;
+  font-size: var(--text-body);
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-empty p {
+  margin: 0 auto 16px;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  max-width: 420px;
+  line-height: var(--text-body-line);
+}
+
+.cxi-empty-acts {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* First-run empty state (comp 1f) — the glyph, and the divider + card
+   leading into the sample-warehouse offer below the primary CTA. */
+.cxi-empty-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.cxi-empty-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cxi-empty-divider {
+  width: 100%;
+  max-width: 380px;
+  height: 1px;
+  background: var(--rule);
+  margin: 20px auto;
+}
+
+.cxi-empty-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  width: auto;
+  max-width: 100%;
+  margin: 4px auto 0;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: box-shadow 140ms ease;
+}
+
+.cxi-empty-sample:hover {
+  box-shadow: none;
+}
+
+.cxi-empty-sample:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.cxi-empty-sample-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cxi-empty-sample-title {
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+
+.cxi-empty-sample-sub {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.cxi-empty-sample-chev {
+  width: 14px;
+  height: 14px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+/* ---------- footnote ---------- */
+
+.cxi-footnote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 4px 0;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.cxi-footnote svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* ---------- blast-radius confirmation ---------- */
+
+/* Remove names what breaks before it breaks it. Unused connections get the
+   neutral variant, because nothing is at stake. */
+.cxi-blast {
+  border: var(--border-hair) solid color-mix(in srgb, var(--negative) 30%, transparent);
+  background: color-mix(in srgb, var(--negative) 5%, transparent);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cxi-blast--calm {
+  border-color: var(--rule);
+  background: var(--paper);
+}
+
+.cxi-blast-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+.cxi-blast-row svg {
+  width: 12px;
+  height: 12px;
+  color: var(--negative);
+  flex-shrink: 0;
+}
+
+.cxi-blast--calm .cxi-blast-row {
+  color: var(--ink-soft);
+}
+
+/* The calm state means "nothing depends on this, you're clear" — crimson is
+   reserved for destructive/loss states, so inheriting it here read as a
+   warning about the exact situation that is safe. */
+.cxi-blast--calm .cxi-blast-row svg {
+  color: var(--ink-soft);
+}
+
+.cxi-blast-row b {
+  font-family: var(--font-sans);
+}
+
+.cxi-blast-note {
+  margin: 2px 0 0;
+  font-size: var(--text-meta);
+  line-height: var(--text-body-line);
+  color: var(--ink-soft);
+}
+
+.cxi-confirm {
+  display: block;
+  margin-top: 12px;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.cxi-confirm input {
+  margin-top: 5px;
+  width: 100%;
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+  padding: 7px 9px;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  outline: 0;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.cxi-confirm input:focus {
+  border-color: var(--rule);
+  box-shadow: none;
+}
+
+/* ---------- add-connection wizard ---------- */
+
+.cxi-wiz {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cxi-wiz-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-meta);
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.cxi-wiz-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--radius);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  white-space: nowrap;
+}
+
+.cxi-wiz-step.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+}
+
+.cxi-wiz-step.is-done {
+  color: var(--positive);
+  border-color: color-mix(in srgb, var(--positive) 45%, transparent);
+}
+
+.cxi-wiz-arrow {
+  color: var(--faint);
+}
+
+/* Test-before-save result — shared by the add-connection page (comp 1b/1c)
+   and the rotate-credentials dialog via `ConnectionTestVerdict`. A failing
+   test names the failure and offers the fix instead of a red box after the
+   credentials are already stored. */
+.cxi-test {
+  border: var(--border-hair) solid color-mix(in srgb, var(--positive) 40%, transparent);
+  background: color-mix(in srgb, var(--positive) 6%, transparent);
+  border-radius: var(--radius);
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+.cxi-test--warn {
+  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
+  background: color-mix(in srgb, var(--warning) 6%, transparent);
+}
+
+.cxi-test--failed {
+  border-color: color-mix(in srgb, var(--negative) 34%, transparent);
+  background: color-mix(in srgb, var(--negative) 5%, transparent);
+}
+
+.cxi-test-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.cxi-test-head > svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--positive);
+}
+
+.cxi-test--warn .cxi-test-head > svg {
+  color: var(--warning);
+}
+
+.cxi-test--failed .cxi-test-head > svg {
+  color: var(--negative);
+}
+
+.cxi-test-headtext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cxi-test-headline {
+  margin: 0;
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+
+.cxi-test-detail {
+  margin: 0;
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+  line-height: var(--text-body-line);
+}
+
+.cxi-test-error {
+  margin: 0;
+  padding: 9px 11px;
+  background: var(--raised);
+  border-radius: var(--radius);
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+  line-height: var(--text-body-line);
+  color: var(--ink);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cxi-test-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cxi-test code {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+  overflow-wrap: anywhere;
+}
+
+.cxi-test-note {
+  margin: 0;
+  font-size: var(--text-meta);
+  color: var(--muted);
+  line-height: var(--text-body-line);
+}
+
+/* ---------- toast ---------- */
+
+.cxi-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 0);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--text-small);
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  z-index: 60;
+  white-space: nowrap;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Add connection — `cxa-*` chrome for the standalone "/connections/new" page
+   (comp 1b "Add a connection — one page, two moves", 1c "the test fails").
+
+   This block is appended at the end of the file, deliberately separate from
+   the `cxi-*` rules above (the connections *index*): the two screens are
+   edited by the same worker in the same PR but at different times, and
+   keeping this addition at the tail means the index edits above and this
+   page's styles never touch the same lines.
+
+   Conventions carried over from `cxi-*`: tokens only, no raw hex; terracotta
+   stays reserved for the brand CTA ("Save and pick a table"); 120–200ms
+   color/shadow transitions only.
+   ========================================================================== */
+
+.cxa-page {
+  font-family: var(--font-sans);
+  color: var(--ink);
+  padding: 28px 32px 64px;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  align-items: center;
+}
+
+.cxa-content {
+  width: min(100%, 680px);
+}
+
+.cxa-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-small);
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.cxa-crumbs a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cxa-crumbs a:hover {
+  color: var(--ink);
+}
+
+.cxa-crumbs-current {
+  color: var(--ink);
+  font-weight: var(--text-label-weight);
+}
+
+.cxa-title {
+  margin: 0;
+  font-size: var(--text-page);
+  font-weight: var(--text-page-weight);
+  letter-spacing: var(--text-body-tracking);
+}
+
+.cxa-sub {
+  margin: 4px 0 20px;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.cxa-card {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+}
+
+.cxa-sec {
+  padding: 16px 0 18px;
+  border-bottom: var(--border-hair) solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cxa-lbl {
+  display: block;
+  font-size: var(--text-meta);
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  margin-bottom: 6px;
+}
+
+.cxa-required-note,
+.cxa-help,
+.cxa-test-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.cxa-required-note {
+  padding: 10px 0 0;
+}
+.cxa-required-note span {
+  margin-left: 12px;
+}
+.cxa-help {
+  margin-top: 5px;
+}
+.cxa-field-error {
+  margin: 5px 0 0;
+  color: var(--negative);
+  font-size: var(--text-small);
+}
+.cxa-in[aria-invalid='true'] {
+  border-color: var(--negative);
+}
+.cxa-success-status {
+  margin: 12px 0 0;
+  color: var(--positive);
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+}
+
+.cxa-lbl-note {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: var(--text-label-weight);
+  color: var(--muted);
+}
+
+/* ---------- engine (SPEC: a statement of fact, not a picker) ---------- */
+
+.cxa-engine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cxa-engine-text {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+
+/* ---------- fields ---------- */
+
+.cxa-field {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cxa-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cxa-in {
+  width: 100%;
+  box-sizing: border-box;
+  height: 38px;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-body-weight) var(--text-ui) var(--font-sans);
+  color: var(--ink);
+  padding: 0 12px;
+  outline: none;
+  transition:
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.cxa-in::placeholder {
+  color: var(--muted);
+}
+
+.cxa-in:focus {
+  border-color: var(--muted);
+  box-shadow: none;
+}
+
+.cxa-in--mono {
+  font-family: var(--font-code);
+  font-size: var(--text-small);
+}
+
+/* ---------- test result ---------- */
+
+.cxa-result {
+  padding: 14px 20px;
+}
+
+.cxa-result .cxi-test {
+  border: none;
+  background: none;
+  padding: 0;
+}
+
+.cxa-sec.cxa-result {
+  background: color-mix(in srgb, var(--positive) 5%, transparent);
+}
+
+.cxa-sec.cxa-result:has(.cxi-test--warn) {
+  background: color-mix(in srgb, var(--warning) 5%, transparent);
+}
+
+.cxa-sec.cxa-result:has(.cxi-test--failed) {
+  background: color-mix(in srgb, var(--negative) 5%, transparent);
+}
+
+.cxa-save-error {
+  margin: 0;
+  padding: 10px 0 0;
+  font-size: var(--text-small);
+  color: var(--negative);
+}
+
+/* ---------- footer ---------- */
+
+.cxa-footer {
+  padding: 13px 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cxa-footer-spacer {
+  flex: 1;
+}
+
+/* Phase 7 editorial finish: connection list and add flow */
+:is(.cxi-page, .cxa-page)
+  :is(
+    .cxi-btn,
+    .cxa-in,
+    .cxa-card,
+    .cxi-badge,
+    .cxa-engine,
+    .cxa-result,
+    .cxa-save-error,
+    .cxa-status,
+    .cxi-row,
+    .cxi-empty,
+    .cxi-search,
+    .cxi-filter,
+    .cxi-chip,
+    .cxi-menu,
+    .cxi-popover
+  ) {
+  border-radius: var(--radius);
+}
+:is(.cxi-page, .cxa-page) :is(.cxa-card, .cxi-row, .cxi-empty) {
+  box-shadow: none;
+}
+:is(.cxi-page, .cxa-page) :is(.cxa-title, .cxi-title) {
+  color: var(--ink);
+}
+:is(.cxi-page, .cxa-page) :is(.cxa-lbl, .cxi-section-label) {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  line-height: var(--text-label-line);
+}
+:is(.cxi-page, .cxa-page) .cxa-lbl {
+  text-transform: none;
+}
+:is(.cxi-page, .cxa-page) .cxi-btn--brand {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+:is(.cxi-page, .cxa-page) :is(.cxa-in, input, select, textarea) {
+  background: var(--raised);
+  border-color: var(--rule);
+  color: var(--ink);
+}
+:is(.cxi-page, .cxa-page) :is(.cxi-row, .cxa-sec) {
+  border-color: var(--rule);
+}
+:is(.cxi-page, .cxa-page) :is(.cxi-row:hover, .cxi-row:focus-visible) {
+  background: var(--highlight);
+}
+:is(.cxi-page, .cxa-page) :is(.cxa-error, .cxa-save-error) {
+  color: var(--negative);
+}
+:is(.cxi-page, .cxa-page) :is(.cxa-footer, .cxa-actions) {
+  border-color: var(--rule);
+}
+:is(.cxi-page, .cxa-page) .cxa-footer-spacer {
+  flex: 1;
+}
+
+/* Shared primitives retain the established connection control geometry. */
+.cxi-page .cxi-btn,
+.cxa-page .cxi-btn,
+.cxi-dialog-content .cxi-btn {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--text-label-weight);
+  line-height: var(--text-ui-line);
+  padding: 7px 14px;
+}
+.cxi-page .cxi-btn--brand,
+.cxa-page .cxi-btn--brand,
+.cxi-dialog-content .cxi-btn--brand {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  font-weight: var(--text-ui-weight);
+}
+.cxi-page .cxi-btn--danger,
+.cxi-dialog-content .cxi-btn--danger {
+  background: var(--negative);
+  border-color: var(--negative);
+  color: var(--paper);
+}
+.cxi-page .cxi-btn:hover,
+.cxa-page .cxi-btn:hover,
+.cxi-dialog-content .cxi-btn:hover {
+  background: var(--highlight);
+}
+.cxi-page .cxi-btn--brand:hover,
+.cxa-page .cxi-btn--brand:hover,
+.cxi-dialog-content .cxi-btn--brand:hover {
+  background: var(--ink-soft);
+  color: var(--paper);
+}
+.cxi-page .cxi-ibtn,
+.cxi-dialog-content .cxi-ibtn {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+}
+.cxi-page .cxi-seg:hover {
+  background: none;
+}
+.cxi-page .cxi-search input {
+  height: auto;
+  border: 0;
+  padding: 0;
+  font-size: var(--text-small);
+}
+.cxa-page .cxa-in,
+.cxi-dialog-content .cxi-in {
+  height: 38px;
+  font-size: var(--text-ui);
+  padding: 0 12px;
+}
+.cxi-dialog-content .cxi-in {
+  width: 100%;
+}
+.cxi-dialog-content .cxi-dialog-label {
+  color: var(--ink-soft);
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-ui-line);
+}
+.cxi-dialog-content .cxi-btn--brand:hover {
+  background: var(--ink-soft);
+}
+.cxi-dialog-content .cxi-btn:hover {
+  background: var(--highlight);
+}
+.cxi-page .cxi-dot,
+.cxi-page .cxi-seg-dot {
+  width: 7px;
+  height: 7px;
+}
+.cxi-page .cxi-btn:disabled,
+.cxa-page .cxi-btn:disabled,
+.cxi-dialog-content .cxi-btn:disabled {
+  opacity: 1;
+}
+.cxi-dialog-content .cxi-btn svg {
+  width: 12px;
+  height: 12px;
+}
+.cxi-page .cxi-search input,
+.cxi-dialog-content .cxi-in {
+  background: var(--raised);
+}
+.cxi-page .cxi-search input {
+  width: auto;
+}
+
+@media (max-width: 680px) {
+  .cxa-page {
+    padding: 20px 16px 40px;
+  }
+  .cxa-grid2 {
+    grid-template-columns: 1fr;
+  }
+  .cxa-footer {
+    flex-wrap: wrap;
+  }
+  .cxa-footer-spacer {
+    display: none;
+  }
+}
+
+/* Screenshot audit refinements */
+.cxi-page .cxi-title {
+  font-size: var(--text-page);
+  font-weight: var(--text-page-weight);
+  line-height: var(--text-page-line);
+  letter-spacing: var(--text-page-tracking);
+}
+.cxi-search {
+  background: transparent;
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 7px 0;
+  box-shadow: none;
+}
+.cxi-search:focus-within {
+  border-bottom-color: var(--ink);
+  box-shadow: none;
+}
+.cxi-page .cxi-search input {
+  background: transparent;
+}
+.cxi-page .cxi-search:focus-within {
+  border-bottom-color: var(--ink);
+}
+.cxi-page .cxi-segs {
+  background: transparent;
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 0;
+  gap: 20px;
+}
+.cxi-page .cxi-seg {
+  padding: 7px 0;
+  border-bottom: var(--border-answer) solid transparent;
+  margin-bottom: -1px;
+}
+.cxi-page .cxi-seg.is-on {
+  background: transparent;
+  border-bottom-color: var(--ink);
+}
+.cxi-attn {
+  border: 0;
+  border-left: var(--border-navigation) solid var(--negative);
+  border-radius: var(--radius);
+  background: transparent;
+}
+.cxi-attn-ico {
+  background: transparent;
+  border-radius: var(--radius);
+}
+.cxi-health .cxi-pill {
+  font-family: var(--font-sans);
+  font-variant-numeric: normal;
+}
+
+.cxi-page .cxi-btn--danger:hover,
+.cxi-dialog-content .cxi-btn--danger:hover {
+  background: var(--negative);
+  color: var(--paper);
+}
+.cxi-page .cxi-ch:hover {
+  background: none;
+}
+.cxi-page .cxi-grp-act {
+  background: none;
+  border: 0;
+  padding: 3px 6px;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-meta-line);
+}
+.cxi-page .cxi-grp-act:hover {
+  background: color-mix(in srgb, var(--negative) 8%, transparent);
+  color: var(--negative);
+}
+.cxi-page .cxi-row-why-fix {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-body-line);
+}
+.cxi-page .cxi-row-why-fix:hover {
+  background: none;
+}

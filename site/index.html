@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; media-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Explore a sample Report and install EtchBI, an open-source business intelligence tool, with Docker Compose."
+    />
+    <title>EtchBI demo and install</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header wrap">
+      <p class="logo">EtchBI</p>
+      <p class="status"><span class="status-dot" aria-hidden="true"></span>Open source · AGPL-3.0</p>
+      <nav aria-label="On this page">
+        <ul>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#first-report">First Report</a></li>
+          <li><a href="#limits">Limits</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main" class="wrap" tabindex="-1">
+      <section class="intro" aria-labelledby="intro-title">
+        <h1 id="intro-title">Build Reports by conversation. Refresh them without AI.</h1>
+        <p class="lede">
+          Run EtchBI on your own infrastructure with your choice of model. Ask questions about
+          PostgreSQL, StarRocks or imported files, then turn the Answers into Reports your team
+          can explore without an AI seat.
+        </p>
+        <a class="button" href="etchbi-report.html?example=1">Try an interactive Report</a>
+        <p class="note">Filter a read-only snapshot of fictional search traffic in your browser.</p>
+      </section>
+
+      <section id="demo" class="section" aria-labelledby="demo-title">
+        <h2 id="demo-title">Video walkthrough · Change the sample Report from August to July</h2>
+        <p class="note">The figures are synthetic affiliate data.</p>
+
+        <figure class="player" id="player">
+          <video
+            id="demo-video"
+            controls
+            playsinline
+            preload="metadata"
+            poster="media/sample-poster.png"
+            aria-labelledby="demo-title"
+            aria-describedby="transcript"
+          >
+            <source id="demo-source" src="media/sample.mp4" type="video/mp4" />
+            <track kind="captions" src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A04.270%0AAfter%20choosing%20Set%20up%20later%2C%20open%0ADaily%20KPIs%20in%20Sample%20data.%0A%0A00%3A04.300%20--%3E%2000%3A07.370%0AOpen%20the%20Sample%20performance%20report.%0A%0A00%3A07.460%20--%3E%2000%3A11.450%0AAugust%20shows%20%244.94M%20in%20revenue%0Aand%208.79K%20first-time%20deposits.%0A%0A00%3A11.500%20--%3E%2000%3A16.850%0AOpen%20Period.%20Set%20the%20dates%20to%0AJuly%201%20through%20July%2031%20and%20select%20Apply.%0A%0A00%3A17.060%20--%3E%2000%3A21.860%0AJuly%20shows%20%243.83M%20in%20revenue%0Aand%207.17K%20first-time%20deposits.%0A" srclang="en" label="English" default />
+            <p>This browser cannot play the recording. The transcript below describes it.</p>
+          </video>
+        </figure>
+        <p class="note">Recorded during preview prior to the rename to EtchBI.</p>
+        <p id="video-missing" class="banner" role="status" hidden>
+          The recording could not be loaded. The transcript below describes it.
+        </p>
+
+        <div id="transcript" class="transcript">
+          <h3 class="label">Transcript</h3>
+          <ol>
+            <li>After choosing <strong>Set up later</strong>, open Daily KPIs in Sample data.</li>
+            <li>Open the Sample performance report. August shows $4.94M in revenue and 8.79K first-time deposits.</li>
+            <li>Open Period. Set the dates to July 1 through July 31 and select Apply.</li>
+            <li>July shows $3.83M in revenue and 7.17K first-time deposits.</li>
+          </ol>
+          <a href="media/sample.vtt" download>Download English captions (VTT)</a>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="story-title">
+        <h2 id="story-title">A follow-up in a monthly review</h2>
+        <div class="columns">
+          <div>
+            <h3 class="label">The situation</h3>
+            <p>
+              You are reviewing August. The Report shows revenue, first-time deposits, daily revenue
+              and deposits by operator. A colleague asks what July looked like.
+            </p>
+          </div>
+          <div>
+            <h3 class="label">What you do</h3>
+            <p>
+              You change Period to July. The same four views run their saved queries for the new
+              dates. You can then set it back to August and carry on.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="install" class="section" aria-labelledby="install-title">
+        <h2 id="install-title">Install from a source checkout</h2>
+        <p>Docker builds the application image on your computer from the files you check out.</p>
+
+        <ol class="steps">
+          <li>
+            <h3>Check what you need</h3>
+            <p>
+              You need Git and Docker with Compose. Run <code>git --version</code> and
+              <code>docker compose version</code> to confirm both. Port 8000 must be free. The first
+              build downloads base images and packages, so it needs network access.
+            </p>
+          </li>
+          <li>
+            <h3>Get the source</h3>
+            <p>
+              Clone <a href="https://github.com/rafaelmocelin/etchbi">EtchBI from GitHub</a>.
+              Open a terminal in the repository root, which contains the <code>deploy</code> folder.
+            </p>
+          </li>
+          <li>
+            <h3>Build and start</h3>
+            <div class="command">
+              <pre
+                tabindex="0"
+                role="region"
+                aria-label="Install command"
+              ><code id="install-command"><span>docker</span> <span>compose</span> <span>-f</span> <span>deploy/docker-compose.yml</span> <span>up</span> <span>-d</span> <span>--build</span></code></pre>
+              <button type="button" class="button" id="copy-command" hidden>
+                Copy<span class="visually-hidden"> install command</span>
+              </button>
+            </div>
+            <p id="copy-status" class="copy-status" role="status"></p>
+            <p>
+              The command starts the database, the application and its worker. The page does not
+              answer until the database setup has finished. Run
+              <code>docker compose -f deploy/docker-compose.yml ps</code> and wait for the
+              <code>api</code> service to show as healthy.
+            </p>
+            <p class="note">
+              The Compose project is named <code>etchbi-install</code>. If this computer already runs
+              that project, the command rebuilds it and keeps using its data. Back it up first.
+            </p>
+          </li>
+          <li>
+            <h3>Open EtchBI</h3>
+            <p>
+              In a desktop browser on the same computer, go to
+              <code>http://localhost:8000</code>. This works
+              with the default port, after the command above.
+            </p>
+          </li>
+        </ol>
+
+        <p class="note">
+          To stop EtchBI and keep its data, run
+          <code>docker compose -f deploy/docker-compose.yml down</code>. Adding <code>-v</code>
+          permanently deletes the stored data and generated secrets.
+        </p>
+      </section>
+
+      <section id="first-report" class="section" aria-labelledby="first-report-title">
+        <h2 id="first-report-title">Open your first Report</h2>
+        <p>A new installation can do all of this without a model key.</p>
+
+        <ol class="steps">
+          <li>
+            <h3>Create admin account</h3>
+            <p>
+              Enter a workspace name, your name, an email address and a password of at least 12
+              characters. Then select <strong>Create admin account</strong>.
+            </p>
+          </li>
+          <li>
+            <h3>Set up later</h3>
+            <p>On the model step, select <strong>Set up later</strong>.</p>
+          </li>
+          <li>
+            <h3>Sample performance report</h3>
+            <p>
+              EtchBI opens the <strong>Sample performance report</strong> for August 2026 after setup.
+              To reopen it, go to <strong>Datasets → Daily KPIs → Reports</strong>.
+            </p>
+          </li>
+          <li>
+            <h3>Change Period</h3>
+            <p>
+              Open <strong>Period</strong>. Under <strong>Custom</strong>, enter 1 July 2026
+              as the start date and 31 July 2026 as the end date. Select <strong>Apply</strong>.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="limits" class="section" aria-labelledby="limits-title">
+        <h2 id="limits-title">Before you rely on it</h2>
+        <dl class="limits">
+          <div>
+            <dt>Model access</dt>
+            <dd>
+              Chat, editing by conversation and guided Dataset setup need a model provider that you
+              configure. The sample Report, file imports, manual definitions and saved query refresh
+              work without one.
+            </dd>
+          </div>
+          <div>
+            <dt>Model costs</dt>
+            <dd>
+              You supply the model access. Your provider sets the price and bills your account for
+              what you use.
+            </dd>
+          </div>
+          <div>
+            <dt>Data sent to the model</dt>
+            <dd>
+              Questions, schema details, samples and query results can reach your provider. Check its
+              terms before you use sensitive data.
+            </dd>
+          </div>
+          <div>
+            <dt>Release status</dt>
+            <dd>EtchBI is open source under AGPL-3.0. See the
+              <a href="https://github.com/rafaelmocelin/etchbi/releases">release notes</a>
+              for image digests and
+              <a href="https://github.com/rafaelmocelin/etchbi/blob/main/deploy/release-verification.md">verify</a>
+              <code>ghcr.io/rafaelmocelin/etchbi</code> before installing.</dd>
+          </div>
+          <div>
+            <dt>Security review</dt>
+            <dd>
+              No independent security review has been done. Nobody outside the project has reviewed
+              the SQL safety check or the credential storage.
+            </dd>
+          </div>
+          <div>
+            <dt>Usability</dt>
+            <dd>No studies with first-time users have been run yet.</dd>
+          </div>
+          <div>
+            <dt>Devices</dt>
+            <dd>
+              This page works on a phone. The EtchBI application is designed for desktop browsers.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="site-footer wrap">
+      <p>EtchBI is licensed under AGPL-3.0. This page loads no outside assets and no tracking.</p>
+    </footer>
+  </body>
+</html>

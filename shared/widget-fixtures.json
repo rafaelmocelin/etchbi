@@ -1,0 +1,4174 @@
+{
+  "valid": [
+    {
+      "widget": "prose",
+      "name": "happy_path",
+      "spec": {
+        "widget": "prose",
+        "version": 1,
+        "markdown": "Revenue increased week over week."
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "multiline_markdown",
+      "spec": {
+        "widget": "prose",
+        "version": 1,
+        "markdown": "# Revenue\n\n**Up** 12% week over week."
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "bullet_list",
+      "spec": {
+        "widget": "prose",
+        "version": 1,
+        "markdown": "- ARR\n- Retention\n- Margin"
+      }
+    },
+    {
+      "widget": "section_heading",
+      "name": "section_heading_with_eyebrow",
+      "spec": {
+        "widget": "section_heading",
+        "version": 1,
+        "eyebrow": "Executive summary",
+        "text": "Revenue performance"
+      }
+    },
+    {
+      "widget": "section_heading",
+      "name": "section_heading_without_eyebrow",
+      "spec": {
+        "widget": "section_heading",
+        "version": 1,
+        "text": "Regional breakdown"
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_with_comparison",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Net revenue",
+        "value": "$2.41M",
+        "comparison": {
+          "direction": "up",
+          "delta": "+12.4%",
+          "label": "vs. previous 30 days"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_without_comparison",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Active customers",
+        "value": "8,214",
+        "comparison": null
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_omits_comparison",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Gross margin",
+        "value": "72.1%"
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_with_band_and_comparison",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily active users",
+        "x_label": "Day",
+        "y_label": "Users",
+        "series": {
+          "name": "Daily active users",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": 12840,
+              "y_low": 12410,
+              "y_high": 13280
+            },
+            {
+              "x": "2026-03-13",
+              "y": 13120,
+              "y_low": 12760,
+              "y_high": 13510
+            },
+            {
+              "x": "2026-03-14",
+              "y": 14210,
+              "y_low": 13740,
+              "y_high": 14690
+            }
+          ]
+        },
+        "comparison": {
+          "name": "Previous period",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": 12010
+            },
+            {
+              "x": "2026-03-13",
+              "y": 12380
+            },
+            {
+              "x": "2026-03-14",
+              "y": 12520
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_primary_only",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "New subscriptions",
+        "x_label": "Week",
+        "y_label": "Subscriptions",
+        "series": {
+          "name": "New subscriptions",
+          "points": [
+            {
+              "x": "2026-W09",
+              "y": 88,
+              "y_low": null,
+              "y_high": null
+            },
+            {
+              "x": "2026-W10",
+              "y": 96,
+              "y_low": null,
+              "y_high": null
+            },
+            {
+              "x": "2026-W11",
+              "y": 104,
+              "y_low": null,
+              "y_high": null
+            }
+          ]
+        },
+        "comparison": null
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_percent_y_format",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Conversion",
+        "title": "Daily C2D",
+        "x_label": "Day",
+        "y_label": "C2D",
+        "x_key": "event_date",
+        "y_format": "percent",
+        "series": {
+          "name": "C2D",
+          "value_key": "c2d_rate",
+          "points": [
+            {
+              "x": "2026-06-04",
+              "y": 0.0036
+            },
+            {
+              "x": "2026-06-05",
+              "y": 0.0041
+            },
+            {
+              "x": "2026-06-06",
+              "y": 0.0033
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_points_y_format",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Trend",
+        "title": "Conversion gap by day",
+        "x_label": "Day",
+        "y_label": "Gap",
+        "x_key": "day",
+        "y_format": "points",
+        "series": {
+          "name": "Gap",
+          "value_key": "gap",
+          "points": [
+            {
+              "x": "2026-06-04",
+              "y": -0.02
+            },
+            {
+              "x": "2026-06-05",
+              "y": 0.01
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_pivoted",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Trend",
+        "title": "First-time deposits by region",
+        "x_label": "Day",
+        "y_label": "FTD",
+        "x_key": "event_date",
+        "y_format": "number",
+        "pivot": {
+          "group_key": "region",
+          "value_key": "ftd"
+        },
+        "series": [
+          {
+            "name": "EMEA",
+            "value_key": "EMEA",
+            "points": [
+              {
+                "x": "2026-06-04",
+                "y": 0
+              }
+            ]
+          },
+          {
+            "name": "APAC",
+            "value_key": "APAC",
+            "points": [
+              {
+                "x": "2026-06-04",
+                "y": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_omits_comparison",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Weekly signups",
+        "x_label": "Week",
+        "y_label": "Signups",
+        "series": {
+          "name": "Weekly signups",
+          "points": [
+            {
+              "x": "2026-W09",
+              "y": 81
+            },
+            {
+              "x": "2026-W10",
+              "y": 93
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_multi_series_metrics",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks, signups, and FTDs",
+        "x_label": "Day",
+        "y_label": "Count",
+        "series": [
+          {
+            "name": "Clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              },
+              {
+                "x": "2026-04-02",
+                "y": 1380
+              },
+              {
+                "x": "2026-04-03",
+                "y": 1415
+              }
+            ]
+          },
+          {
+            "name": "Signups",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 182
+              },
+              {
+                "x": "2026-04-02",
+                "y": 201
+              },
+              {
+                "x": "2026-04-03",
+                "y": 193
+              }
+            ]
+          },
+          {
+            "name": "FTDs",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 34
+              },
+              {
+                "x": "2026-04-02",
+                "y": 41
+              },
+              {
+                "x": "2026-04-03",
+                "y": 39
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_unsorted_input",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "label": "EMEA",
+            "value": 687000
+          },
+          {
+            "label": "North America",
+            "value": 1040000
+          },
+          {
+            "label": "APAC",
+            "value": 418000
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_percent_value_format",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Conversion",
+        "title": "C2D by operator",
+        "x_label": "C2D",
+        "label_key": "operator",
+        "value_key": "c2d_rate",
+        "value_format": "percent",
+        "items": [
+          {
+            "label": "WCINO",
+            "value": 0.012
+          },
+          {
+            "label": "BTONL",
+            "value": 0.008
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_already_sorted",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Support tickets by channel",
+        "x_label": "Tickets",
+        "items": [
+          {
+            "label": "Email",
+            "value": 541
+          },
+          {
+            "label": "Chat",
+            "value": 338
+          },
+          {
+            "label": "Phone",
+            "value": 219
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_with_delta_and_total",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "REVENUE",
+        "title": "Top Regions",
+        "x_label": "Revenue (USD)",
+        "subtitle": "Last 30 days",
+        "total": "$5.8M",
+        "items": [
+          {
+            "label": "North America",
+            "value": 1040000,
+            "delta": {
+              "direction": "up",
+              "text": "+8%"
+            }
+          },
+          {
+            "label": "Europe",
+            "value": 870000,
+            "delta": {
+              "direction": "down",
+              "text": "-3%"
+            }
+          },
+          {
+            "label": "APAC",
+            "value": 430000
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_with_subtitle",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "TREND",
+        "title": "Weekly revenue",
+        "x_label": "Week",
+        "y_label": "Revenue",
+        "subtitle": "Last 12 weeks",
+        "series": {
+          "name": "Revenue",
+          "points": [
+            {
+              "x": "2026-W01",
+              "y": 82000
+            },
+            {
+              "x": "2026-W02",
+              "y": 91000
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_with_subtitle",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "TABLE",
+        "title": "Top customers",
+        "subtitle": "By revenue, last 90 days",
+        "columns": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "string"
+          },
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "customer": "Acme Corp",
+            "revenue": 120000
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_null_column_format_and_formatting_scope",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "TABLE",
+        "title": "Top operators by rate",
+        "subtitle": "Rate = wins \u00f7 attempts",
+        "columns": [
+          {
+            "key": "rank",
+            "label": "#",
+            "type": "number",
+            "format": null
+          },
+          {
+            "key": "operator",
+            "label": "Operator",
+            "type": "string",
+            "format": null
+          },
+          {
+            "key": "attempts",
+            "label": "Attempts",
+            "type": "number",
+            "format": null
+          }
+        ],
+        "rows": [
+          {
+            "rank": 1,
+            "operator": "Acme Corp",
+            "attempts": 7
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "attempts",
+            "operator": "lt",
+            "value": 50,
+            "tone": "ochre",
+            "scope": "row",
+            "row_role": null
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_mixed_columns",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Top customers by revenue",
+        "columns": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "string"
+          },
+          {
+            "key": "plan",
+            "label": "Plan",
+            "type": "string"
+          },
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "customer": "Northwind Traders",
+            "plan": "Enterprise",
+            "revenue": 184210
+          },
+          {
+            "customer": "Globex Logistics",
+            "plan": "Enterprise",
+            "revenue": 142860
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_with_nullable_numeric",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Account health by segment",
+        "columns": [
+          {
+            "key": "segment",
+            "label": "Segment",
+            "type": "string"
+          },
+          {
+            "key": "nps",
+            "label": "NPS",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "segment": "Enterprise",
+            "nps": 61
+          },
+          {
+            "segment": "SMB",
+            "nps": null
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_with_conditional_formatting",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Operator conversion",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "type": "string"
+          },
+          {
+            "key": "ftd_rate",
+            "label": "FTD rate",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "operator": "duckyluck",
+            "ftd_rate": 0.083
+          },
+          {
+            "operator": "bovada",
+            "ftd_rate": 0.142
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "ftd_rate",
+            "operator": "lt",
+            "value": 0.1,
+            "tone": "crimson"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_with_column_format",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Conversion by region",
+        "columns": [
+          {
+            "key": "region",
+            "label": "Region",
+            "type": "string"
+          },
+          {
+            "key": "clicks",
+            "label": "Clicks",
+            "type": "number",
+            "format": "number"
+          },
+          {
+            "key": "conv_rate",
+            "label": "CVR",
+            "type": "number",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "region": "United States",
+            "clicks": 13379,
+            "conv_rate": 0.0058
+          },
+          {
+            "region": "Australia",
+            "clicks": 2210,
+            "conv_rate": 0.0017
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_operators_by_sitemap_with_totals",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "subtitle": "Month to date",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "integer"
+          },
+          {
+            "key": "signups",
+            "label": "Signups",
+            "format": "integer"
+          },
+          {
+            "key": "ftds",
+            "label": "FTDs",
+            "format": "integer"
+          },
+          {
+            "key": "c2d",
+            "label": "C2D",
+            "format": "ratio"
+          },
+          {
+            "key": "ftds_per_signup",
+            "label": "FTDs/Signups",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 341,
+              "signups": 12,
+              "ftds": 1,
+              "c2d": 341.0,
+              "ftds_per_signup": 0.083
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "bovada",
+              "op_clicks": 181,
+              "signups": 11,
+              "ftds": 1,
+              "c2d": 181.0,
+              "ftds_per_signup": 0.091
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": null,
+              "op_clicks": 522,
+              "signups": 23,
+              "ftds": 2,
+              "c2d": 261.0,
+              "ftds_per_signup": 0.087
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Bitcoin Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 91,
+              "signups": 3,
+              "ftds": 0,
+              "c2d": null,
+              "ftds_per_signup": 0.0
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Bitcoin Casinos",
+            "cells": {
+              "operator": null,
+              "op_clicks": 91,
+              "signups": 3,
+              "ftds": 0,
+              "c2d": null,
+              "ftds_per_signup": 0.0
+            }
+          },
+          {
+            "row_role": "total",
+            "group": null,
+            "cells": {
+              "operator": null,
+              "op_clicks": 613,
+              "signups": 26,
+              "ftds": 2,
+              "c2d": 306.5,
+              "ftds_per_signup": 0.077
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_with_conditional_formatting",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "ftds_per_signup",
+            "label": "FTDs/Signups",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "ftds_per_signup": 0.083
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "bovada",
+              "ftds_per_signup": 0.142
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": null,
+              "ftds_per_signup": 0.111
+            }
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "ftds_per_signup",
+            "operator": "lt",
+            "value": 0.1,
+            "tone": "ochre",
+            "scope": "row",
+            "row_role": "detail"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_conditional_formatting_total_row",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "ftds_per_signup",
+            "label": "FTDs/Signups",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "ftds_per_signup": 0.142
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": null,
+              "ftds_per_signup": 0.142
+            }
+          },
+          {
+            "row_role": "total",
+            "group": null,
+            "cells": {
+              "operator": null,
+              "ftds_per_signup": 0.071
+            }
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "ftds_per_signup",
+            "operator": "lt",
+            "value": 0.1,
+            "tone": "crimson",
+            "scope": "row",
+            "row_role": "total"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_single_group_no_totals",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Top customers",
+        "group_label": "Group",
+        "group_key": "group",
+        "columns": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "format": "string"
+          },
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "All rows",
+            "cells": {
+              "customer": "Northwind Traders",
+              "revenue": 184210
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "All rows",
+            "cells": {
+              "customer": "Globex Logistics",
+              "revenue": 142860
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_with_zero_activity_rows",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Signup conversion by region",
+        "subtitle": "Last 30 days",
+        "group_label": "Region",
+        "group_key": "region",
+        "columns": [
+          {
+            "key": "channel",
+            "label": "Channel",
+            "format": "string"
+          },
+          {
+            "key": "visits",
+            "label": "Visits",
+            "format": "number"
+          },
+          {
+            "key": "signup_rate",
+            "label": "Signup rate",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "EMEA",
+            "cells": {
+              "channel": "Organic",
+              "visits": 18240,
+              "signup_rate": 0.124
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "EMEA",
+            "cells": {
+              "channel": "Paid",
+              "visits": 0,
+              "signup_rate": null
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "EMEA",
+            "cells": {
+              "channel": null,
+              "visits": 18240,
+              "signup_rate": 0.124
+            }
+          },
+          {
+            "row_role": "total",
+            "group": null,
+            "cells": {
+              "channel": null,
+              "visits": 18240,
+              "signup_rate": 0.124
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_multi_series",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Clicks, signups, and FTDs by operator",
+        "x_label": "Clicks / Signups / FTDs",
+        "subtitle": "Month to date",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341
+              },
+              {
+                "name": "Signups",
+                "value": 12
+              },
+              {
+                "name": "FTDs",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "label": "bovada",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 181
+              },
+              {
+                "name": "Signups",
+                "value": 8
+              },
+              {
+                "name": "FTDs",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_bound_to_result_column",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Total clicks",
+        "value": "30,560",
+        "value_key": "total_clicks",
+        "format": "number"
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_bound_with_bound_comparison",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Net revenue",
+        "value": "$2,412,004",
+        "value_key": "net_revenue",
+        "format": "currency",
+        "comparison": {
+          "direction": "up",
+          "delta": "+12.4%",
+          "label": "vs. previous 30 days",
+          "baseline_key": "prior_net_revenue"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_bound_to_a_row_of_a_grouped_result",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Acquisition",
+        "label": "FTDs",
+        "value": "87",
+        "value_key": "total_ftds",
+        "row_key": "month",
+        "row_value": "May 2026",
+        "format": "number",
+        "comparison": {
+          "direction": "down",
+          "delta": "-7 (-7.4%)",
+          "label": "vs April",
+          "baseline_key": "total_ftds",
+          "baseline_row_value": "Apr 2026"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_bound_percent_format",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Click-to-FTD rate",
+        "value": "0.6%",
+        "value_key": "click_to_ftd_rate",
+        "format": "percent"
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_bound_single_series",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily clicks",
+        "x_label": "Day",
+        "y_label": "Clicks",
+        "x_key": "event_date",
+        "series": {
+          "name": "Clicks",
+          "value_key": "total_clicks",
+          "points": [
+            {
+              "x": "2026-06-08",
+              "y": 1503
+            },
+            {
+              "x": "2026-06-09",
+              "y": 1642
+            },
+            {
+              "x": "2026-06-10",
+              "y": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_bound_with_bound_comparison",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily clicks vs. prior period",
+        "x_label": "Day",
+        "y_label": "Clicks",
+        "x_key": "event_date",
+        "series": {
+          "name": "Clicks",
+          "value_key": "total_clicks",
+          "points": [
+            {
+              "x": "2026-06-09",
+              "y": 1642
+            },
+            {
+              "x": "2026-06-10",
+              "y": 13
+            }
+          ]
+        },
+        "comparison": {
+          "name": "Prior 30 days",
+          "baseline_key": "prior_total_clicks",
+          "points": [
+            {
+              "x": "2026-06-09",
+              "y": 1201
+            },
+            {
+              "x": "2026-06-10",
+              "y": 44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_bound_multi_series",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks, signups, and FTDs",
+        "x_label": "Day",
+        "y_label": "Count",
+        "x_key": "event_date",
+        "series": [
+          {
+            "name": "Clicks",
+            "value_key": "total_clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              },
+              {
+                "x": "2026-04-02",
+                "y": 1380
+              }
+            ]
+          },
+          {
+            "name": "Signups",
+            "value_key": "total_signups",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 182
+              },
+              {
+                "x": "2026-04-02",
+                "y": 201
+              }
+            ]
+          },
+          {
+            "name": "FTDs",
+            "value_key": "total_ftds",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 34
+              },
+              {
+                "x": "2026-04-02",
+                "y": 41
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_single_value",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Top sites by FTDs",
+        "x_label": "FTDs",
+        "label_key": "site_tag",
+        "value_key": "total_ftds",
+        "items": [
+          {
+            "label": "OUSC",
+            "value": 24
+          },
+          {
+            "label": "GSORG",
+            "value": 20
+          },
+          {
+            "label": "CMPSR",
+            "value": 17
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_multi_series",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Clicks, signups, and FTDs by operator",
+        "x_label": "Clicks / Signups / FTDs",
+        "label_key": "operator",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341,
+                "value_key": "total_clicks"
+              },
+              {
+                "name": "Signups",
+                "value": 12,
+                "value_key": "total_signups"
+              },
+              {
+                "name": "FTDs",
+                "value": 1,
+                "value_key": "total_ftds"
+              }
+            ]
+          },
+          {
+            "label": "bovada",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 181,
+                "value_key": "total_clicks"
+              },
+              {
+                "name": "Signups",
+                "value": 8,
+                "value_key": "total_signups"
+              },
+              {
+                "name": "FTDs",
+                "value": 1,
+                "value_key": "total_ftds"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_indexed_to_peak",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks, signups, and FTDs (indexed)",
+        "x_label": "Day",
+        "y_label": "Count",
+        "x_key": "event_date",
+        "series": [
+          {
+            "name": "Clicks",
+            "value_key": "total_clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              },
+              {
+                "x": "2026-04-02",
+                "y": 1380
+              }
+            ]
+          },
+          {
+            "name": "Signups",
+            "value_key": "total_signups",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 182
+              },
+              {
+                "x": "2026-04-02",
+                "y": 201
+              }
+            ]
+          },
+          {
+            "name": "FTDs",
+            "value_key": "total_ftds",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 34
+              },
+              {
+                "x": "2026-04-02",
+                "y": 41
+              }
+            ]
+          }
+        ],
+        "series_scaling": "indexed_to_peak"
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_two_periods_with_gaps",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Revenue by week, this period vs previous",
+        "x_label": "Week",
+        "y_label": "Revenue",
+        "x_key": "week",
+        "series": [
+          {
+            "name": "Current",
+            "value_key": "current",
+            "points": [
+              {
+                "x": "2026-07-27",
+                "y": null
+              },
+              {
+                "x": "2026-08-03",
+                "y": 7
+              },
+              {
+                "x": "2026-08-10",
+                "y": 8
+              }
+            ]
+          },
+          {
+            "name": "Previous",
+            "value_key": "previous",
+            "points": [
+              {
+                "x": "2026-07-27",
+                "y": 5
+              },
+              {
+                "x": "2026-08-03",
+                "y": null
+              },
+              {
+                "x": "2026-08-10",
+                "y": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_with_caption",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Trend",
+        "title": "Revenue by month",
+        "x_label": "Month",
+        "y_label": "Revenue",
+        "x_key": "month",
+        "y_format": "currency",
+        "series": {
+          "name": "Revenue",
+          "value_key": "revenue",
+          "points": [
+            {
+              "x": "2026-01-01",
+              "y": 1000
+            },
+            {
+              "x": "2026-02-01",
+              "y": 1100
+            }
+          ]
+        },
+        "caption": "No Previous Revenue values to compare with."
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_with_caption",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$2,410,000",
+        "value_key": "revenue",
+        "format": "currency",
+        "caption": "No Prior value to compare with."
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_with_comparison_baseline",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue · August 2026",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "comparison": {
+          "direction": "up",
+          "delta": "+$1,113,459.06 (+29.1%)",
+          "label": "July",
+          "baseline_key": "july_revenue",
+          "baseline": 3828691.37
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_with_whole_number_baseline",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "First-time deposits",
+        "value": "8,788",
+        "value_key": "ftd",
+        "format": "number",
+        "comparison": {
+          "direction": "down",
+          "delta": "-1,200 (-12.0%)",
+          "label": "last year",
+          "baseline_key": "last_year_ftd",
+          "baseline": 9988
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_strip_of_cards",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "comparison": {
+          "direction": "up",
+          "delta": "+29.1%",
+          "label": "July",
+          "baseline_key": "july_revenue",
+          "baseline": 3828691.37
+        },
+        "cards": [
+          {
+            "label": "Sessions",
+            "value": "106,152",
+            "value_key": "sessions",
+            "format": "number"
+          },
+          {
+            "label": "Deposit rate",
+            "value": "10.4%",
+            "value_key": "deposit_rate",
+            "format": "percent",
+            "comparison": {
+              "direction": "up",
+              "delta": "+2.8 pts",
+              "label": "July",
+              "baseline_key": "july_deposit_rate",
+              "baseline": 0.0753
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_points_gap_with_comparison",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Conversion gap",
+        "value": "-7.8 pts",
+        "value_key": "gap",
+        "format": "points",
+        "comparison": {
+          "direction": "down",
+          "delta": "-4.3 pts",
+          "label": "July",
+          "baseline_key": "july_gap",
+          "baseline": -0.035
+        }
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_with_caption",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Revenue by month",
+        "caption": "This result has 3 rows, so it is shown as a table instead of a single number.",
+        "columns": [
+          {
+            "key": "month",
+            "label": "Month",
+            "type": "string"
+          },
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "month": "2026-01-01",
+            "revenue": 1000
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_with_comparison_and_baselines",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "value_key": "revenue",
+        "value_format": "currency",
+        "comparison": {
+          "name": "Previous period",
+          "baseline_key": "previous_revenue"
+        },
+        "caption": "No Previous Revenue values to compare with.",
+        "items": [
+          {
+            "label": "Europe",
+            "value": 120,
+            "baseline": 100
+          },
+          {
+            "label": "Asia",
+            "value": 80
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_without_comparison",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "value_key": "revenue",
+        "value_format": "currency",
+        "items": [
+          {
+            "label": "Europe",
+            "value": 120
+          },
+          {
+            "label": "Asia",
+            "value": 80
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_with_text_detail",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Conversion by team",
+        "x_label": "Rate",
+        "label_key": "squad",
+        "value_key": "s2d",
+        "value_format": "percent",
+        "detail_key": "counts",
+        "items": [
+          {
+            "label": "Core Growth",
+            "value": 0.6921,
+            "detail_text": "3,053 signups · 2,113 FTDs"
+          },
+          {
+            "label": "South Hub",
+            "value": 0.6803
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_with_detail",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Top sites by revenue · August 2026",
+        "x_label": "Revenue",
+        "label_key": "site",
+        "value_key": "revenue",
+        "value_format": "currency",
+        "detail_key": "revenue_change_pct",
+        "detail_format": "percent",
+        "comparison": {
+          "name": "July",
+          "baseline_key": "july_revenue"
+        },
+        "items": [
+          {
+            "label": "emberwheel.com",
+            "value": 658660,
+            "baseline": 535950,
+            "detail": 0.229
+          },
+          {
+            "label": "orchidplay.net",
+            "value": 583650,
+            "baseline": 467300
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_signed_values",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Conversion gap by operator",
+        "x_label": "Gap",
+        "label_key": "operator",
+        "value_key": "gap",
+        "value_format": "percent",
+        "items": [
+          {
+            "label": "Goldline",
+            "value": -0.08
+          },
+          {
+            "label": "Oakstake",
+            "value": 0.017
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_points_values_and_percent_detail",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Conversion gap by operator",
+        "x_label": "Gap",
+        "label_key": "operator",
+        "value_key": "gap",
+        "value_format": "points",
+        "detail_key": "signups_change",
+        "detail_format": "percent",
+        "items": [
+          {
+            "label": "Goldline",
+            "value": -0.0784,
+            "detail": -0.12
+          },
+          {
+            "label": "Oakstake",
+            "value": 0.017,
+            "detail": 0.2
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_bound_signed_change_detail",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Top sites by revenue · August 2026",
+        "x_label": "Revenue",
+        "label_key": "site",
+        "value_key": "revenue",
+        "value_format": "currency",
+        "detail_key": "revenue_change_pct",
+        "detail_format": "percent",
+        "detail_signed": true,
+        "items": [
+          {
+            "label": "emberwheel.com",
+            "value": 658660,
+            "detail": 0.229
+          },
+          {
+            "label": "orchidplay.net",
+            "value": 583650,
+            "detail": 0.249
+          }
+        ]
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "prose_with_note",
+      "spec": {
+        "widget": "prose",
+        "version": 1,
+        "markdown": "Revenue increased week over week.",
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "section_heading",
+      "name": "section_heading_with_note",
+      "spec": {
+        "widget": "section_heading",
+        "version": 1,
+        "eyebrow": "Executive summary",
+        "text": "Revenue performance",
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_with_note",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Net revenue",
+        "value": "$2.41M",
+        "comparison": {
+          "direction": "up",
+          "delta": "+12.4%",
+          "label": "vs. previous 30 days"
+        },
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_with_note",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily active users",
+        "x_label": "Day",
+        "y_label": "Users",
+        "series": {
+          "name": "Daily active users",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": 12840,
+              "y_low": 12410,
+              "y_high": 13280
+            },
+            {
+              "x": "2026-03-13",
+              "y": 13120,
+              "y_low": 12760,
+              "y_high": 13510
+            },
+            {
+              "x": "2026-03-14",
+              "y": 14210,
+              "y_low": 13740,
+              "y_high": 14690
+            }
+          ]
+        },
+        "comparison": {
+          "name": "Previous period",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": 12010
+            },
+            {
+              "x": "2026-03-13",
+              "y": 12380
+            },
+            {
+              "x": "2026-03-14",
+              "y": 12520
+            }
+          ]
+        },
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_with_note",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "label": "EMEA",
+            "value": 687000
+          },
+          {
+            "label": "North America",
+            "value": 1040000
+          },
+          {
+            "label": "APAC",
+            "value": 418000
+          }
+        ],
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_with_note",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "TABLE",
+        "title": "Top customers",
+        "subtitle": "By revenue, last 90 days",
+        "columns": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "string"
+          },
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "customer": "Acme Corp",
+            "revenue": 120000
+          }
+        ],
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_with_note",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "subtitle": "Month to date",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "integer"
+          },
+          {
+            "key": "signups",
+            "label": "Signups",
+            "format": "integer"
+          },
+          {
+            "key": "ftds",
+            "label": "FTDs",
+            "format": "integer"
+          },
+          {
+            "key": "c2d",
+            "label": "C2D",
+            "format": "ratio"
+          },
+          {
+            "key": "ftds_per_signup",
+            "label": "FTDs/Signups",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 341,
+              "signups": 12,
+              "ftds": 1,
+              "c2d": 341.0,
+              "ftds_per_signup": 0.083
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "bovada",
+              "op_clicks": 181,
+              "signups": 11,
+              "ftds": 1,
+              "c2d": 181.0,
+              "ftds_per_signup": 0.091
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": null,
+              "op_clicks": 522,
+              "signups": 23,
+              "ftds": 2,
+              "c2d": 261.0,
+              "ftds_per_signup": 0.087
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Bitcoin Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 91,
+              "signups": 3,
+              "ftds": 0,
+              "c2d": null,
+              "ftds_per_signup": 0.0
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Bitcoin Casinos",
+            "cells": {
+              "operator": null,
+              "op_clicks": 91,
+              "signups": 3,
+              "ftds": 0,
+              "c2d": null,
+              "ftds_per_signup": 0.0
+            }
+          },
+          {
+            "row_role": "total",
+            "group": null,
+            "cells": {
+              "operator": null,
+              "op_clicks": 613,
+              "signups": 26,
+              "ftds": 2,
+              "c2d": 306.5,
+              "ftds_per_signup": 0.077
+            }
+          }
+        ],
+        "note": "Share of 13,152 signups"
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "snapshot_detail_rows",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "source_values": true,
+        "eyebrow": "Table",
+        "title": "File details",
+        "columns": [
+          {
+            "key": "order_id",
+            "label": "Order ID",
+            "type": "string"
+          },
+          {
+            "key": "row_role",
+            "label": "Row role",
+            "type": "string"
+          },
+          {
+            "key": "avg_minutes",
+            "label": "Average minutes",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "order_id": "001",
+            "row_role": "detail",
+            "avg_minutes": 0.35
+          },
+          {
+            "order_id": "1",
+            "row_role": "total",
+            "avg_minutes": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "snapshot_explicit_number",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "source_values": true,
+        "eyebrow": "Metric",
+        "label": "Minutes",
+        "value_key": "avg_minutes",
+        "format": "number",
+        "value": "0.35"
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "source_measure_gap",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "source_values": true,
+        "eyebrow": "Breakdown",
+        "title": "Units by site",
+        "x_label": "Units",
+        "items": [
+          {"label": "South", "value": 0},
+          {"label": "North", "value": null}
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "source_measure_gap",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "source_values": true,
+        "eyebrow": "Trend",
+        "title": "Units by day",
+        "x_label": "Day",
+        "y_label": "Units",
+        "series": {
+          "name": "Units",
+          "points": [{"x": "2026-01-01", "y": 0}, {"x": "2026-01-02", "y": null}]
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "widget": "single_number",
+      "name": "single_number_row_key_without_row_value",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Acquisition",
+        "label": "FTDs",
+        "value": "87",
+        "value_key": "total_ftds",
+        "row_key": "month"
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_row_value_without_row_key",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Acquisition",
+        "label": "FTDs",
+        "value": "87",
+        "value_key": "total_ftds",
+        "row_value": "May 2026"
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_baseline_row_without_a_row_key",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Acquisition",
+        "label": "FTDs",
+        "value": "87",
+        "value_key": "total_ftds",
+        "comparison": {
+          "direction": "down",
+          "delta": "-7",
+          "label": "vs April",
+          "baseline_key": "total_ftds",
+          "baseline_row_value": "Apr 2026"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_baseline_row_equals_its_own_row",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Acquisition",
+        "label": "FTDs",
+        "value": "87",
+        "value_key": "total_ftds",
+        "row_key": "month",
+        "row_value": "May 2026",
+        "comparison": {
+          "direction": "down",
+          "delta": "-7",
+          "label": "vs April",
+          "baseline_key": "total_ftds",
+          "baseline_row_value": "May 2026"
+        }
+      }
+    },
+    {
+      "widget": "section_heading",
+      "name": "section_heading_missing_text",
+      "spec": {
+        "widget": "section_heading",
+        "version": 1,
+        "eyebrow": "Executive summary"
+      }
+    },
+    {
+      "widget": "section_heading",
+      "name": "section_heading_empty_text",
+      "spec": {
+        "widget": "section_heading",
+        "version": 1,
+        "text": ""
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "missing_markdown",
+      "spec": {
+        "widget": "prose",
+        "version": 1
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "markdown_not_string",
+      "spec": {
+        "widget": "prose",
+        "version": 1,
+        "markdown": 42
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "wrong_version",
+      "spec": {
+        "widget": "prose",
+        "version": 2,
+        "markdown": "Revenue increased week over week."
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "version_boolean",
+      "spec": {
+        "widget": "prose",
+        "version": true,
+        "markdown": "Revenue increased week over week."
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_missing_value",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Net revenue"
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_invalid_direction",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Net revenue",
+        "value": "$2.41M",
+        "comparison": {
+          "direction": "flat",
+          "delta": "0.0%",
+          "label": "vs. previous 30 days"
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_missing_series",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily active users",
+        "x_label": "Day",
+        "y_label": "Users"
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_non_numeric_point",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily active users",
+        "x_label": "Day",
+        "y_label": "Users",
+        "series": {
+          "name": "Daily active users",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": "12840"
+            },
+            {
+              "x": "2026-03-13",
+              "y": 13120
+            }
+          ]
+        },
+        "comparison": null
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_multi_series_mismatched_x_values",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks and signups",
+        "x_label": "Day",
+        "y_label": "Count",
+        "series": [
+          {
+            "name": "Clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              },
+              {
+                "x": "2026-04-02",
+                "y": 1380
+              }
+            ]
+          },
+          {
+            "name": "Signups",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 182
+              },
+              {
+                "x": "2026-04-03",
+                "y": 193
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_missing_label",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "value": 687000
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_non_numeric_value",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "label": "EMEA",
+            "value": "687000"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_missing_columns",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Top customers by revenue",
+        "rows": [
+          {
+            "customer": "Northwind Traders",
+            "revenue": 184210
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_invalid_column_type",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Top customers by revenue",
+        "columns": [
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "currency"
+          }
+        ],
+        "rows": [
+          {
+            "revenue": 184210
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_conditional_formatting_unknown_column",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Operator conversion",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "type": "string"
+          },
+          {
+            "key": "ftd_rate",
+            "label": "FTD rate",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "operator": "duckyluck",
+            "ftd_rate": 0.083
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "missing_rate",
+            "operator": "lt",
+            "value": 0.1,
+            "tone": "crimson"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_conditional_formatting_with_row_role",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "Operator conversion",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "type": "string"
+          },
+          {
+            "key": "ftd_rate",
+            "label": "FTD rate",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "operator": "duckyluck",
+            "ftd_rate": 0.083
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "ftd_rate",
+            "operator": "lt",
+            "value": 0.1,
+            "tone": "crimson",
+            "row_role": "detail"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_conditional_formatting_string_column",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "ftds_per_signup",
+            "label": "FTDs/Signups",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "ftds_per_signup": 0.083
+            }
+          }
+        ],
+        "conditional_formatting": [
+          {
+            "column_key": "operator",
+            "operator": "lt",
+            "value": 0.1,
+            "tone": "ochre"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_bad_row_role",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "summary",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 341
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_unknown_column_format",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "duration"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "op_clicks": 341
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_missing_rows",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_detail_row_without_group",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": null,
+            "cells": {
+              "operator": "duckyluck"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_total_row_with_group",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "total",
+            "group": "Best Online Casinos",
+            "cells": {
+              "op_clicks": 613
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_group_key_collides_with_column",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "operator",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_group_key_uses_reserved_row_role",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "row_role",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_row_cells_do_not_match_columns",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "integer"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "extra_metric": 341
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_multi_series_mismatched_names",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Bad series names",
+        "x_label": "Count",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341
+              },
+              {
+                "name": "Signups",
+                "value": 12
+              }
+            ]
+          },
+          {
+            "label": "bovada",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 181
+              },
+              {
+                "name": "FTDs",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_mixes_value_and_series",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Mixed items",
+        "x_label": "Count",
+        "items": [
+          {
+            "label": "duckyluck",
+            "value": 341
+          },
+          {
+            "label": "bovada",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 181
+              },
+              {
+                "name": "Signups",
+                "value": 8
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_multi_series_with_total",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Bad total",
+        "x_label": "Count",
+        "total": "$522",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341
+              },
+              {
+                "name": "Signups",
+                "value": 12
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_bound_value_with_unbound_comparison",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Total signups",
+        "value": "336",
+        "value_key": "total_signups",
+        "comparison": {
+          "direction": "up",
+          "delta": "+56.0%",
+          "label": "vs. prior 30 days"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_bound_comparison_with_unbound_value",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Total signups",
+        "value": "336",
+        "comparison": {
+          "direction": "up",
+          "delta": "+56.0%",
+          "label": "vs. prior 30 days",
+          "baseline_key": "prior_signups"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_empty_value_key",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Total clicks",
+        "value": "30,560",
+        "value_key": ""
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_compact_format_is_not_in_the_catalog",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Total clicks",
+        "value": "30.56K",
+        "value_key": "total_clicks",
+        "format": "compact"
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_column_format_points_is_not_in_the_catalog",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "Table",
+        "title": "T",
+        "columns": [
+          {
+            "key": "gap",
+            "label": "Gap",
+            "type": "number",
+            "format": "points"
+          }
+        ],
+        "rows": [
+          {
+            "gap": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_comparison_baseline_is_a_string",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "comparison": {
+          "direction": "up",
+          "delta": "+29.1%",
+          "label": "July",
+          "baseline_key": "july_revenue",
+          "baseline": "3828691.37"
+        }
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_card_without_a_value_key",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "cards": [
+          {
+            "label": "Sessions",
+            "value": "106,152",
+            "format": "number"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_strip_without_a_bound_headline",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "cards": [
+          {
+            "label": "Sessions",
+            "value": "106,152",
+            "value_key": "sessions"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_strip_with_no_cards",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "cards": []
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_strip_card_baseline_is_a_string",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "cards": [
+          {
+            "label": "Sessions",
+            "value": "106,152",
+            "value_key": "sessions",
+            "comparison": {
+              "direction": "up",
+              "delta": "+1%",
+              "label": "July",
+              "baseline_key": "july_sessions",
+              "baseline": "100"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_strip_card_comparison_without_a_baseline_key",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Revenue",
+        "value": "$4,942,150.43",
+        "value_key": "revenue",
+        "format": "currency",
+        "cards": [
+          {
+            "label": "Sessions",
+            "value": "106,152",
+            "value_key": "sessions",
+            "comparison": {
+              "direction": "up",
+              "delta": "+1%",
+              "label": "July"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_x_key_without_series_value_key",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily clicks",
+        "x_label": "Day",
+        "y_label": "Clicks",
+        "x_key": "event_date",
+        "series": {
+          "name": "Clicks",
+          "points": [
+            {
+              "x": "2026-06-10",
+              "y": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_series_value_key_without_x_key",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily clicks",
+        "x_label": "Day",
+        "y_label": "Clicks",
+        "series": {
+          "name": "Clicks",
+          "value_key": "total_clicks",
+          "points": [
+            {
+              "x": "2026-06-10",
+              "y": 13
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_multi_series_partially_bound",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks and FTDs",
+        "x_label": "Day",
+        "y_label": "Count",
+        "x_key": "event_date",
+        "series": [
+          {
+            "name": "Clicks",
+            "value_key": "total_clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              }
+            ]
+          },
+          {
+            "name": "FTDs",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 34
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_two_series_bound_to_one_column",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks and FTDs",
+        "x_label": "Day",
+        "y_label": "Count",
+        "x_key": "event_date",
+        "series": [
+          {
+            "name": "Clicks",
+            "value_key": "total_clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              }
+            ]
+          },
+          {
+            "name": "FTDs",
+            "value_key": "total_clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 34
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_bound_series_with_unbound_comparison",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily clicks vs. prior period",
+        "x_label": "Day",
+        "y_label": "Clicks",
+        "x_key": "event_date",
+        "series": {
+          "name": "Clicks",
+          "value_key": "total_clicks",
+          "points": [
+            {
+              "x": "2026-06-10",
+              "y": 13
+            }
+          ]
+        },
+        "comparison": {
+          "name": "Prior 30 days",
+          "points": [
+            {
+              "x": "2026-06-10",
+              "y": 44
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_label_key_without_value_key",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Top sites by FTDs",
+        "x_label": "FTDs",
+        "label_key": "site_tag",
+        "items": [
+          {
+            "label": "OUSC",
+            "value": 24
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_value_key_without_label_key",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Top sites by FTDs",
+        "x_label": "FTDs",
+        "value_key": "total_ftds",
+        "items": [
+          {
+            "label": "OUSC",
+            "value": 24
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_multi_series_with_widget_value_key",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Clicks and FTDs by operator",
+        "x_label": "Clicks / FTDs",
+        "label_key": "operator",
+        "value_key": "total_ftds",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341,
+                "value_key": "total_clicks"
+              },
+              {
+                "name": "FTDs",
+                "value": 1,
+                "value_key": "total_ftds"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_multi_series_inconsistent_value_keys",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Clicks and FTDs by operator",
+        "x_label": "Clicks / FTDs",
+        "label_key": "operator",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341,
+                "value_key": "total_clicks"
+              },
+              {
+                "name": "FTDs",
+                "value": 1,
+                "value_key": "total_ftds"
+              }
+            ]
+          },
+          {
+            "label": "bovada",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 181,
+                "value_key": "clicks_other"
+              },
+              {
+                "name": "FTDs",
+                "value": 1,
+                "value_key": "total_ftds"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_multi_series_partially_bound",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Funnel",
+        "title": "Clicks and FTDs by operator",
+        "x_label": "Clicks / FTDs",
+        "label_key": "operator",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341,
+                "value_key": "total_clicks"
+              },
+              {
+                "name": "FTDs",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_scaling_declared_on_one_series",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "New subscriptions",
+        "x_label": "Week",
+        "y_label": "Subscriptions",
+        "series": {
+          "name": "New subscriptions",
+          "points": [
+            {
+              "x": "2026-W09",
+              "y": 88,
+              "y_low": null,
+              "y_high": null
+            },
+            {
+              "x": "2026-W10",
+              "y": 96,
+              "y_low": null,
+              "y_high": null
+            },
+            {
+              "x": "2026-W11",
+              "y": 104,
+              "y_low": null,
+              "y_high": null
+            }
+          ]
+        },
+        "series_scaling": "indexed_to_peak",
+        "comparison": null
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_unknown_series_scaling",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Clicks, signups, and FTDs (indexed)",
+        "x_label": "Day",
+        "y_label": "Count",
+        "x_key": "event_date",
+        "series": [
+          {
+            "name": "Clicks",
+            "value_key": "total_clicks",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 1240
+              },
+              {
+                "x": "2026-04-02",
+                "y": 1380
+              }
+            ]
+          },
+          {
+            "name": "Signups",
+            "value_key": "total_signups",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 182
+              },
+              {
+                "x": "2026-04-02",
+                "y": 201
+              }
+            ]
+          },
+          {
+            "name": "FTDs",
+            "value_key": "total_ftds",
+            "points": [
+              {
+                "x": "2026-04-01",
+                "y": 34
+              },
+              {
+                "x": "2026-04-02",
+                "y": 41
+              }
+            ]
+          }
+        ],
+        "series_scaling": "logarithmic"
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_unknown_y_format",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Conversion",
+        "title": "Daily C2D",
+        "x_label": "Day",
+        "y_label": "C2D",
+        "y_format": "ratio",
+        "series": {
+          "name": "C2D",
+          "points": [
+            {
+              "x": "2026-06-04",
+              "y": 0.0036
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_unknown_value_format",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Conversion",
+        "title": "C2D by operator",
+        "x_label": "C2D",
+        "value_format": "ratio",
+        "items": [
+          {
+            "label": "WCINO",
+            "value": 0.012
+          }
+        ]
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_single_series_null_y",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Revenue by week",
+        "x_label": "Week",
+        "y_label": "Revenue",
+        "series": {
+          "name": "Revenue",
+          "points": [
+            {
+              "x": "2026-07-27",
+              "y": 5
+            },
+            {
+              "x": "2026-08-03",
+              "y": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_comparison_on_multi_series_items",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Current and target by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "comparison": {
+          "name": "Previous period",
+          "baseline_key": "previous_revenue"
+        },
+        "items": [
+          {
+            "label": "Europe",
+            "series": [
+              {
+                "name": "Current",
+                "value": 120,
+                "value_key": "current"
+              },
+              {
+                "name": "Target",
+                "value": 110,
+                "value_key": "target"
+              }
+            ]
+          },
+          {
+            "label": "Asia",
+            "series": [
+              {
+                "name": "Current",
+                "value": 80,
+                "value_key": "current"
+              },
+              {
+                "name": "Target",
+                "value": 85,
+                "value_key": "target"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_comparison_partially_bound",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "value_key": "revenue",
+        "comparison": {
+          "name": "Previous period"
+        },
+        "items": [
+          {
+            "label": "Europe",
+            "value": 120,
+            "baseline": 100
+          },
+          {
+            "label": "Asia",
+            "value": 80,
+            "baseline": 90
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_detail_on_multi_series_items",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "label": "duckyluck",
+            "detail": 1,
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341
+              },
+              {
+                "name": "Signups",
+                "value": 12
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_detail_without_a_detail_key",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "value_key": "revenue",
+        "items": [
+          {
+            "label": "Europe",
+            "value": 120,
+            "detail": 4
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_detail_key_on_multi_series",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "detail_key": "change",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341,
+                "value_key": "clicks"
+              },
+              {
+                "name": "Signups",
+                "value": 12,
+                "value_key": "signups"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_both_numeric_and_text_detail",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Conversion by team",
+        "x_label": "Rate",
+        "label_key": "squad",
+        "value_key": "s2d",
+        "value_format": "percent",
+        "detail_key": "counts",
+        "items": [
+          {
+            "label": "Core Growth",
+            "value": 0.6921,
+            "detail_text": "3,053 signups · 2,113 FTDs",
+            "detail": 33
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_text_detail_without_a_detail_key",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Conversion by team",
+        "x_label": "Rate",
+        "label_key": "squad",
+        "value_key": "s2d",
+        "value_format": "percent",
+        "items": [
+          {
+            "label": "Core Growth",
+            "value": 0.6921,
+            "detail_text": "3,053 signups · 2,113 FTDs"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_text_detail_on_multi_series_items",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "label": "duckyluck",
+            "series": [
+              {
+                "name": "Clicks",
+                "value": 341
+              },
+              {
+                "name": "Signups",
+                "value": 12
+              }
+            ],
+            "detail_text": "A label"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_detail_is_a_string",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "label_key": "region",
+        "value_key": "revenue",
+        "detail_key": "change",
+        "items": [
+          {
+            "label": "Europe",
+            "value": 120,
+            "detail": "+4"
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_unknown_detail_format",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "T",
+        "x_label": "X",
+        "label_key": "a",
+        "value_key": "b",
+        "detail_key": "c",
+        "detail_format": "ratio",
+        "items": [
+          {
+            "label": "A",
+            "value": 1,
+            "detail": 2
+          }
+        ]
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_non_boolean_detail_signed",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Ranking",
+        "title": "T",
+        "x_label": "X",
+        "label_key": "a",
+        "value_key": "b",
+        "detail_key": "c",
+        "detail_signed": "maybe",
+        "items": [
+          {
+            "label": "A",
+            "value": 1,
+            "detail": 2
+          }
+        ]
+      }
+    },
+    {
+      "widget": "prose",
+      "name": "prose_note_must_be_text",
+      "spec": {
+        "widget": "prose",
+        "version": 1,
+        "markdown": "Revenue increased week over week.",
+        "note": 7
+      }
+    },
+    {
+      "widget": "section_heading",
+      "name": "section_heading_note_must_be_text",
+      "spec": {
+        "widget": "section_heading",
+        "version": 1,
+        "eyebrow": "Executive summary",
+        "text": "Revenue performance",
+        "note": 7
+      }
+    },
+    {
+      "widget": "single_number",
+      "name": "single_number_note_must_be_text",
+      "spec": {
+        "widget": "single_number",
+        "version": 1,
+        "eyebrow": "Metric",
+        "label": "Net revenue",
+        "value": "$2.41M",
+        "comparison": {
+          "direction": "up",
+          "delta": "+12.4%",
+          "label": "vs. previous 30 days"
+        },
+        "note": 7
+      }
+    },
+    {
+      "widget": "time_trend",
+      "name": "time_trend_note_must_be_text",
+      "spec": {
+        "widget": "time_trend",
+        "version": 1,
+        "eyebrow": "Time series",
+        "title": "Daily active users",
+        "x_label": "Day",
+        "y_label": "Users",
+        "series": {
+          "name": "Daily active users",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": 12840,
+              "y_low": 12410,
+              "y_high": 13280
+            },
+            {
+              "x": "2026-03-13",
+              "y": 13120,
+              "y_low": 12760,
+              "y_high": 13510
+            },
+            {
+              "x": "2026-03-14",
+              "y": 14210,
+              "y_low": 13740,
+              "y_high": 14690
+            }
+          ]
+        },
+        "comparison": {
+          "name": "Previous period",
+          "points": [
+            {
+              "x": "2026-03-12",
+              "y": 12010
+            },
+            {
+              "x": "2026-03-13",
+              "y": 12380
+            },
+            {
+              "x": "2026-03-14",
+              "y": 12520
+            }
+          ]
+        },
+        "note": 7
+      }
+    },
+    {
+      "widget": "ranked_breakdown",
+      "name": "ranked_breakdown_note_must_be_text",
+      "spec": {
+        "widget": "ranked_breakdown",
+        "version": 1,
+        "eyebrow": "Breakdown",
+        "title": "Revenue by region",
+        "x_label": "Revenue",
+        "items": [
+          {
+            "label": "EMEA",
+            "value": 687000
+          },
+          {
+            "label": "North America",
+            "value": 1040000
+          },
+          {
+            "label": "APAC",
+            "value": 418000
+          }
+        ],
+        "note": 7
+      }
+    },
+    {
+      "widget": "tabular",
+      "name": "tabular_note_must_be_text",
+      "spec": {
+        "widget": "tabular",
+        "version": 1,
+        "eyebrow": "TABLE",
+        "title": "Top customers",
+        "subtitle": "By revenue, last 90 days",
+        "columns": [
+          {
+            "key": "customer",
+            "label": "Customer",
+            "type": "string"
+          },
+          {
+            "key": "revenue",
+            "label": "Revenue",
+            "type": "number"
+          }
+        ],
+        "rows": [
+          {
+            "customer": "Acme Corp",
+            "revenue": 120000
+          }
+        ],
+        "note": 7
+      }
+    },
+    {
+      "widget": "pivot_table",
+      "name": "pivot_table_note_must_be_text",
+      "spec": {
+        "widget": "pivot_table",
+        "version": 1,
+        "eyebrow": "Pivot",
+        "title": "Operators by sitemap",
+        "subtitle": "Month to date",
+        "group_label": "Sitemap",
+        "group_key": "sitemap",
+        "columns": [
+          {
+            "key": "operator",
+            "label": "Operator",
+            "format": "string"
+          },
+          {
+            "key": "op_clicks",
+            "label": "Op. clicks",
+            "format": "integer"
+          },
+          {
+            "key": "signups",
+            "label": "Signups",
+            "format": "integer"
+          },
+          {
+            "key": "ftds",
+            "label": "FTDs",
+            "format": "integer"
+          },
+          {
+            "key": "c2d",
+            "label": "C2D",
+            "format": "ratio"
+          },
+          {
+            "key": "ftds_per_signup",
+            "label": "FTDs/Signups",
+            "format": "percent"
+          }
+        ],
+        "rows": [
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 341,
+              "signups": 12,
+              "ftds": 1,
+              "c2d": 341.0,
+              "ftds_per_signup": 0.083
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": "bovada",
+              "op_clicks": 181,
+              "signups": 11,
+              "ftds": 1,
+              "c2d": 181.0,
+              "ftds_per_signup": 0.091
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Best Online Casinos",
+            "cells": {
+              "operator": null,
+              "op_clicks": 522,
+              "signups": 23,
+              "ftds": 2,
+              "c2d": 261.0,
+              "ftds_per_signup": 0.087
+            }
+          },
+          {
+            "row_role": "detail",
+            "group": "Bitcoin Casinos",
+            "cells": {
+              "operator": "duckyluck",
+              "op_clicks": 91,
+              "signups": 3,
+              "ftds": 0,
+              "c2d": null,
+              "ftds_per_signup": 0.0
+            }
+          },
+          {
+            "row_role": "subtotal",
+            "group": "Bitcoin Casinos",
+            "cells": {
+              "operator": null,
+              "op_clicks": 91,
+              "signups": 3,
+              "ftds": 0,
+              "c2d": null,
+              "ftds_per_signup": 0.0
+            }
+          },
+          {
+            "row_role": "total",
+            "group": null,
+            "cells": {
+              "operator": null,
+              "op_clicks": 613,
+              "signups": 26,
+              "ftds": 2,
+              "c2d": 306.5,
+              "ftds_per_signup": 0.077
+            }
+          }
+        ],
+        "note": 7
+      }
+    }
+  ]
+}

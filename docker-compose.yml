@@ -1,0 +1,106 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: etchbi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d etchbi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  sample-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sample
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sample"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - ./infra/sample-db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - sample_postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sample-postgres:
+        condition: service_healthy
+    environment:
+      ETCHBI_ROLE: api
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/etchbi
+      KMS_MASTER_KEY: ${KMS_MASTER_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ETCHBI_MODEL_FAKE: ${ETCHBI_MODEL_FAKE:-0}
+      ETCHBI_MODEL_MAX_ATTEMPTS: ${ETCHBI_MODEL_MAX_ATTEMPTS:-3}
+      ETCHBI_LLM_PROVIDER: ${ETCHBI_LLM_PROVIDER:-opper}
+      OPPER_API_KEY: ${OPPER_API_KEY:-}
+      OPPER_PROJECT_ID: ${OPPER_PROJECT_ID:-}
+      ETCHBI_OPPER_MODEL_ID: ${ETCHBI_OPPER_MODEL_ID:-openai/gpt-6.1-sol}
+      ETCHBI_OPPER_FAST_MODEL_ID: ${ETCHBI_OPPER_FAST_MODEL_ID:-openai/gpt-6.1-sol}
+      ETCHBI_OPPER_REASONING_EFFORT: ${ETCHBI_OPPER_REASONING_EFFORT:-low}
+      ETCHBI_PROVISION_OPS: ${ETCHBI_PROVISION_OPS:-1}
+      ETCHBI_ROLLOUT_DESTRUCTIVE_LIFECYCLE: ${ETCHBI_ROLLOUT_DESTRUCTIVE_LIFECYCLE:-0}
+      ETCHBI_ROLLOUT_PUBLIC_SHARE_RESOLUTION: ${ETCHBI_ROLLOUT_PUBLIC_SHARE_RESOLUTION:-0}
+      ETCHBI_ROLLOUT_ACTIVE_WORKSPACE_SWITCHING: ${ETCHBI_ROLLOUT_ACTIVE_WORKSPACE_SWITCHING:-0}
+      ETCHBI_ROLLOUT_NEW_SHELL: ${ETCHBI_ROLLOUT_NEW_SHELL:-0}
+      ETCHBI_UX_FIXTURE_MUTATIONS: ${ETCHBI_UX_FIXTURE_MUTATIONS:-0}
+      CONFIGURATOR_MAX_TURNS: ${CONFIGURATOR_MAX_TURNS:-120}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    # The api migrates on start, so the worker waits for this check (migrations done).
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 180s
+
+  worker:
+    build:
+      context: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      sample-postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    environment:
+      ETCHBI_ROLE: worker
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/etchbi
+      KMS_MASTER_KEY: ${KMS_MASTER_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ETCHBI_MODEL_FAKE: ${ETCHBI_MODEL_FAKE:-0}
+      ETCHBI_MODEL_MAX_ATTEMPTS: ${ETCHBI_MODEL_MAX_ATTEMPTS:-3}
+      ETCHBI_LLM_PROVIDER: ${ETCHBI_LLM_PROVIDER:-opper}
+      OPPER_API_KEY: ${OPPER_API_KEY:-}
+      OPPER_PROJECT_ID: ${OPPER_PROJECT_ID:-}
+      ETCHBI_OPPER_MODEL_ID: ${ETCHBI_OPPER_MODEL_ID:-openai/gpt-6.1-sol}
+      ETCHBI_OPPER_FAST_MODEL_ID: ${ETCHBI_OPPER_FAST_MODEL_ID:-openai/gpt-6.1-sol}
+      ETCHBI_OPPER_REASONING_EFFORT: ${ETCHBI_OPPER_REASONING_EFFORT:-low}
+      ETCHBI_PROVISION_OPS: ${ETCHBI_PROVISION_OPS:-1}
+      ETCHBI_ROLLOUT_DESTRUCTIVE_LIFECYCLE: ${ETCHBI_ROLLOUT_DESTRUCTIVE_LIFECYCLE:-0}
+      ETCHBI_ROLLOUT_PUBLIC_SHARE_RESOLUTION: ${ETCHBI_ROLLOUT_PUBLIC_SHARE_RESOLUTION:-0}
+      ETCHBI_ROLLOUT_ACTIVE_WORKSPACE_SWITCHING: ${ETCHBI_ROLLOUT_ACTIVE_WORKSPACE_SWITCHING:-0}
+      ETCHBI_ROLLOUT_NEW_SHELL: ${ETCHBI_ROLLOUT_NEW_SHELL:-0}
+      ETCHBI_UX_FIXTURE_MUTATIONS: ${ETCHBI_UX_FIXTURE_MUTATIONS:-0}
+      CONFIGURATOR_MAX_TURNS: ${CONFIGURATOR_MAX_TURNS:-120}
+
+volumes:
+  postgres_data:
+  sample_postgres_data:

@@ -1,0 +1,15 @@
+# Disposable synthetic fixture only. The stock root user has no password.
+# Keep this port on loopback and separate from any customer or shared database.
+name: etchbi-starrocks-test
+services:
+  starrocks:
+    # StarRocks 4.2.0, Linux amd64 and arm64.
+    image: starrocks/allin1-ubuntu@sha256:2c7afcae44e549b9e79655984f39fef23107645dc18ed2b81636eeb0a5027984
+    ports:
+      - "127.0.0.1:59030:9030"
+    healthcheck:
+      test: ["CMD-SHELL", "./health_check.sh"]
+      interval: 5s
+      timeout: 15s
+      retries: 24
+      start_period: 45s

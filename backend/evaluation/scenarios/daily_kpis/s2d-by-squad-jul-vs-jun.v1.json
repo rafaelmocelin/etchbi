@@ -1,0 +1,212 @@
+{
+  "scenario_id": "s2d-by-squad-jul-vs-jun",
+  "version": "v1",
+  "title": "July 2026 S2D by squad compared with June, and overall",
+  "kind": "question",
+  "prompt": "For July 2026 compared with June 2026, excluding manual rows, what is the S2D signup-to-deposit conversion rate for each squad, and the overall S2D across all squads? Show signups, FTDs and S2D for both months and the change in S2D in percentage points, sorted highest July S2D first. Include both tracker and import sources and both Daily and Weekly rows.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "s2d_by_squad_jun_jul_with_counts",
+      "reference_sql": "WITH m AS (SELECT squad, sum(signups) FILTER (WHERE date >= '2026-06-01' AND date <= '2026-06-30') AS jun_signups, sum(ftd) FILTER (WHERE date >= '2026-06-01' AND date <= '2026-06-30') AS jun_ftd, sum(signups) FILTER (WHERE date >= '2026-07-01' AND date <= '2026-07-31') AS jul_signups, sum(ftd) FILTER (WHERE date >= '2026-07-01' AND date <= '2026-07-31') AS jul_ftd FROM public.\"gold.daily_kpis\" WHERE date >= '2026-06-01' AND date <= '2026-07-31' AND not is_manual GROUP BY squad) SELECT squad, jun_signups, jun_ftd, round(jun_ftd::numeric / nullif(jun_signups, 0), 6) AS jun_s2d, jul_signups, jul_ftd, round(jul_ftd::numeric / nullif(jul_signups, 0), 6) AS jul_s2d, round(jul_ftd::numeric / nullif(jul_signups, 0) - jun_ftd::numeric / nullif(jun_signups, 0), 6) AS change_pts FROM m ORDER BY jul_s2d DESC",
+      "rows": [
+        {
+          "squad": "North Hub",
+          "jun_signups": 3198,
+          "jun_ftd": 2009,
+          "jun_s2d": 0.628205,
+          "jul_signups": 4091,
+          "jul_ftd": 2712,
+          "jul_s2d": 0.662919,
+          "change_pts": 0.034713
+        },
+        {
+          "squad": "Core Growth",
+          "jun_signups": 1746,
+          "jun_ftd": 1106,
+          "jun_s2d": 0.633448,
+          "jul_signups": 2583,
+          "jul_ftd": 1704,
+          "jul_s2d": 0.659698,
+          "change_pts": 0.02625
+        },
+        {
+          "squad": "South Hub",
+          "jun_signups": 1439,
+          "jun_ftd": 918,
+          "jun_s2d": 0.637943,
+          "jul_signups": 1944,
+          "jul_ftd": 1273,
+          "jul_s2d": 0.654835,
+          "change_pts": 0.016892
+        },
+        {
+          "squad": "New Markets",
+          "jun_signups": 1390,
+          "jun_ftd": 877,
+          "jun_s2d": 0.630935,
+          "jul_signups": 1853,
+          "jul_ftd": 1165,
+          "jul_s2d": 0.62871,
+          "change_pts": -0.002225
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "jun_signups",
+        "jun_ftd",
+        "jun_s2d",
+        "jul_signups",
+        "jul_ftd",
+        "jul_s2d",
+        "change_pts"
+      ],
+      "ratio_columns": [
+        "jun_s2d",
+        "jul_s2d",
+        "change_pts"
+      ],
+      "ordered": true,
+      "exact_keys": true
+    },
+    {
+      "label": "s2d_by_squad_jun_jul_rates",
+      "reference_sql": "WITH m AS (SELECT squad, sum(signups) FILTER (WHERE date >= '2026-06-01' AND date <= '2026-06-30') AS jun_signups, sum(ftd) FILTER (WHERE date >= '2026-06-01' AND date <= '2026-06-30') AS jun_ftd, sum(signups) FILTER (WHERE date >= '2026-07-01' AND date <= '2026-07-31') AS jul_signups, sum(ftd) FILTER (WHERE date >= '2026-07-01' AND date <= '2026-07-31') AS jul_ftd FROM public.\"gold.daily_kpis\" WHERE date >= '2026-06-01' AND date <= '2026-07-31' AND not is_manual GROUP BY squad) SELECT squad, round(jun_ftd::numeric / nullif(jun_signups, 0), 6) AS jun_s2d, round(jul_ftd::numeric / nullif(jul_signups, 0), 6) AS jul_s2d, round(jul_ftd::numeric / nullif(jul_signups, 0) - jun_ftd::numeric / nullif(jun_signups, 0), 6) AS change_pts FROM m ORDER BY jul_s2d DESC",
+      "rows": [
+        {
+          "squad": "North Hub",
+          "jun_s2d": 0.628205,
+          "jul_s2d": 0.662919,
+          "change_pts": 0.034713
+        },
+        {
+          "squad": "Core Growth",
+          "jun_s2d": 0.633448,
+          "jul_s2d": 0.659698,
+          "change_pts": 0.02625
+        },
+        {
+          "squad": "South Hub",
+          "jun_s2d": 0.637943,
+          "jul_s2d": 0.654835,
+          "change_pts": 0.016892
+        },
+        {
+          "squad": "New Markets",
+          "jun_s2d": 0.630935,
+          "jul_s2d": 0.62871,
+          "change_pts": -0.002225
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "jun_s2d",
+        "jul_s2d",
+        "change_pts"
+      ],
+      "ratio_columns": [
+        "jun_s2d",
+        "jul_s2d",
+        "change_pts"
+      ],
+      "ordered": true,
+      "exact_keys": true
+    },
+    {
+      "label": "s2d_by_squad_jul_with_counts",
+      "reference_sql": "WITH m AS (SELECT squad, sum(signups) FILTER (WHERE date >= '2026-06-01' AND date <= '2026-06-30') AS jun_signups, sum(ftd) FILTER (WHERE date >= '2026-06-01' AND date <= '2026-06-30') AS jun_ftd, sum(signups) FILTER (WHERE date >= '2026-07-01' AND date <= '2026-07-31') AS jul_signups, sum(ftd) FILTER (WHERE date >= '2026-07-01' AND date <= '2026-07-31') AS jul_ftd FROM public.\"gold.daily_kpis\" WHERE date >= '2026-06-01' AND date <= '2026-07-31' AND not is_manual GROUP BY squad) SELECT squad, jul_signups AS signups, jul_ftd AS ftd, round(jul_ftd::numeric / nullif(jul_signups, 0), 6) AS s2d FROM m ORDER BY s2d DESC",
+      "rows": [
+        {
+          "squad": "North Hub",
+          "signups": 4091,
+          "ftd": 2712,
+          "s2d": 0.662919
+        },
+        {
+          "squad": "Core Growth",
+          "signups": 2583,
+          "ftd": 1704,
+          "s2d": 0.659698
+        },
+        {
+          "squad": "South Hub",
+          "signups": 1944,
+          "ftd": 1273,
+          "s2d": 0.654835
+        },
+        {
+          "squad": "New Markets",
+          "signups": 1853,
+          "ftd": 1165,
+          "s2d": 0.62871
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "signups",
+        "ftd",
+        "s2d"
+      ],
+      "ratio_columns": [
+        "s2d"
+      ],
+      "ordered": true,
+      "exact_keys": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_values_present",
+      "values": [
+        {
+          "value": 65.46,
+          "tolerance_rel": 0.005,
+          "as_percent": true
+        },
+        {
+          "value": 63.17,
+          "tolerance_rel": 0.005,
+          "as_percent": true
+        },
+        {
+          "value": 2.29,
+          "tolerance_rel": 0.02,
+          "as_percent": false
+        }
+      ]
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "comparison_direction_consistent"
+    },
+    {
+      "type": "answered_without_question"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "July: North Hub 66.29%, Core Growth 65.97%, South Hub 65.48%, New Markets 62.87%. June: North Hub 62.82%, Core Growth 63.34%, South Hub 63.79%, New Markets 63.09%. Overall 65.46% (6,854 / 10,471) in July against 63.17% (4,910 / 7,773) in June, up 2.29 points; New Markets is the only squad that fell (-0.22 points). Added for RB-9: the model quoted Core Growth's July S2D as 67.0% for 0.6597 when it converted fractions in its head.",
+  "period": {
+    "start": "2026-07-01",
+    "end": "2026-08-01"
+  },
+  "previous": {
+    "start": "2026-06-01",
+    "end": "2026-07-01"
+  }
+}

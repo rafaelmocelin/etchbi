@@ -1,0 +1,15 @@
+{
+  "scenario_id": "q02-revenue-june",
+  "version": "v1",
+  "title": "A headline number whose comparison period has no data",
+  "kind": "question",
+  "prompt": "What was revenue in June?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "checklist": [],
+  "human_scored": true,
+  "notes": "What a great answer gives the reader: June's revenue; a plain statement that there's no earlier month to compare with, and whatever context is available (such as how June sits against July and August), with no empty or broken comparison on screen."
+}

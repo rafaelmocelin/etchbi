@@ -1,0 +1,380 @@
+/* Widgets (Phase 4): the visual roles for every widget, in chat Answers, Kept Answers
+   and report tiles. Colours, type and rules come from role tokens only. Layout and
+   data-driven values (bar widths, series colours, conditional-formatting tones) stay
+   in the components. The report tile frame itself belongs to Phase 5. */
+
+/* ---------- Frame ---------- */
+
+/* A widget has no card: no border, fill, radius or shadow. Charts start under a 1px
+   ink rule with a 40 x 6px ink tab. Inside a report tile the tile owns the frame, so
+   the rule and tab are dropped there (dashboards.css also strips border and padding-top). */
+.widget-frame {
+  position: relative;
+  min-width: 0;
+}
+.widget-frame--chart {
+  padding-top: var(--space-16);
+  border-top: var(--border-hair) solid var(--rule-ink);
+}
+.widget-frame--chart::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 6px;
+  background: var(--ink);
+}
+.dx-tile__widget > .widget-frame {
+  padding: 0 var(--space-24) var(--space-24);
+}
+.dx-tile__widget > .widget-frame--chart::before {
+  display: none;
+}
+
+/* ---------- Titles, legends ---------- */
+
+.widget-title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+}
+.widget-subtitle {
+  color: var(--muted);
+  font-size: var(--text-small);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-line);
+}
+.widget-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+.widget-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+/* Short keys: a square for bars, a line for a line series. */
+.widget-key {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+}
+.widget-key--line {
+  width: 16px;
+  height: 2px;
+}
+.widget-key--dashed {
+  height: 0;
+  border-top: 2px dashed var(--series-comparison);
+  background: none;
+}
+.widget-key--band {
+  width: 16px;
+  background: var(--series-band);
+  border: var(--border-hair) solid var(--grid);
+}
+.widget-key--marker {
+  width: 2px;
+  height: 12px;
+  background: var(--series-comparison);
+}
+
+/* ---------- Single number ---------- */
+
+.widget-card-label {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  line-height: var(--text-ui-line);
+}
+.widget-card-label--single {
+  color: var(--ink);
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+}
+/* The value's size is set inline from the card's width (a container query unit). */
+.widget-figure {
+  margin: 0;
+  color: var(--ink);
+  font-weight: var(--text-figure-weight);
+  line-height: 1;
+  letter-spacing: var(--text-figure-tracking);
+}
+.widget-delta {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  font-size: var(--text-meta);
+  font-weight: var(--weight-emphasis);
+  line-height: var(--text-meta-line);
+}
+.widget-delta--compact {
+  padding: 2px var(--space-6);
+  font-size: var(--text-label);
+}
+.widget-delta--single {
+  margin-bottom: var(--space-4);
+}
+/* The up/down arrow beside a delta: a CSS triangle in the delta's colour. */
+.widget-arrow {
+  width: 0;
+  height: 0;
+  border-left: 3px solid transparent;
+  border-right: 3px solid transparent;
+}
+.widget-arrow--up {
+  border-bottom: 4px solid currentColor;
+}
+.widget-arrow--down {
+  border-top: 4px solid currentColor;
+}
+.widget-change {
+  margin: 0;
+  font-weight: var(--weight-emphasis);
+}
+.widget-versus {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+.widget-card-note {
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+.widget-spark-fill {
+  stop-color: var(--series-1);
+}
+.widget-spark-line {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+.widget-spark-dot {
+  fill: var(--series-1);
+}
+.widget-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: var(--border-hair) solid var(--rule);
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+.widget-meta strong {
+  color: var(--ink-soft);
+  font-weight: var(--weight-emphasis);
+}
+.widget-meta code {
+  color: var(--ink-soft);
+  font-family: var(--font-code);
+  font-weight: var(--text-label-weight);
+}
+
+/* ---------- Ranked breakdown ---------- */
+
+.widget-bar-label {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+}
+.widget-bar-value {
+  color: var(--ink);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+.widget-bar-detail {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 4px;
+}
+.widget-bar-track {
+  position: relative;
+  background: var(--track);
+}
+.widget-bar-zero {
+  position: absolute;
+  width: 1px;
+  background: var(--ink);
+}
+.widget-bar-marker {
+  position: absolute;
+  width: 2px;
+  background: var(--series-comparison);
+}
+.widget-bar-compared {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: 14px;
+  text-align: right;
+}
+
+/* ---------- Tables ---------- */
+
+.widget-table {
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+}
+/* The first column's text starts at the title's edge and the last ends at the right
+   edge. Cells that carry a fill (a total row, a conditional-formatting tone) keep their
+   inset so the text does not sit against the edge of the fill. */
+.widget-table tr > :first-child {
+  padding-left: 0;
+}
+.widget-table tr > :last-child {
+  padding-right: 0;
+}
+.widget-table tr[data-row-role='detail'] > :first-child {
+  padding-left: var(--space-16);
+}
+.widget-table tr.widget-pivot-total > *,
+.widget-table tr[data-formatting-tone] > *,
+.widget-table td[data-formatting-tone] {
+  padding-left: var(--space-12);
+  padding-right: var(--space-12);
+}
+.widget-th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--paper);
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  line-height: var(--text-label-line);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  border-bottom: var(--border-hair) solid var(--rule);
+}
+/* The column being dragged over: a 2px ink line on its leading edge. */
+.widget-th[data-col-drop='true'] {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-size: 2px 100%;
+  background-repeat: no-repeat;
+}
+.widget-th button:hover {
+  color: var(--ink);
+}
+.widget-td {
+  color: var(--ink);
+}
+.widget-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-8);
+  border: var(--border-hair) solid var(--rule);
+  color: var(--ink-soft);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+.widget-share {
+  min-width: 60px;
+  height: 4px;
+  overflow: hidden;
+  background: var(--track);
+}
+.widget-share > span {
+  display: block;
+  height: 100%;
+  background: var(--series-1);
+}
+.widget-pivot-group {
+  background: var(--paper);
+}
+.widget-pivot-subtotal {
+  border-top: var(--border-hair) solid var(--rule);
+}
+.widget-pivot-total {
+  border-top: var(--border-hair) solid var(--ink);
+  background: var(--highlight);
+}
+.widget-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: var(--border-hair) solid var(--rule);
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+
+/* ---------- Section heading, prose ---------- */
+
+.widget-section-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.widget-section-heading h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+}
+.widget-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  line-height: var(--text-label-line);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+}
+.widget-prose-body {
+  max-width: 68ch;
+}
+
+/* ---------- Charts ---------- */
+
+.widget-chart-fill .recharts-tooltip-cursor {
+  stroke: var(--rule);
+}
+/* The tooltip floats: raised, 1px ink border, the float shadow. Recharts sets its
+   own inline defaults, so these need !important. */
+.widget-tooltip .recharts-default-tooltip {
+  padding: var(--space-8) var(--space-12) !important;
+  border: var(--border-hair) solid var(--ink) !important;
+  border-radius: var(--radius) !important;
+  background-color: var(--raised) !important;
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-family: var(--font-figures);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.widget-tooltip .recharts-tooltip-label {
+  margin: 0 0 var(--space-4) !important;
+  color: var(--ink);
+  font-weight: var(--weight-emphasis);
+}

@@ -1,0 +1,7 @@
+body { background: var(--paper); }
+.proof-missing {
+  color: var(--muted);
+  font: var(--text-small-weight) var(--text-small)/var(--text-small-line) var(--font-sans);
+  margin: 0;
+}
+.proof-visual { min-width: 0; }

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "title": "Offsetting adjustments",
+  "as_of": "2026-11-30",
+  "columns": ["units", "amount"],
+  "rows": [
+    [9007199254740991, 0.1],
+    [2, 0.2],
+    [-9007199254740991, -0.3]
+  ],
+  "views": [
+    { "type": "number", "title": "Net units", "y": "units" },
+    { "type": "number", "title": "Net amount", "y": "amount" }
+  ]
+}

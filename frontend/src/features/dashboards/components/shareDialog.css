@@ -1,0 +1,44 @@
+.report-share-dialog {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.report-share-dialog .share-option {
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.report-share-dialog .share-option.is-selected {
+  border-bottom-color: var(--ink);
+}
+
+.report-share-dialog .share-note {
+  border-top: var(--border-hair) solid var(--rule);
+}
+
+.report-share-dialog .share-section {
+  border: 0;
+  border-top: var(--border-hair) solid var(--rule-ink);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+.report-share-dialog .share-row {
+  border: 0;
+  border-top: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+}
+
+@media (max-width: 480px) {
+  .report-share-dialog {
+    padding-inline: var(--space-16);
+  }
+
+  .report-share-dialog .share-row,
+  .report-share-dialog .share-section {
+    padding-inline: 0;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "label": "PostgreSQL",
+  "default_port": 5432,
+  "identifier_quote": "\"",
+  "verified_tls_option": true,
+  "postgres_url": true,
+  "host_help": "",
+  "connection_help": "Check the host and port, database name, and whether a firewall, VPN or security group blocks the connection.",
+  "select_help": "Grant this PostgreSQL role schema USAGE and SELECT on a table or view, then test again."
+}

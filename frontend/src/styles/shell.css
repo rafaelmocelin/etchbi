@@ -1,0 +1,26 @@
+.app-shell {
+  background: var(--paper);
+}
+
+.shell-degradation-banner[role='status'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 32px 12px 29px;
+  border-bottom: var(--border-hair) solid var(--rule);
+  font-family: var(--font-sans);
+}
+
+.shell-degradation-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  height: 24.5px;
+  padding: 4px 10px;
+}
+
+.shell-degradation-reason {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}

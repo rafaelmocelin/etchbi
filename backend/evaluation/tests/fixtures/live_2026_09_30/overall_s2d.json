@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "squad": "Core Growth",
+      "signups": "3053",
+      "ftds": "2113",
+      "s2d": "0.69210612512283000328"
+    },
+    {
+      "squad": "South Hub",
+      "signups": "2546",
+      "ftds": "1732",
+      "s2d": "0.68028279654359780047"
+    },
+    {
+      "squad": "New Markets",
+      "signups": "2129",
+      "ftds": "1427",
+      "s2d": "0.67026773132926256458"
+    },
+    {
+      "squad": "North Hub",
+      "signups": "4989",
+      "ftds": "3227",
+      "s2d": "0.64682301062337141712"
+    }
+  ],
+  "prose": "**Core Growth led August 2026 on S2D at 69.2%, with North Hub trailing at 64.7% \u2014 a tight 4.5-point spread across the four squads.**\n\nSignups, FTDs and S2D per squad (manual rows excluded, tracker and import sources and both Daily and Weekly rows included):\n\n| Squad | Signups | FTDs | S2D |\n|---|---|---|---|\n| Core Growth | 3,053 | 2,113 | 69.2% |\n| South Hub | 2,546 | 1,732 | 68.0% |\n| New Markets | 2,129 | 1,427 | 67.0% |\n| North Hub | 4,989 | 3,227 | 64.7% |\n\nNorth Hub is the volume leader by a wide margin (39% of all August signups) but converts lowest, while Core Growth converts best on a mid-sized base. New Markets has the smallest volume and sits third at 67.0%. Overall August S2D across all squads was 66.8% (8,499 FTDs from 12,717 signups)."
+}

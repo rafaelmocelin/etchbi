@@ -1,0 +1,1254 @@
+{
+  "dataset": {
+    "latest_data_date": "2026-09-04T00:00:00+00:00",
+    "profiling": {
+      "column_count": 29,
+      "columns": [
+        {
+          "data_type": "text",
+          "max_value": "ffff1847-78ac-5b2d-a20d-624deca8f3a8",
+          "min_value": "0003c3cd-ca0d-5ecf-bd4e-b6a3a54c3854",
+          "n_distinct": -1.0,
+          "name": "id",
+          "nullable_fraction": 0.0,
+          "top_values": []
+        },
+        {
+          "data_type": "date",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 96.0,
+          "name": "date",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "2026-07-31",
+            "2026-08-02",
+            "2026-06-04",
+            "2026-06-23",
+            "2026-06-27",
+            "2026-07-06",
+            "2026-07-28",
+            "2026-08-27",
+            "2026-06-08",
+            "2026-06-09"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 3.0,
+          "name": "source",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "tracker",
+            "import",
+            "manual"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 4.0,
+          "name": "squad",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "North Hub",
+            "Core Growth",
+            "South Hub",
+            "New Markets"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 4.0,
+          "name": "franchise",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Night Orchid",
+            "Silver Harbor",
+            "Ember Wheel",
+            "Copper Finch"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 4.0,
+          "name": "franchise_tag",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "NTOC",
+            "SLVH",
+            "EMBW",
+            "CPRF"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 2.0,
+          "name": "frequency",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Daily",
+            "Weekly"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 6.0,
+          "name": "region_main",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Nordics",
+            "DACH",
+            "LATAM",
+            "UKI",
+            "Benelux",
+            "Iberia"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 13.0,
+          "name": "region",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Finland",
+            "Germany",
+            "Brazil",
+            "Mexico",
+            "United Kingdom",
+            "Sweden",
+            "Norway",
+            "Austria",
+            "Netherlands",
+            "Spain"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 18.0,
+          "name": "site",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "orchidplay.net",
+            "emberwheel.com",
+            "palmwheel.net",
+            "silverbay.bet",
+            "harborluck.com",
+            "bluepine.bet",
+            "duskace.com",
+            "finchcasino.io",
+            "goldline.fi",
+            "ironleaf.nl"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 18.0,
+          "name": "site_tag",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "ORCH",
+            "EMBW",
+            "PLMW",
+            "SLVB",
+            "HARB",
+            "BPPN",
+            "DACE",
+            "FNCH",
+            "GLFI",
+            "IRNL"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 8.0,
+          "name": "operator",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Apex Play",
+            "Goldline",
+            "Oakstake",
+            "Rivergate",
+            "Ironleaf",
+            "Nightbridge",
+            "Bluepine",
+            "Redmesa"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 8.0,
+          "name": "operator_tag",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "APEX",
+            "GLDN",
+            "OAKS",
+            "RIVG",
+            "IRLF",
+            "NTBR",
+            "BLPN",
+            "RDMS"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 3.0,
+          "name": "vertical",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Casino",
+            "Sports",
+            "Bingo"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 4.0,
+          "name": "sitemap",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "Homepage",
+            "Reviews",
+            "Comparison",
+            "Bonuses"
+          ]
+        },
+        {
+          "data_type": "boolean",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 2.0,
+          "name": "is_manual",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "f",
+            "t"
+          ]
+        },
+        {
+          "data_type": "bigint",
+          "max_value": "288",
+          "min_value": "2",
+          "n_distinct": 203.0,
+          "name": "sessions",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "44",
+            "46",
+            "48",
+            "39",
+            "40",
+            "31",
+            "38",
+            "42",
+            "43",
+            "60"
+          ]
+        },
+        {
+          "data_type": "bigint",
+          "max_value": "177",
+          "min_value": "2",
+          "n_distinct": 145.0,
+          "name": "clicks",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "38",
+            "39",
+            "40",
+            "44",
+            "27",
+            "43",
+            "29",
+            "31",
+            "37",
+            "42"
+          ]
+        },
+        {
+          "data_type": "bigint",
+          "max_value": "33",
+          "min_value": "28",
+          "n_distinct": 29.0,
+          "name": "signups",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "3",
+            "4",
+            "5",
+            "2",
+            "6",
+            "7",
+            "8",
+            "9",
+            "1",
+            "10"
+          ]
+        },
+        {
+          "data_type": "bigint",
+          "max_value": "25",
+          "min_value": "17",
+          "n_distinct": 25.0,
+          "name": "ftd",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "2",
+            "3",
+            "1",
+            "4",
+            "5",
+            "6",
+            "7",
+            "0",
+            "8",
+            "9"
+          ]
+        },
+        {
+          "data_type": "numeric(14,2)",
+          "max_value": "8603.82",
+          "min_value": "66.33",
+          "n_distinct": -0.952767014503479,
+          "name": "cpa",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "0.00",
+            "175.54",
+            "178.41",
+            "203.72",
+            "210.95",
+            "231.50",
+            "234.09",
+            "238.02",
+            "253.19",
+            "271.90"
+          ]
+        },
+        {
+          "data_type": "numeric(14,2)",
+          "max_value": "8666.51",
+          "min_value": "130.14",
+          "n_distinct": -0.9547056555747986,
+          "name": "rs",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "0.00",
+            "613.20",
+            "1040.12",
+            "239.88",
+            "262.93",
+            "270.30",
+            "272.45",
+            "272.63",
+            "274.57",
+            "284.02"
+          ]
+        },
+        {
+          "data_type": "numeric(14,2)",
+          "max_value": "244.93",
+          "min_value": "7.68",
+          "n_distinct": 295.0,
+          "name": "sls",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "0.00",
+            "11.67",
+            "28.17",
+            "29.14",
+            "29.71",
+            "34.17"
+          ]
+        },
+        {
+          "data_type": "numeric(14,2)",
+          "max_value": "30.00",
+          "min_value": "-36.00",
+          "n_distinct": 94.0,
+          "name": "adj",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "0.00",
+            "39.00",
+            "54.00",
+            "34.00",
+            "-32.00",
+            "-22.00",
+            "13.00",
+            "21.00",
+            "33.00",
+            "-17.00"
+          ]
+        },
+        {
+          "data_type": "bigint",
+          "max_value": "149",
+          "min_value": "1",
+          "n_distinct": 135.0,
+          "name": "ga4_clicks",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "23",
+            "29",
+            "27",
+            "36",
+            "34",
+            "25",
+            "22",
+            "24",
+            "31",
+            "32"
+          ]
+        },
+        {
+          "data_type": "timestamp with time zone",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 1.0,
+          "name": "created_at",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "2026-09-04 12:00:00+00"
+          ]
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 1.0,
+          "name": "created_by",
+          "nullable_fraction": 0.0,
+          "top_values": [
+            "seed"
+          ]
+        },
+        {
+          "data_type": "timestamp with time zone",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 0.0,
+          "name": "updated_at",
+          "nullable_fraction": 1.0,
+          "top_values": []
+        },
+        {
+          "data_type": "text",
+          "max_value": null,
+          "min_value": null,
+          "n_distinct": 0.0,
+          "name": "updated_by",
+          "nullable_fraction": 1.0,
+          "top_values": []
+        }
+      ],
+      "profiled_at": "2026-10-29T00:00:06.136810+00:00",
+      "row_count": 5674,
+      "sample_rows": [
+        {
+          "adj": "0.00",
+          "clicks": 84,
+          "cpa": "1415.49",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Ember Wheel",
+          "franchise_tag": "EMBW",
+          "frequency": "Daily",
+          "ftd": 5,
+          "ga4_clicks": 66,
+          "id": "cf3e5e88-e39b-565d-876d-c0dd121e8438",
+          "is_manual": false,
+          "operator": "Apex Play",
+          "operator_tag": "APEX",
+          "region": "Finland",
+          "region_main": "Nordics",
+          "rs": "1688.08",
+          "sessions": 84,
+          "signups": 8,
+          "site": "emberwheel.com",
+          "site_tag": "EMBW",
+          "sitemap": "Reviews",
+          "sls": "0.00",
+          "source": "tracker",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 35,
+          "cpa": "806.13",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Ember Wheel",
+          "franchise_tag": "EMBW",
+          "frequency": "Daily",
+          "ftd": 3,
+          "ga4_clicks": 32,
+          "id": "06e9705d-3b45-57e7-bbda-a22c8027b111",
+          "is_manual": false,
+          "operator": "Apex Play",
+          "operator_tag": "APEX",
+          "region": "Finland",
+          "region_main": "Nordics",
+          "rs": "838.15",
+          "sessions": 67,
+          "signups": 4,
+          "site": "emberwheel.com",
+          "site_tag": "EMBW",
+          "sitemap": "Comparison",
+          "sls": "0.00",
+          "source": "tracker",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 23,
+          "cpa": "351.41",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Ember Wheel",
+          "franchise_tag": "EMBW",
+          "frequency": "Daily",
+          "ftd": 2,
+          "ga4_clicks": 23,
+          "id": "5d75ec03-0ee2-5759-b0b8-9fe22e06884d",
+          "is_manual": false,
+          "operator": "Rivergate",
+          "operator_tag": "RIVG",
+          "region": "Finland",
+          "region_main": "Nordics",
+          "rs": "578.81",
+          "sessions": 23,
+          "signups": 2,
+          "site": "emberwheel.com",
+          "site_tag": "EMBW",
+          "sitemap": "Comparison",
+          "sls": "0.00",
+          "source": "import",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 80,
+          "cpa": "1662.96",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Ember Wheel",
+          "franchise_tag": "EMBW",
+          "frequency": "Daily",
+          "ftd": 9,
+          "ga4_clicks": 80,
+          "id": "d2fc379f-788f-547b-b477-61f58ac189c0",
+          "is_manual": false,
+          "operator": "Goldline",
+          "operator_tag": "GLDN",
+          "region": "Finland",
+          "region_main": "Nordics",
+          "rs": "2013.15",
+          "sessions": 81,
+          "signups": 9,
+          "site": "emberwheel.com",
+          "site_tag": "EMBW",
+          "sitemap": "Homepage",
+          "sls": "0.00",
+          "source": "import",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 31,
+          "cpa": "1028.43",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Ember Wheel",
+          "franchise_tag": "EMBW",
+          "frequency": "Daily",
+          "ftd": 4,
+          "ga4_clicks": 21,
+          "id": "f3b8b5b7-8fe5-5765-bb5c-4d210bc4f1c5",
+          "is_manual": false,
+          "operator": "Goldline",
+          "operator_tag": "GLDN",
+          "region": "Finland",
+          "region_main": "Nordics",
+          "rs": "1269.12",
+          "sessions": 63,
+          "signups": 4,
+          "site": "emberwheel.com",
+          "site_tag": "EMBW",
+          "sitemap": "Reviews",
+          "sls": "0.00",
+          "source": "import",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 64,
+          "cpa": "1100.72",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Ember Wheel",
+          "franchise_tag": "EMBW",
+          "frequency": "Daily",
+          "ftd": 5,
+          "ga4_clicks": 46,
+          "id": "99359191-5e7a-5d83-b641-c15611a2b4cd",
+          "is_manual": false,
+          "operator": "Oakstake",
+          "operator_tag": "OAKS",
+          "region": "Finland",
+          "region_main": "Nordics",
+          "rs": "1903.75",
+          "sessions": 95,
+          "signups": 6,
+          "site": "emberwheel.com",
+          "site_tag": "EMBW",
+          "sitemap": "Reviews",
+          "sls": "0.00",
+          "source": "import",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 78,
+          "cpa": "539.24",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Silver Harbor",
+          "franchise_tag": "SLVH",
+          "frequency": "Daily",
+          "ftd": 2,
+          "ga4_clicks": 55,
+          "id": "868b454d-b723-528c-a6f5-237094f23620",
+          "is_manual": false,
+          "operator": "Apex Play",
+          "operator_tag": "APEX",
+          "region": "Sweden",
+          "region_main": "Nordics",
+          "rs": "493.20",
+          "sessions": 78,
+          "signups": 4,
+          "site": "silverbay.bet",
+          "site_tag": "SLVB",
+          "sitemap": "Homepage",
+          "sls": "0.00",
+          "source": "tracker",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 80,
+          "cpa": "1165.74",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Silver Harbor",
+          "franchise_tag": "SLVH",
+          "frequency": "Daily",
+          "ftd": 6,
+          "ga4_clicks": 80,
+          "id": "a04b435a-01b9-5a5b-a3d7-8bf18dea1c2d",
+          "is_manual": false,
+          "operator": "Nightbridge",
+          "operator_tag": "NTBR",
+          "region": "Sweden",
+          "region_main": "Nordics",
+          "rs": "1769.10",
+          "sessions": 80,
+          "signups": 11,
+          "site": "silverbay.bet",
+          "site_tag": "SLVB",
+          "sitemap": "Reviews",
+          "sls": "0.00",
+          "source": "tracker",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 38,
+          "cpa": "468.37",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Silver Harbor",
+          "franchise_tag": "SLVH",
+          "frequency": "Daily",
+          "ftd": 2,
+          "ga4_clicks": 34,
+          "id": "b496573e-97f1-53e8-8344-3678c696efc1",
+          "is_manual": false,
+          "operator": "Nightbridge",
+          "operator_tag": "NTBR",
+          "region": "Sweden",
+          "region_main": "Nordics",
+          "rs": "830.60",
+          "sessions": 64,
+          "signups": 4,
+          "site": "silverbay.bet",
+          "site_tag": "SLVB",
+          "sitemap": "Bonuses",
+          "sls": "0.00",
+          "source": "tracker",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        },
+        {
+          "adj": "0.00",
+          "clicks": 57,
+          "cpa": "507.09",
+          "created_at": "2026-09-04 12:00:00+00:00",
+          "created_by": "seed",
+          "date": "2026-06-01",
+          "franchise": "Silver Harbor",
+          "franchise_tag": "SLVH",
+          "frequency": "Daily",
+          "ftd": 2,
+          "ga4_clicks": 15,
+          "id": "066fa944-6307-5596-a0d2-93b23ca864a1",
+          "is_manual": false,
+          "operator": "Bluepine",
+          "operator_tag": "BLPN",
+          "region": "Sweden",
+          "region_main": "Nordics",
+          "rs": "564.44",
+          "sessions": 94,
+          "signups": 2,
+          "site": "silverbay.bet",
+          "site_tag": "SLVB",
+          "sitemap": "Homepage",
+          "sls": "0.00",
+          "source": "tracker",
+          "squad": "North Hub",
+          "updated_at": null,
+          "updated_by": null,
+          "vertical": "Casino"
+        }
+      ]
+    },
+    "quality_score": 9,
+    "schema_version": "v1",
+    "semantic_layer": {
+      "business_context": "Affiliate performance KPIs for iGaming affiliate websites. Each row is one calendar day × site × operator × sitemap section, combining web analytics (sessions, tracker clicks, GA4 operator clicks) with operator-reported conversion counts (signups, FTDs) and USD earnings (CPA, RS, SLS, adjustments). Rows come from two feeds: 'tracker' (tracking-link pipeline) and 'import' (imported operator reports). Used by affiliate squads to monitor performance by squad, franchise, region, site, operator, vertical, and page section.",
+      "canonical_timestamp": "date",
+      "columns": [
+        {
+          "business_context": "Opaque UUID; use for row-level uniqueness only.",
+          "confidence": "high",
+          "description": "Unique row identifier (UUID text). One per day × site × operator × sitemap × source × frequency combination.",
+          "name": "id",
+          "role": "id",
+          "type": "text"
+        },
+        {
+          "approved": true,
+          "business_context": "The analytics date for the row; all time filtering and trending should use this column.",
+          "confidence": "high",
+          "description": "Reporting day for the KPIs on this row (date only, no time component).",
+          "freshness": "current",
+          "name": "date",
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:canonical-time"
+            },
+            {
+              "source": "profiler",
+              "source_id": "profile:refresh-date-range"
+            }
+          ],
+          "role": "timestamp",
+          "synonyms": [
+            "reporting day",
+            "KPI date"
+          ],
+          "type": "date"
+        },
+        {
+          "business_context": "Rows from both sources cover the same dates and are additive — sum across both.",
+          "confidence": "high",
+          "description": "Data feed the row came from: 'tracker' (tracking-link pipeline, 71.7%) or 'import' (imported operator report, 24.6%).",
+          "enum_values": {
+            "import": "Imported operator report",
+            "tracker": "Tracking-link pipeline"
+          },
+          "name": "source",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Internal team responsible for the franchise/sites on this row.",
+          "enum_values": {
+            "Core Growth": "Internal team",
+            "New Markets": "Internal team",
+            "North Hub": "Internal team",
+            "South Hub": "Internal team"
+          },
+          "name": "squad",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Affiliate brand/franchise owning the site (e.g. Ember Wheel, Silver Harbor, Night Orchid, Copper Finch).",
+          "name": "franchise",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Short code for the franchise (e.g. EMBW, SLVH, NTOC).",
+          "name": "franchise_tag",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "business_context": "CRITICAL: not a rollup of Daily rows — these are real sites on a weekly reporting cadence. Never filter frequency='Daily' by default; standard aggregations must include all rows to avoid dropping sites.",
+          "confidence": "high",
+          "description": "Reporting cadence of the site on this row: 'Daily' (84.8%) or 'Weekly' (15.2%).",
+          "enum_values": {
+            "Daily": "Site reports daily",
+            "Weekly": "Site reports on a weekly cadence"
+          },
+          "name": "frequency",
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:frequency"
+            }
+          ],
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Reporting macro-region.",
+          "enum_values": {
+            "Benelux": "Belgium, Netherlands, Luxembourg",
+            "DACH": "Germany, Austria, Switzerland",
+            "Iberia": "Spain and Portugal",
+            "LATAM": "Latin America",
+            "Nordics": "Nordic countries",
+            "UKI": "United Kingdom and Ireland"
+          },
+          "name": "region_main",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Country of the audience/market (Finland, Germany, Brazil, UK, Mexico, Sweden, Norway, Netherlands, Austria, Spain, Switzerland, Ireland, Denmark).",
+          "name": "region",
+          "role": "dimension",
+          "synonyms": [
+            "country",
+            "market"
+          ],
+          "type": "text"
+        },
+        {
+          "description": "Affiliate website domain (e.g. emberwheel.com, silverbay.bet).",
+          "name": "site",
+          "role": "dimension",
+          "synonyms": [
+            "domain"
+          ],
+          "type": "text"
+        },
+        {
+          "description": "Short code for the site.",
+          "name": "site_tag",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Casino/betting operator whose brand the affiliate promoted (Apex Play, Goldline, Oakstake, Rivergate, Ironleaf, Nightbridge, Bluepine, Redmesa).",
+          "name": "operator",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Short code for the operator.",
+          "name": "operator_tag",
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Product vertical.",
+          "enum_values": {
+            "Bingo": "Bingo product",
+            "Casino": "Slots, table games, and live dealer",
+            "Sports": "Sports betting product"
+          },
+          "name": "vertical",
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:vertical-sitemap"
+            }
+          ],
+          "role": "dimension",
+          "type": "text"
+        },
+        {
+          "description": "Affiliate page section where the click happened.",
+          "enum_values": {
+            "Bonuses": "Bonus offers section",
+            "Comparison": "Operator comparison section",
+            "Homepage": "Site homepage",
+            "Reviews": "Operator reviews section"
+          },
+          "name": "sitemap",
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:vertical-sitemap"
+            }
+          ],
+          "role": "dimension",
+          "synonyms": [
+            "page section",
+            "page type"
+          ],
+          "type": "text"
+        },
+        {
+          "business_context": "No default filter — include manual rows unless the user asks for automated-feed-only.",
+          "confidence": "high",
+          "description": "True when the row was entered/adjusted manually (211 rows, 3.7%); false for automated feed rows.",
+          "name": "is_manual",
+          "role": "status",
+          "type": "boolean"
+        },
+        {
+          "description": "Visits on the affiliate page. Use for click-through context; not the same as clicks.",
+          "name": "sessions",
+          "role": "measure",
+          "synonyms": [
+            "visits"
+          ],
+          "type": "bigint"
+        },
+        {
+          "description": "Clicks KPI — clicks on the outbound tracker link.",
+          "name": "clicks",
+          "role": "measure",
+          "synonyms": [
+            "tracker clicks",
+            "Clicks"
+          ],
+          "type": "bigint"
+        },
+        {
+          "description": "Account signups attributed to this site × operator × sitemap on this day.",
+          "name": "signups",
+          "role": "measure",
+          "type": "bigint"
+        },
+        {
+          "description": "First-time deposits attributed to this site × operator × sitemap on this day.",
+          "name": "ftd",
+          "role": "measure",
+          "synonyms": [
+            "first-time deposits",
+            "FTDs"
+          ],
+          "type": "bigint"
+        },
+        {
+          "business_context": "Part of total revenue (cpa + rs + sls + adj).",
+          "confidence": "high",
+          "description": "Cost-per-acquisition earnings in USD from the operator for this row.",
+          "name": "cpa",
+          "role": "measure",
+          "type": "numeric",
+          "unit": "USD"
+        },
+        {
+          "business_context": "Part of total revenue (cpa + rs + sls + adj).",
+          "confidence": "high",
+          "description": "Revenue-share earnings in USD from the operator for this row.",
+          "name": "rs",
+          "role": "measure",
+          "synonyms": [
+            "revenue share"
+          ],
+          "type": "numeric",
+          "unit": "USD"
+        },
+        {
+          "business_context": "Part of total revenue (cpa + rs + sls + adj).",
+          "confidence": "high",
+          "description": "Sales revenue in USD for this row.",
+          "name": "sls",
+          "role": "measure",
+          "type": "numeric",
+          "unit": "USD"
+        },
+        {
+          "business_context": "Part of total revenue (cpa + rs + sls + adj). Can be negative.",
+          "description": "Manual adjustments in USD (range seen: −40 to +55; net +3,993 across the table).",
+          "name": "adj",
+          "role": "measure",
+          "type": "numeric",
+          "unit": "USD"
+        },
+        {
+          "description": "Operator/GA4-attributed clicks for the same action — typically lower than tracker clicks due to GA4's stricter bot filtering and dedup.",
+          "name": "ga4_clicks",
+          "role": "measure",
+          "synonyms": [
+            "operator clicks",
+            "Clicks Op"
+          ],
+          "type": "bigint"
+        },
+        {
+          "description": "Row creation timestamp; all rows were bulk-loaded at the same instant, so it carries no analytical meaning.",
+          "name": "created_at",
+          "role": "metadata",
+          "type": "timestamptz"
+        },
+        {
+          "description": "Loader identity ('seed' on every row).",
+          "name": "created_by",
+          "role": "metadata",
+          "type": "text"
+        },
+        {
+          "business_context": "Field appears unused — ignore for freshness questions; use MAX(date) for data recency.",
+          "confidence": "high",
+          "description": "Row update timestamp; NULL on every row in the current data.",
+          "name": "updated_at",
+          "role": "metadata",
+          "type": "timestamptz"
+        },
+        {
+          "description": "Updater identity; NULL on every row in the current data.",
+          "name": "updated_by",
+          "role": "metadata",
+          "type": "text"
+        }
+      ],
+      "default_filters": [],
+      "glossary": {
+        "C2D": "Clicks-to-deposit conversion: SUM(clicks) / SUM(ftd), expressed as a ratio.",
+        "Clicks": "Tracker-link clicks — the `clicks` column.",
+        "Clicks Op": "Operator/GA4 clicks — the `ga4_clicks` column; same action as Clicks but measured by GA4, usually lower due to bot filtering.",
+        "FTD": "First-time deposit — a player's first real-money deposit attributed to the site/operator on that day (`ftd` column).",
+        "Franchise": "Affiliate brand owning one or more sites (`franchise`).",
+        "Operator": "The casino/betting brand the affiliate site promotes (`operator`).",
+        "Revenue": "Total USD earnings = CPA + RS + SLS + adjustments (cpa + rs + sls + adj).",
+        "S2D": "Signup-to-deposit conversion: SUM(ftd) / SUM(signups), expressed as a percentage.",
+        "Sessions": "Visits on the affiliate page (`sessions`).",
+        "Sitemap": "Page section of the affiliate site where the click happened (`sitemap`).",
+        "Squad": "Internal team owning the franchise (`squad`)."
+      },
+      "knowledge_contract_version": 1,
+      "metrics": [
+        {
+          "aggregation_behavior": "ratio",
+          "confidence": "high",
+          "denominator": {
+            "aggregation": "sum",
+            "expression_sql": "signups"
+          },
+          "description": "Signup-to-deposit conversion rate, total-over-total. Percent.",
+          "expression_sql": "SUM(ftd)::numeric / NULLIF(SUM(signups), 0)",
+          "format": "percent",
+          "freshness": "current",
+          "name": "S2D",
+          "numerator": {
+            "aggregation": "sum",
+            "expression_sql": "ftd"
+          },
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:named-metrics"
+            },
+            {
+              "source": "validated_derivation",
+              "source_id": "validated_derivation:metric-S2D"
+            }
+          ]
+        },
+        {
+          "aggregation_behavior": "ratio",
+          "confidence": "high",
+          "denominator": {
+            "aggregation": "sum",
+            "expression_sql": "ftd"
+          },
+          "description": "Clicks-to-deposit conversion, total-over-total. Ratio.",
+          "expression_sql": "SUM(clicks)::numeric / NULLIF(SUM(ftd), 0)",
+          "format": "ratio",
+          "freshness": "current",
+          "name": "C2D",
+          "numerator": {
+            "aggregation": "sum",
+            "expression_sql": "clicks"
+          },
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:named-metrics"
+            },
+            {
+              "source": "validated_derivation",
+              "source_id": "validated_derivation:metric-C2D"
+            }
+          ]
+        },
+        {
+          "aggregation": "sum",
+          "confidence": "high",
+          "description": "Total USD revenue = CPA + Revenue Share + Sales + Adjustments.",
+          "expression_sql": "SUM(cpa) + SUM(rs) + SUM(sls) + SUM(adj)",
+          "format": "integer",
+          "freshness": "current",
+          "name": "total_revenue",
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:units-currency"
+            },
+            {
+              "source": "validated_derivation",
+              "source_id": "validated_derivation:metric-total-revenue"
+            }
+          ],
+          "unit": "USD"
+        }
+      ],
+      "notes_for_insight_agent": "Grain: one row per calendar day × affiliate site × operator × sitemap × source × frequency combination — the combination is fully unique (0 duplicate groups). DO NOT default-filter frequency='Daily': Weekly rows are sites on a weekly reporting cadence, not rollups; filtering would silently drop real sites. Money is USD in dollars (not cents). All conversions use total-over-total ratios (SUM/SUM), never row-level averages. 'clicks' (tracker) and 'ga4_clicks' (operator/GA4) measure the same action differently — GA4 runs lower; never sum them together. updated_at/updated_by are always NULL in this data — use MAX(date) for recency. created_at is a uniform bulk-load stamp (all rows 2026-09-04 12:00 UTC), so it cannot be used to identify when a row arrived. Date range: 2026-06-01 to 2026-09-04 (96 days, refreshed via profiling query). All columns are fully populated (0 NULLs). Region rollups: region_main groups 15 countries; use region_main for high-level regional views, region for country-level. No default filters apply to this table — include all rows unless the user explicitly narrows.",
+      "population_notes": "All rows are valid production data — no soft deletes, no cancelled states, no default exclusions. Include every row unless the user explicitly filters.",
+      "row_count_approx": 5674,
+      "row_count_is_estimate": false,
+      "semantic_validation": {
+        "findings": [],
+        "representative_metric": {
+          "evaluated_row_count": 5674,
+          "evidence_fingerprint": "889a1484298d57cc984bbb3ceecb5f20d43a7a18dd99d5c77d06d2467282821a",
+          "findings": [],
+          "formula_value": "0.65330649280413424271",
+          "metric_name": "S2D",
+          "reference_value": "0.65330649280413424271",
+          "result_matches": true,
+          "sql_safe": true,
+          "status": "passed"
+        },
+        "semantic_layer_version": 1,
+        "status": "ready"
+      },
+      "stats_freshness": "full",
+      "table": {
+        "business_context": "Affiliate performance KPIs for iGaming affiliate websites. Each row is one calendar day × site × operator × sitemap section, combining web analytics (sessions, tracker clicks, GA4 operator clicks) with operator-reported conversions (signups, FTDs) and USD earnings. Rows come from two feeds: 'tracker' (tracking-link pipeline) and 'import' (imported operator reports). Used by affiliate squads to monitor performance by squad, franchise, region, site, operator, vertical, and page section.",
+        "canonical_timestamp": "date",
+        "default_filters": [],
+        "grain": "One row per calendar day × affiliate site × operator × sitemap section × source × frequency (verified unique on the combination)",
+        "metadata": {
+          "approved": true,
+          "confidence": "high",
+          "freshness": "current",
+          "provenance": [
+            {
+              "source": "administrator",
+              "source_id": "clarification:table-grain"
+            },
+            {
+              "source": "profiler",
+              "source_id": "profile:cardinality-uniqueness"
+            }
+          ],
+          "uncertainties": [
+            {
+              "blocks_readiness": false,
+              "question": "Whether 'source' values 'tracker' vs 'import' imply different reliability that should affect analysis defaults.",
+              "resolution": "Both feeds are valid, equally reliable production data. The admin confirmed both cover the same dates and are additive — rows from both feeds sum into totals with no reliability-based default filtering.",
+              "status": "resolved"
+            }
+          ]
+        },
+        "name": "gold.daily_kpis",
+        "population_notes": "All rows are valid production data — no soft deletes, no cancelled statuses, no default exclusions.",
+        "purpose": "One row per calendar day × affiliate site × operator × sitemap section × source × frequency — daily KPI snapshots of affiliate site performance.",
+        "row_count_approx": 5674,
+        "row_count_is_estimate": false,
+        "timezone": "date is timezone-free; created_at is UTC (unused analytically)"
+      },
+      "uncertainties": [],
+      "version": 1
+    },
+    "starter_questions": [
+      "What was total revenue (CPA + RS + SLS + adjustments) for the last 30 days?",
+      "How has weekly revenue trended over the full date range (June–September)?",
+      "Break down FTDs by region for the most recent month.",
+      "Which operators generated the most signups in August, ranked?",
+      "What is the S2D signup-to-deposit conversion rate by squad?",
+      "Show daily clicks vs GA4 operator clicks over the last 2 weeks.",
+      "Top 10 sites by total revenue last 30 days.",
+      "Show recent manual adjustments — which site × operator rows had them?"
+    ]
+  },
+  "format": "etchbi-model-check-dataset/v1",
+  "source_dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+  "table": {
+    "kind": "table",
+    "schema_name": "public",
+    "table_name": "gold.daily_kpis"
+  }
+}

@@ -1,0 +1,151 @@
+# EtchBI edge: TLS termination and credential traffic limits.
+#
+# The nginx image renders this file into /etc/nginx/conf.d/etchbi-edge.conf at
+# start, replacing only ETCHBI_EDGE_* variables (NGINX_ENVSUBST_FILTER).
+# For an nginx installed on the host, render it with:
+#   envsubst "$(env | sed -n 's/^\(ETCHBI_EDGE_[A-Z_]*\)=.*/${\1}/p')" \
+#     < etchbi-edge.conf.template > /etc/nginx/conf.d/etchbi-edge.conf
+
+# ---------------------------------------------------------------- credentials
+# Credential traffic is every request with a state-changing method under
+# /api/auth/ or /api/setup, except the routes below that act on a signed-in
+# session and check no password, code or token: sign-in, invitation
+# acceptance, password reset, first-Admin setup and every account security
+# change are counted, including routes added later under those prefixes.
+# $uri is the decoded, normalized path (merged slashes, dot segments
+# resolved), and the match ignores case and trailing slashes.
+map $request_method $etchbi_edge_unsafe_method {
+    GET     0;
+    HEAD    0;
+    OPTIONS 0;
+    default 1;
+}
+
+map "$etchbi_edge_unsafe_method:$uri" $etchbi_edge_credential {
+    default 0;
+    "~*^1:/api/auth/(logout|switch-workspace|assistant-consent|mcp-tokens|invitations/accept-authenticated)(/.*)?$" 0;
+    "~*^1:/api/(auth|setup)(/.*)?$" 1;
+}
+
+# Keys are the TCP peer address, never a forwarded header, so a client cannot
+# choose its own identity. An empty key is not counted.
+map $etchbi_edge_credential $etchbi_edge_client_key {
+    1       $binary_remote_addr;
+    default "";
+}
+
+map $etchbi_edge_credential $etchbi_edge_total_key {
+    1       total;
+    default "";
+}
+
+# Per client, across every email address it tries.
+limit_req_zone $etchbi_edge_client_key zone=etchbi_edge_client:10m rate=${ETCHBI_EDGE_CLIENT_RATE};
+# All clients together, so traffic spread over many addresses is bounded too.
+limit_req_zone $etchbi_edge_total_key zone=etchbi_edge_total:1m rate=${ETCHBI_EDGE_TOTAL_RATE};
+limit_req_status 429;
+# Rejections are logged at info, below the error_log level: the message
+# carries the request line.
+limit_req_log_level info;
+
+# ----------------------------------------------------------------- raw paths
+# Refuse raw paths that nginx and the API could read differently: encoded
+# dots, slashes, backslashes or NUL, parameters, repeated slashes and dot
+# segments. Only the path is checked, never the query string.
+map $request_uri $etchbi_edge_ambiguous_path {
+    default 0;
+    "~*^[^?]*(%2e|%2f|%5c|%00|;|\x5c|//|/\.\.?(/|\?|$))" 1;
+}
+
+# ------------------------------------------------------------------- logging
+# No path, query, header, body, cookie or client address is logged: only the
+# route class, so credentials and tokens in any position stay out of logs.
+map "$etchbi_edge_credential:$uri" $etchbi_edge_route {
+    default         ui;
+    "~^1:"          credential;
+    "~^0:/api/"     api;
+    "~^0:/mcp"      mcp;
+    "~^0:/\.well-known/" discovery;
+    "~^0:/health"   health;
+}
+
+log_format etchbi_edge escape=json
+    '{"time":"$time_iso8601","method":"$request_method","route":"$etchbi_edge_route",'
+    '"status":$status,"bytes":$body_bytes_sent,"duration":$request_time,'
+    '"limit":"$limit_req_status"}';
+
+# --------------------------------------------------------------------- plain
+server {
+    listen 80 default_server;
+    server_name _;
+    access_log /dev/stdout etchbi_edge;
+
+    # Redirect only. Nothing is proxied over plain HTTP.
+    location / {
+        return 308 ${ETCHBI_EDGE_PUBLIC_ORIGIN}$request_uri;
+    }
+}
+
+# ----------------------------------------------------------------------- TLS
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name ${ETCHBI_EDGE_SERVER_NAME};
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache   shared:etchbi_edge_tls:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    access_log /dev/stdout etchbi_edge;
+
+    # Imports accept 10 MiB files plus form overhead.
+    client_max_body_size 12m;
+    client_header_timeout 30s;
+    client_body_timeout 30s;
+
+    add_header Strict-Transport-Security "max-age=${ETCHBI_EDGE_HSTS_SECONDS}" always;
+
+    if ($etchbi_edge_ambiguous_path) {
+        return 400;
+    }
+
+    limit_req zone=etchbi_edge_client burst=${ETCHBI_EDGE_CLIENT_BURST} nodelay;
+    limit_req zone=etchbi_edge_total burst=${ETCHBI_EDGE_TOTAL_BURST} nodelay;
+
+    # Only the edge's own rejections land here. A 429 from the API passes
+    # through unchanged with its own Retry-After (proxy_intercept_errors off).
+    error_page 429 = @etchbi_edge_throttled;
+
+    location @etchbi_edge_throttled {
+        default_type application/json;
+        add_header Retry-After ${ETCHBI_EDGE_RETRY_AFTER} always;
+        add_header Cache-Control "no-store" always;
+        add_header Strict-Transport-Security "max-age=${ETCHBI_EDGE_HSTS_SECONDS}" always;
+        return 429 '{"detail":"Too many sign-in attempts. Try again later."}';
+    }
+
+    location / {
+        proxy_pass http://${ETCHBI_EDGE_UPSTREAM};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+
+        # Replace, never append: client-supplied forwarding headers are dropped.
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Port  "";
+        proxy_set_header Forwarded         "";
+
+        # Answers, the Configurator and MCP stream server-sent events.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
+    }
+}

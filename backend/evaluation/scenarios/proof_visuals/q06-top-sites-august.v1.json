@@ -1,0 +1,15 @@
+{
+  "scenario_id": "q06-top-sites-august",
+  "version": "v1",
+  "title": "A ranking with context",
+  "kind": "question",
+  "prompt": "What are our top 10 sites by revenue in August?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "checklist": [],
+  "human_scored": true,
+  "notes": "What a great answer gives the reader: The 10 sites in order with their revenue; how much of the month they make up together; any notable mover."
+}

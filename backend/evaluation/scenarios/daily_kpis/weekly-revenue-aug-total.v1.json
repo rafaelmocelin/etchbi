@@ -1,0 +1,33 @@
+{
+  "scenario_id": "weekly-revenue-aug-total",
+  "version": "v1",
+  "title": "Weekly revenue for August 2026, with its total",
+  "kind": "question",
+  "prompt": "What was total revenue by week in August 2026, excluding manual rows?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "checklist": [
+    {
+      "type": "prose_values_present",
+      "values": [
+        {
+          "value": 4780605.46,
+          "tolerance_rel": 0.005,
+          "as_percent": false
+        }
+      ]
+    },
+    {
+      "type": "prose_numbers_in_result"
+    }
+  ],
+  "human_scored": false,
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  },
+  "notes": "The browser journey's first question (RB-7). The weekly rows are six partial and full calendar weeks; the month total, $4,780,605.46, is their sum. In the journey the model added the six rows itself and wrote $3,780,605.46 (a dropped carry). prose_values_present fails both when the total is wrong and when no total is stated; read the answer to tell them apart."
+}

@@ -1,0 +1,743 @@
+/* ==========================================================================
+   Dashboards UX skin — ported from the design reference (etchbi/dashboards.css).
+   Layered on top of tokens.css; only adds dashboard / tile / chrome primitives.
+   Nothing here invents new colors — every value resolves to a design token.
+   Consumed by the dashboard grid, tiles, filter bar and list page.
+   ========================================================================== */
+
+/* ---------- Pills ---------- */
+.dx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  white-space: nowrap;
+}
+.dx-pill[data-tone='ghost'] {
+  background: transparent;
+  border-color: var(--rule);
+  color: var(--ink-soft);
+}
+.dx-pill[data-tone='sage'] {
+  background: color-mix(in srgb, var(--positive) 16%, transparent);
+  border-color: color-mix(in srgb, var(--positive) 36%, transparent);
+  color: var(--positive);
+}
+
+/* ---------- Filter chip ---------- */
+.dx-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px 0 11px;
+  border-radius: var(--radius);
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.dx-chip__k {
+  color: var(--muted);
+}
+
+.dx-chip[data-state='active'] {
+  background: var(--highlight);
+  box-shadow: none;
+}
+.dx-chip[data-state='empty'] {
+  color: var(--muted);
+}
+.dx-chip__caret {
+  opacity: 0.6;
+}
+
+/* ---------- Filter bar ---------- */
+.dx-filterbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.dx-filterbar__label {
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: var(--text-label-weight);
+  margin-right: 4px;
+}
+.dx-filterbar__spacer {
+  flex: 1;
+}
+
+/* Tile header breakdown dropdown: session-only "group by" for a report view. */
+.dashboard-tile-breakdown {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dashboard-tile-breakdown__label {
+  font-family: var(--font-code);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.dashboard-tile-breakdown__select { max-width: 180px; }
+
+/* ---------- Tile card ---------- */
+
+/* Strip the widget's own card chrome when embedded in a live tile so the tile
+   is the single bordered card (no card-in-card). Specificity (0,1,1) beats the
+   Tailwind utilities (0,1,0) without !important. */
+.dx-tile__widget {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.dx-tile__widget > section,
+.dx-tile__widget > article {
+  border: 0;
+  background-color: transparent;
+  box-shadow: none;
+  border-radius: var(--radius);
+  padding-top: 0;
+}
+.dx-tile__widget .relative.w-full.overflow-auto {
+  overflow: visible;
+}
+/* Keep values and their units together. On the smallest source tables,
+   move the sort icon below the label and keep long results scrollable. */
+.dx-tile__widget > .widget-frame--source-table {
+  container: source-table / inline-size;
+}
+@container source-table (max-width: 400px) {
+  .widget-table tr > :not(:first-child) { padding-left: var(--space-4); }
+  .widget-table tr > :not(:last-child) { padding-right: var(--space-4); }
+  .widget-th button { gap: var(--space-3); }
+}
+@container source-table (max-width: 245px) {
+  .widget-table th { padding-block: var(--space-6); }
+  .widget-table td { padding-block: var(--space-8); }
+  .widget-th button { flex-direction: column; align-items: flex-start; }
+  .widget-th.text-right button { align-items: flex-end; }
+}
+/* Bars have rows to scroll, and in a tile the tile's widget area is what scrolls
+   them (fade and "More below" read it). The row container's own inline
+   `flex: 1; overflow-y: auto` and the card's `height: 100%` would otherwise
+   scroll the rows inside a box that never overflows, so the tile showed 3 of 5
+   rows and no "More below". Inside a tile the rows keep their height and
+   overflow into `.dx-tile__widget`; chat and Kept Answer are untouched. The
+   inline styles need !important to be overridden. */
+.dx-tile__widget > section:has(> .widget-bars-rows) {
+  height: auto !important;
+}
+.dx-tile__widget .widget-bars-rows {
+  flex: none !important;
+  overflow: visible !important;
+  padding-right: 0 !important;
+}
+/* A trend chart fits the tile it is in: the card grows to the area and the plot
+   takes whatever the legend leaves, down to a minimum height. Below that the
+   area scrolls and says "More below". Tables and bars keep their natural
+   height, because they have rows to scroll. */
+.dx-tile__widget:has(> section > .widget-chart-fill) {
+  display: flex;
+  flex-direction: column;
+}
+.dx-tile__widget > section:has(> .widget-chart-fill) {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.dx-tile__widget .widget-chart-fill {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 160px;
+}
+
+/* ---------- Tables ---------- */
+.dx-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-small);
+}
+.dx-table th {
+  text-align: left;
+  font-weight: var(--text-label-weight);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.dx-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+.dx-table tr:last-child td {
+  border-bottom: 0;
+}
+.dx-table td.num {
+  text-align: right;
+  font-feature-settings: 'tnum';
+}
+
+/* ---------- Thinking-trace motion ---------- */
+@keyframes dxTraceIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.dx-trace-in {
+  animation: dxTraceIn 280ms ease both;
+}
+
+/* ---------- Primary CTA button (dashboards chrome) ---------- */
+.dx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: var(--radius);
+  border: none;
+  background: var(--ink);
+  color: var(--raised);
+  font: var(--weight-emphasis) var(--text-small) var(--font-sans);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+.dx-btn:hover {
+  background: color-mix(in srgb, var(--ink) 88%, var(--ink));
+}
+
+/* ==========================================================================
+   Dashboards list page (dl-*) — ported from the design reference
+   (dashboards-panel-redesign.dc.html, option 1a "Grouped gallery" + the
+   empty first-run card from 1b). Grouped gallery: named reports separated
+   from untitled drafts, each report card carrying a mini layout preview.
+   Tokens only — see styles/__tests__/tokenConformance.test.ts.
+   ========================================================================== */
+
+/* ---------- Toolbar: search, segmented filter, sort ---------- */
+.dl-in {
+  width: 100%;
+  height: 38px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-body-weight) var(--text-ui) var(--font-sans);
+  color: var(--ink);
+  padding: 0 12px 0 34px;
+  outline: none;
+  box-sizing: border-box;
+}
+.dl-in::placeholder {
+  color: var(--muted);
+}
+
+.dl-seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.dl-seg button {
+  border: none;
+  background: transparent;
+  font: var(--text-label-weight) var(--text-meta) var(--font-sans);
+  color: var(--muted);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background-color 130ms ease,
+    color 130ms ease,
+    box-shadow 130ms ease;
+}
+.dl-seg button[aria-pressed='true'] {
+  background: var(--highlight);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.dl-drop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-label-weight) var(--text-small) var(--font-sans);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ---------- Card (report + draft) ---------- */
+.dl-card {
+  position: relative;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: pointer;
+  transition:
+    box-shadow 130ms ease,
+    border-color 130ms ease;
+}
+.dl-card:hover {
+  box-shadow: none;
+  border-color: var(--rule);
+}
+.dl-card:hover .dl-actions,
+.dl-card:focus-within .dl-actions,
+.dl-actions:has([data-state='open']) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.dl-actions {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  /* Thumb tiles with opacity < 1 (empty/filler states) form stacking
+     contexts that would otherwise paint over these actions in DOM order. */
+  z-index: 2;
+  display: flex;
+  gap: 5px;
+  opacity: 0;
+  /* Invisible actions must not intercept card clicks. */
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.dl-iconbtn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background: var(--raised);
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.dl-iconbtn:hover {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+/* ---------- Mini layout preview (report card) ---------- */
+.dl-thumb {
+  height: 110px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  padding: 11px;
+  display: grid;
+  gap: 6px;
+  box-sizing: border-box;
+}
+.dl-w {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* `safe` falls back to flex-start when content overflows the row, so tall
+     graphics clip at the bottom instead of cutting the label mid-glyph. */
+  justify-content: safe center;
+  overflow: hidden;
+  min-height: 0;
+}
+.dl-wlabel {
+  font: var(--text-label-weight) var(--text-preview-label) var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+.dl-bar {
+  height: 4px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.dl-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  border-radius: var(--radius);
+}
+
+/* ---------- Draft thumb (36px abstract block grid) ---------- */
+.dl-draft-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  border: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 5px;
+  flex-shrink: 0;
+}
+.dl-draft-block {
+  background: var(--muted);
+  border-radius: var(--radius);
+}
+
+/* ---------- Card text ---------- */
+.dl-clamp1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-clamp2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.dl-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+.dl-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: var(--radius-round);
+  background: var(--muted);
+  flex-shrink: 0;
+}
+.dl-rename {
+  font-size: var(--text-label);
+  color: var(--ink);
+  font-weight: var(--text-label-weight);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.dl-title-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--weight-emphasis) var(--text-ui) var(--font-sans);
+  color: var(--ink);
+  padding: 3px 6px;
+  outline: none;
+  box-shadow: none;
+}
+
+/* ---------- Sentinel ---------- */
+.dl-sentinel {
+  border: 1.5px dashed var(--muted);
+  border-radius: var(--radius);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  cursor: pointer;
+  min-height: 100%;
+  transition:
+    border-color 130ms ease,
+    color 130ms ease;
+  font-family: var(--font-sans);
+}
+.dl-sentinel:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.dl-sentinel:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.dl-ghostbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-label-weight) var(--text-meta) var(--font-sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.dl-ghostbtn:hover {
+  color: var(--ink);
+  background: var(--highlight);
+}
+.dl-ghostbtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Empty first-run state (comp 1b) ---------- */
+.dl-empty-card {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  max-width: 420px;
+  margin: 40px auto 0;
+}
+.dl-empty-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+}
+
+/* A report view's info popover (AV-7, ADR 0024): the model's Reading, what
+   could not be drawn, what the Reading was written for and the rows the view
+   counts, behind one control in the tile header so the chart is all the card
+   body shows. When the Reading was written for a different selection the
+   trigger carries an ochre dot. */
+.dx-viewinfo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.dx-viewinfo__trigger,
+.dx-viewinfo__marker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.dx-viewinfo__trigger {
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: var(--radius);
+  color: var(--muted);
+}
+.dx-viewinfo__trigger:hover,
+.dx-viewinfo__trigger[aria-expanded='true'] {
+  color: var(--ink);
+}
+.dx-viewinfo__marker {
+  padding: 2px 4px;
+  border-radius: var(--radius);
+  font-size: var(--text-label);
+  line-height: 1.3;
+  color: var(--warning);
+}
+.dx-viewinfo__marker:hover,
+.dx-viewinfo__marker[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
+}
+.dx-viewinfo__trigger:focus-visible,
+.dx-viewinfo__marker:focus-visible,
+.dx-viewinfo__action:focus-visible,
+.dx-tile__more:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.dx-viewinfo__dot {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--warning);
+}
+.dx-viewinfo__content {
+  display: grid;
+  gap: 8px;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: min(420px, calc(100vh - 32px));
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+.dx-viewinfo__content p {
+  margin: 0;
+}
+.dx-viewinfo__list summary {
+  cursor: pointer;
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+.dx-viewinfo__list[open] summary {
+  margin-bottom: 8px;
+}
+.dx-viewinfo__figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(50%);
+  gap: 5px 12px;
+  margin: 0;
+  font-size: var(--text-small);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+}
+.dx-viewinfo__figures:not(:last-child) {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.dx-viewinfo__figures dd {
+  margin: 0;
+  color: var(--ink);
+  text-align: right;
+  font-weight: var(--weight-emphasis);
+}
+.dx-viewinfo__figures .dx-viewinfo__detail {
+  grid-column: 1 / -1;
+  white-space: pre-wrap;
+  font-weight: normal;
+  text-align: left;
+  color: var(--ink-soft);
+}
+.dx-viewinfo__reading {
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.dx-viewinfo__content[data-mismatched='true'] .dx-viewinfo__reading {
+  color: var(--ink-soft);
+}
+.dx-viewinfo__note,
+.dx-viewinfo__meta {
+  font-size: var(--text-meta);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.dx-viewinfo__meta--warn,
+.dx-viewinfo__meta[data-differs='true'] {
+  color: var(--warning);
+}
+.dx-viewinfo__stale {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.dx-viewinfo__action {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-meta);
+  line-height: 1.3;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.dx-viewinfo__action:hover:not(:disabled) {
+  color: var(--ink);
+}
+.dx-viewinfo__action:disabled {
+  cursor: default;
+  text-decoration: none;
+  color: var(--muted);
+}
+.dx-viewinfo__error {
+  font-size: var(--text-meta);
+  line-height: 1.3;
+  color: var(--negative);
+}
+
+/* Cut-off content says so (AV-7): a bottom fade over the widget area and a
+   small "More below" control that pages it down. */
+.dx-tile__frame {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dx-tile__fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  height: 44px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--raised));
+}
+.dx-tile__more {
+  position: relative;
+  align-self: center;
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 2px 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: inherit;
+  font-size: var(--text-label);
+  line-height: 1.4;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+.dx-tile__more:hover {
+  color: var(--ink);
+  border-color: var(--rule);
+}

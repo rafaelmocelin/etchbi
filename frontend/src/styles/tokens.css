@@ -1,0 +1,363 @@
+/* Editorial design tokens. */
+/* Libre Franklin is the one product font: text and numbers. Self-hosted variable woff2, weights 400-800. */
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('/fonts/LibreFranklin-latin-ext-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('/fonts/LibreFranklin-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('/fonts/LibreFranklin-italic-latin-ext-variable.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Libre Franklin';
+  src: url('/fonts/LibreFranklin-italic-latin-variable.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Public Sans (derived from Libre Franklin) is used only for figures that must align: Libre Franklin has no tabular figures. */
+@font-face {
+  font-family: 'Public Sans';
+  src: url('/fonts/PublicSans-latin-ext-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Public Sans';
+  src: url('/fonts/PublicSans-latin-variable.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* IBM Plex Mono is for code and identifiers only (SQL, table and column names, keyboard hints, JSON). */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-400.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-500.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f5f2ec;
+  --raised: #faf8f3;
+  --highlight: #ebe6dc;
+  --track: #e5e0d6;
+  --ink: #141414;
+  --ink-soft: #34322d;
+  --muted: #6b6760;
+  --faint: #a39b8c;
+  --rule: #d8d2c6;
+  --rule-ink: var(--ink);
+  --positive: #167446;
+  --negative: #c8102e;
+  --warning: #8a5a00;
+  --positive-tint: color-mix(in srgb, var(--positive) 10%, var(--paper));
+  --negative-tint: color-mix(in srgb, var(--negative) 8%, var(--paper));
+  --warning-tint: color-mix(in srgb, var(--warning) 10%, var(--paper));
+  --focus: var(--ink);
+  --series-1: #141414;
+  --series-2: #3d5a80;
+  --series-3: #a86b12;
+  --series-4: #0b6b6b;
+  --series-5: #7a3e65;
+  --series-comparison: #8a857b;
+  --series-band: color-mix(in srgb, var(--ink) 8%, transparent);
+  --grid: color-mix(in srgb, var(--ink) 10%, transparent);
+  /* Font roles. --font-sans (Libre Franklin): all text, including numbers inside prose and running metadata.
+     --font-figures (Public Sans): numbers that must align or are shown as figures (table cells, widget values,
+     axes, counts); always with tabular-nums lining-nums, use the .figures class. Libre Franklin has no tabular
+     figures, so tabular-nums on --font-sans does nothing.
+     --font-code (IBM Plex Mono): code and identifiers only (SQL, table/column names, keyboard hints, JSON). */
+  --font-sans: 'Libre Franklin', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-figures: 'Public Sans', 'Libre Franklin', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-code: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-page: 21px;
+  --text-page-line: 1.2;
+  --text-page-weight: 800;
+  --text-page-tracking: -0.02em;
+  --text-title: 17px;
+  --text-title-line: 1.3;
+  --text-title-weight: 800;
+  --text-title-tracking: -0.01em;
+  --text-answer: 15.5px;
+  --text-answer-line: 1.6;
+  --text-answer-weight: 400;
+  --text-answer-tracking: 0;
+  --text-body: 14.5px;
+  --text-body-line: 1.5;
+  --text-body-weight: 400;
+  --text-body-tracking: 0;
+  --text-ui: 13.5px;
+  --text-ui-line: 1.4;
+  --text-ui-weight: 400;
+  --text-ui-tracking: 0;
+  --text-small: 12.5px;
+  --text-small-line: 1.4;
+  --text-small-weight: 400;
+  --text-small-tracking: 0;
+  /* Meta: dates, counts, timings. Sans with tabular figures. */
+  --text-meta: 11.5px;
+  --text-meta-line: 1.4;
+  --text-meta-weight: 400;
+  --text-meta-tracking: 0;
+  --text-label: 10.5px;
+  --text-label-line: 1.3;
+  --text-label-weight: 500;
+  --text-label-tracking: 0.08em;
+  /* Compact labels in decorative, fixed-size report thumbnails. */
+  --text-preview-label: 8px;
+  --text-delta: 15px;
+  --text-delta-compact: 13px;
+  --text-figure: 28px;
+  --text-figure-line: 1.1;
+  --text-figure-weight: 600;
+  --text-figure-tracking: -0.02em;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-30: 30px;
+  --space-48: 48px;
+  --space-80: 80px;
+  --space-120: 120px;
+  --radius: 0;
+  --radius-round: 999px;
+  --border-hair: 1px;
+  --border-answer: 2px;
+  --focus-width: 1px;
+  --border-navigation: 3px;
+  --weight-emphasis: 600;
+  --weight-strong: 700;
+  --shadow-float: 0 8px 24px rgba(20, 20, 20, 0.08);
+  --container-max: 1200px;
+}
+
+/* ==========================================================================
+   Base semantic element styling — opt in via `.etchbi` class on root.
+   ========================================================================== */
+.etchbi {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.etchbi h1,
+.etchbi .h1 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: var(--text-page);
+  line-height: var(--text-page-line);
+  letter-spacing: var(--text-page-tracking);
+  margin: 0;
+  color: var(--ink);
+}
+.etchbi h2,
+.etchbi .h2 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: var(--text-title);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+  margin: 0;
+  color: var(--ink);
+}
+.etchbi h3,
+.etchbi .h3,
+.etchbi h4,
+.etchbi .h4,
+.etchbi h5,
+.etchbi .h5,
+.etchbi h6,
+.etchbi .h6 {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: var(--text-title);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+  margin: 0;
+  color: var(--ink);
+}
+.etchbi p,
+.etchbi .body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  color: var(--ink);
+  margin: 0;
+}
+.etchbi .body-serif {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--text-answer);
+  line-height: var(--text-answer-line);
+}
+.etchbi .body-lg {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  color: var(--ink-soft);
+}
+.etchbi .caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+  color: var(--muted);
+}
+.etchbi .label,
+.etchbi .overline {
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  line-height: var(--text-label-line);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.etchbi code,
+.etchbi .code {
+  font-family: var(--font-code);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+  font-variant-numeric: tabular-nums;
+}
+.etchbi .surface-dark {
+  background: var(--raised);
+  color: var(--ink);
+}
+.etchbi .surface-dark h1,
+.etchbi .surface-dark h2,
+.etchbi .surface-dark h3,
+.etchbi .surface-dark h4,
+.etchbi .surface-dark h5,
+.etchbi .surface-dark h6 {
+  color: var(--ink);
+}
+.etchbi .surface-dark p {
+  color: var(--muted);
+}
+.etchbi .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  line-height: 1;
+  border: 0;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.etchbi .btn-brand {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 16px;
+  border-radius: var(--radius);
+}
+.etchbi .btn-brand:hover {
+  background: var(--ink-soft);
+}
+.etchbi .btn-sand {
+  background: var(--highlight);
+  color: var(--ink);
+  padding: 8px 12px 8px 10px;
+  border-radius: var(--radius);
+}
+.etchbi .btn-sand:hover {
+  background: var(--track);
+}
+.etchbi .btn-white {
+  background: var(--raised);
+  color: var(--ink);
+  padding: 8px 16px 8px 12px;
+  border-radius: var(--radius);
+}
+.etchbi .btn-white:hover {
+  background: var(--highlight);
+}
+.etchbi .btn-dark {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px 8px 10px;
+  border-radius: var(--radius);
+}
+.etchbi .btn-primary-dark {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 9.6px 16.8px;
+  border-radius: var(--radius);
+  border: 1px solid var(--ink);
+}
+.etchbi .card {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--space-24);
+}
+.etchbi .card-featured {
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: var(--space-30);
+}
+.etchbi .input {
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  color: var(--ink);
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.etchbi .input:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+
+/* The one way to set aligned figures. Also available as Tailwind `font-figures`. */
+.figures {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums lining-nums;
+}

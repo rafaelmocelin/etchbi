@@ -1,0 +1,10 @@
+[
+  {
+    "kind": "openai_compatible",
+    "preset": "opper",
+    "model_id_pattern": "^openai/gpt-6\\.1-sol$",
+    "reasoning_effort": "low",
+    "label": "verified",
+    "evidence": "shared/model-evidence/gpt-6.1-sol-low-2026-10-13.json"
+  }
+]

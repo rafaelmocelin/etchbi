@@ -1,0 +1,67 @@
+{
+  "scenario_id": "w-revenue-by-squad-a",
+  "version": "v1",
+  "title": "August 2026 revenue by squad",
+  "kind": "question",
+  "prompt": "What was revenue by squad in August 2026?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "revenue_by_squad_aug",
+      "reference_sql": "SELECT squad, round(sum(cpa + rs + sls + adj)::numeric, 2) AS revenue FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date < '2026-09-01' GROUP BY squad ORDER BY revenue DESC",
+      "rows": [
+        {
+          "squad": "North Hub",
+          "revenue": 1859639.03
+        },
+        {
+          "squad": "Core Growth",
+          "revenue": 1225210.54
+        },
+        {
+          "squad": "South Hub",
+          "revenue": 1005712.31
+        },
+        {
+          "squad": "New Markets",
+          "revenue": 851588.55
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "revenue"
+      ],
+      "ratio_columns": [],
+      "ordered": false,
+      "exact_keys": false
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "answered_without_question"
+    }
+  ],
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  },
+  "date_column": "date",
+  "table": {
+    "schema_name": "public",
+    "table_name": "gold.daily_kpis"
+  },
+  "human_scored": false,
+  "notes": "Wordings set (Phase B). The question does not state the definition; the official answer follows the semantic layer: revenue is cpa + rs + sls + adj; Weekly-cadence rows are real sites, not rollups.",
+  "family": "revenue-by-squad"
+}

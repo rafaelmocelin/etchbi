@@ -1,0 +1,114 @@
+# EtchBI install stack: the api, the worker and their own metadata database.
+#
+# Build from this checkout:
+#   docker compose -f deploy/docker-compose.yml up -d --build
+# Run a release image you verified and pulled by digest (see release-verification.md):
+#   docker compose -f deploy/docker-compose.yml up -d --no-build
+# Then open http://localhost:8000.
+#
+# No .env file is needed. KMS_MASTER_KEY and ETCHBI_SESSION_SECRET are generated on
+# first start into the etchbi_secrets volume. Set them here (or in deploy/.env) only
+# to supply your own. Optional settings are listed in deploy/.env.example.
+#
+# The repository's root docker-compose.yml is the development stack and is separate.
+
+name: etchbi-install
+
+x-etchbi-image: &etchbi-image
+  # Build locally, or pull a verified digest explicitly before starting.
+  image: ${ETCHBI_IMAGE:-etchbi:local}
+  pull_policy: never
+  # Source builds use the host architecture. A verified image can pin its platform.
+  platform: ${ETCHBI_PLATFORM:-}
+  build:
+    context: ..
+    dockerfile: Dockerfile
+
+x-etchbi-env: &etchbi-env
+  ETCHBI_ENVIRONMENT: production
+  DATABASE_URL: postgresql+asyncpg://postgres:etchbi-internal@postgres:5432/etchbi
+  # Empty means "generate on first start" (see infra/docker/entrypoint.sh).
+  KMS_MASTER_KEY: ${KMS_MASTER_KEY:-}
+  ETCHBI_SESSION_SECRET: ${ETCHBI_SESSION_SECRET:-}
+  ETCHBI_SESSION_HOURS: ${ETCHBI_SESSION_HOURS:-12}
+  ETCHBI_COOKIE_SECURE: ${ETCHBI_COOKIE_SECURE:-false}
+  ETCHBI_PUBLIC_APP_URL: ${ETCHBI_PUBLIC_APP_URL:-http://localhost:${ETCHBI_PORT:-8000}}
+  ETCHBI_MCP_OAUTH_ORIGIN: ${ETCHBI_MCP_OAUTH_ORIGIN:-}
+  ETCHBI_MCP_OAUTH_CLIENTS: ${ETCHBI_MCP_OAUTH_CLIENTS:-chatgpt}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  ETCHBI_LLM_PROVIDER: ${ETCHBI_LLM_PROVIDER:-opper}
+  ETCHBI_MODEL_PROVIDER_LOCKED: ${ETCHBI_MODEL_PROVIDER_LOCKED:-false}
+  OPPER_API_KEY: ${OPPER_API_KEY:-}
+  OPPER_PROJECT_ID: ${OPPER_PROJECT_ID:-}
+  ETCHBI_OPPER_MODEL_ID: ${ETCHBI_OPPER_MODEL_ID:-openai/gpt-6.1-sol}
+  ETCHBI_OPPER_FAST_MODEL_ID: ${ETCHBI_OPPER_FAST_MODEL_ID:-openai/gpt-6.1-sol}
+  ETCHBI_OPPER_REASONING_EFFORT: ${ETCHBI_OPPER_REASONING_EFFORT:-low}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  BEDROCK_ACCESS_KEY_ID: ${BEDROCK_ACCESS_KEY_ID:-}
+  BEDROCK_SECRET_ACCESS_KEY: ${BEDROCK_SECRET_ACCESS_KEY:-}
+  BEDROCK_SESSION_TOKEN: ${BEDROCK_SESSION_TOKEN:-}
+  BEDROCK_RUNTIME_ENDPOINT: ${BEDROCK_RUNTIME_ENDPOINT:-}
+  ETCHBI_BEDROCK_MODEL_ID: ${ETCHBI_BEDROCK_MODEL_ID:-}
+
+services:
+  postgres:
+    image: postgres:16
+    # The password is fixed on purpose: this server has no published host port
+    # and is reachable only on the compose network, so the value is not a secret.
+    # Do not publish port 5432 from this service.
+    environment:
+      POSTGRES_DB: etchbi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: etchbi-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d etchbi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  api:
+    <<: *etchbi-image
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *etchbi-env
+      ETCHBI_ROLE: api
+      # Migrations and model-check setup run before the server starts.
+      ETCHBI_MIGRATE_ON_START: ${ETCHBI_MIGRATE_ON_START:-1}
+      ETCHBI_MODEL_CHECK_SETUP_ON_START: ${ETCHBI_MODEL_CHECK_SETUP_ON_START:-1}
+    ports:
+      - target: 8000
+        published: "${ETCHBI_PORT:-8000}"
+        host_ip: "${ETCHBI_BIND_HOST:-127.0.0.1}"
+    volumes:
+      - etchbi_secrets:/var/lib/etchbi
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      # Covers migrations and model-check setup, which run before the server binds.
+      start_period: 180s
+    restart: unless-stopped
+
+  worker:
+    <<: *etchbi-image
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    environment:
+      <<: *etchbi-env
+      ETCHBI_ROLE: worker
+    volumes:
+      - etchbi_secrets:/var/lib/etchbi
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  etchbi_secrets:

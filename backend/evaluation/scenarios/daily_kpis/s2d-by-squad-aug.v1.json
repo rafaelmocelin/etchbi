@@ -1,0 +1,87 @@
+{
+  "scenario_id": "s2d-by-squad-aug",
+  "version": "v1",
+  "title": "August 2026 S2D by squad",
+  "kind": "question",
+  "prompt": "For August 2026, excluding manual rows, what is the S2D signup-to-deposit conversion rate for each squad? Show signups, FTDs, and S2D, sorted highest S2D first. Include both tracker and import sources and both Daily and Weekly rows.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "s2d_by_squad",
+      "reference_sql": "SELECT squad, sum(signups) AS signups, sum(ftd) AS ftd, round(sum(ftd)::numeric / nullif(sum(signups), 0), 6) AS s2d FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY squad ORDER BY s2d DESC",
+      "rows": [
+        {
+          "squad": "Core Growth",
+          "signups": 3053,
+          "ftd": 2113,
+          "s2d": 0.692106
+        },
+        {
+          "squad": "South Hub",
+          "signups": 2546,
+          "ftd": 1732,
+          "s2d": 0.680283
+        },
+        {
+          "squad": "New Markets",
+          "signups": 2129,
+          "ftd": 1427,
+          "s2d": 0.670268
+        },
+        {
+          "squad": "North Hub",
+          "signups": 4989,
+          "ftd": 3227,
+          "s2d": 0.646823
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "signups",
+        "ftd",
+        "s2d"
+      ],
+      "ratio_columns": [
+        "s2d"
+      ],
+      "ordered": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "row_order",
+      "column": "s2d",
+      "direction": "desc"
+    },
+    {
+      "type": "row_count",
+      "n": 4
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "answered_without_question"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "Core Growth 69.21%, South Hub 68.03%, New Markets 67.03%, North Hub 64.68%.",
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  }
+}

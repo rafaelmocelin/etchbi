@@ -1,0 +1,19 @@
+{
+  "scenario_id": "r01-performance",
+  "version": "v1",
+  "title": "The \"Performance\" report, verbatim",
+  "kind": "report",
+  "prompt": "Build a report for June through August 2026, excluding manual rows, in one section called Performance with exactly three views: (1) monthly total revenue in USD (CPA + RS + SLS + adjustments) as a line chart for June, July, and August; (2) August 2026 S2D (SUM(ftd) / SUM(signups)) by squad as a bar chart; (3) top 5 operators by August 2026 FTDs as a bar chart. Include both tracker and import sources and both Daily and Weekly rows. No comparison or extra controls.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "checklist": [],
+  "period": {
+    "start": "2026-06-01",
+    "end": "2026-09-01"
+  },
+  "human_scored": true,
+  "notes": "What a great report gives the reader: the three views as asked, with the line chart drawn as a line; no comparison on screen unless the agent judged one useful and said why (the request said none); the takeaway of each view readable without the Reading open; the Readings and provenance one hover or tap away."
+}

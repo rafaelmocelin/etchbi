@@ -1,0 +1,55 @@
+{
+  "scenario_id": "revenue-by-source-q3",
+  "version": "v1",
+  "title": "Total revenue by source for Q3 2026 so far",
+  "kind": "question",
+  "prompt": "What was total revenue in USD (cpa + rs + sls + adj) by source for Q3 2026 so far, excluding manual rows?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "revenue_by_source_q3",
+      "reference_sql": "SELECT source, round(sum(cpa + rs + sls + adj), 2) AS revenue FROM public.\"gold.daily_kpis\" WHERE date >= '2026-07-01' AND date <= '2026-09-04' AND not is_manual GROUP BY source ORDER BY revenue DESC",
+      "rows": [
+        {
+          "source": "tracker",
+          "revenue": 6523044.66
+        },
+        {
+          "source": "import",
+          "revenue": 2219918.32
+        }
+      ],
+      "key_column": "source",
+      "value_columns": [
+        "revenue"
+      ],
+      "ratio_columns": [],
+      "ordered": false
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "Q3 so far is anchored to data max date 2026-09-04. Verified that all source='manual' rows have is_manual=true (211 rows total, 0 with is_manual=false). Tracker: $6,523,044.66, Import: $2,219,918.32.",
+  "period": {
+    "start": "2026-07-01",
+    "end": "2026-10-01"
+  }
+}

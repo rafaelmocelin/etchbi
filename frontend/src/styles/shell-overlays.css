@@ -1,0 +1,195 @@
+.shell-switcher-trigger,
+.shell-dataset-option {
+  min-height: 32px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.shell-switcher-trigger:hover,
+.shell-dataset-option:hover,
+.shell-dataset-option.is-active,
+.shell-dataset-option[aria-selected='true'] {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.shell-switcher-trigger:focus-visible,
+.shell-dataset-option:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shell-switcher-name {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-ui-line);
+}
+
+.shell-switcher-version {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  color: var(--muted);
+  background: transparent;
+}
+
+.shell-switcher-drift {
+  width: 7px;
+  height: 7px;
+}
+
+.shell-switcher-chevron {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 120ms ease;
+}
+
+.shell-switcher-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.shell-dataset-loading {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  line-height: var(--text-small-line);
+}
+
+.shell-dataset-all-wrap.has-datasets {
+  border-top: var(--border-hair) solid var(--rule);
+}
+
+.shell-dataset-option-name {
+  color: inherit;
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-ui-line);
+}
+
+.shell-dataset-option.is-active .shell-dataset-option-name,
+.shell-dataset-option[aria-selected='true'] .shell-dataset-option-name {
+  font-weight: var(--text-ui-weight);
+}
+
+.shell-dataset-active-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: var(--radius-round);
+  background: var(--ink);
+}
+
+.shell-command-dialog {
+  border-color: var(--ink);
+  background: var(--raised);
+}
+
+.shell-command-header {
+  padding: 20px 20px 0;
+}
+
+.shell-command-dialog .shell-command-title {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+}
+
+.shell-command-empty {
+  margin: 0;
+  padding: 8px 4px 0;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.shell-command-group-label {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-label);
+  font-weight: var(--text-label-weight);
+  line-height: var(--text-label-line);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+}
+
+.shell-command-option {
+  min-height: 32px;
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.shell-command-option:hover,
+.shell-command-option.is-selected,
+.shell-command-option[aria-selected='true'] {
+  border-bottom-color: var(--ink);
+  background: var(--highlight);
+}
+
+.shell-command-option:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.shell-command-option-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-ui-line);
+}
+
+.shell-command-option-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: var(--text-meta-weight);
+  line-height: var(--text-meta-line);
+}
+
+.shell-breadcrumbs {
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-small-line);
+}
+
+.shell-breadcrumb-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shell-breadcrumb-link:hover,
+.shell-breadcrumb-link:focus-visible {
+  color: var(--ink);
+}

@@ -1,0 +1,21 @@
+**/.DS_Store
+.env
+# Keep local runtime and frontend build configuration out of every build stage.
+**/.env*
+.git
+.gitignore
+.claude
+.github
+backend/.venv
+frontend/node_modules
+frontend/dist
+frontend/.vite
+frontend/.cache
+frontend/e2e/artifacts
+frontend/playwright-report
+frontend/test-results
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/__pycache__
+**/*.pyc

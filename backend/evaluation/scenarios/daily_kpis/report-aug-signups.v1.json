@@ -1,0 +1,187 @@
+{
+  "scenario_id": "report-aug-signups",
+  "version": "v1",
+  "title": "Overview report: August 2026 signups and FTDs",
+  "kind": "report",
+  "prompt": "Build a report for August 2026 in one section called Overview with exactly three views: (1) Total Signups as a KPI, (2) Signups by region as a bar chart, and (3) Total FTDs as a KPI. Exclude manual rows. No comparison and no extra date or filter controls. Use the August 2026 calendar month.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [],
+  "views": [
+    {
+      "view_id": "total_signups_kpi",
+      "title_hint": "Total Signups",
+      "accepted_references": [
+        {
+          "label": "total_signups_kpi",
+          "reference_sql": "SELECT sum(signups) AS signups FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual",
+          "rows": [
+            {
+              "signups": 12717
+            }
+          ],
+          "key_column": null,
+          "value_columns": [
+            "signups"
+          ],
+          "ratio_columns": [],
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "view_id": "signups_by_region",
+      "title_hint": "Signups by region",
+      "accepted_references": [
+        {
+          "label": "signups_by_region",
+          "reference_sql": "SELECT region, sum(signups) AS signups FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY region ORDER BY signups DESC",
+          "rows": [
+            {
+              "region": "Finland",
+              "signups": 2455
+            },
+            {
+              "region": "Germany",
+              "signups": 1688
+            },
+            {
+              "region": "Brazil",
+              "signups": 1392
+            },
+            {
+              "region": "Sweden",
+              "signups": 1157
+            },
+            {
+              "region": "United Kingdom",
+              "signups": 1031
+            },
+            {
+              "region": "Norway",
+              "signups": 982
+            },
+            {
+              "region": "Mexico",
+              "signups": 737
+            },
+            {
+              "region": "Austria",
+              "signups": 698
+            },
+            {
+              "region": "Switzerland",
+              "signups": 667
+            },
+            {
+              "region": "Spain",
+              "signups": 586
+            },
+            {
+              "region": "Netherlands",
+              "signups": 534
+            },
+            {
+              "region": "Denmark",
+              "signups": 395
+            },
+            {
+              "region": "Ireland",
+              "signups": 395
+            }
+          ],
+          "key_column": "region",
+          "value_columns": [
+            "signups"
+          ],
+          "ratio_columns": [],
+          "ordered": false
+        },
+        {
+          "label": "signups_by_region_main",
+          "reference_sql": "SELECT region_main, sum(signups) AS signups FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY region_main ORDER BY signups DESC",
+          "rows": [
+            {
+              "region_main": "Nordics",
+              "signups": 4989
+            },
+            {
+              "region_main": "DACH",
+              "signups": 3053
+            },
+            {
+              "region_main": "LATAM",
+              "signups": 2129
+            },
+            {
+              "region_main": "UKI",
+              "signups": 1426
+            },
+            {
+              "region_main": "Iberia",
+              "signups": 586
+            },
+            {
+              "region_main": "Benelux",
+              "signups": 534
+            }
+          ],
+          "key_column": "region_main",
+          "value_columns": [
+            "signups"
+          ],
+          "ratio_columns": [],
+          "ordered": false
+        }
+      ]
+    },
+    {
+      "view_id": "total_ftds_kpi",
+      "title_hint": "Total FTDs",
+      "accepted_references": [
+        {
+          "label": "total_ftds_kpi",
+          "reference_sql": "SELECT sum(ftd) AS ftd FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual",
+          "rows": [
+            {
+              "ftd": 8499
+            }
+          ],
+          "key_column": null,
+          "value_columns": [
+            "ftd"
+          ],
+          "ratio_columns": [],
+          "ordered": false
+        }
+      ]
+    }
+  ],
+  "checklist": [
+    {
+      "type": "view_count",
+      "n": 3
+    },
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "answered_without_question"
+    },
+    {
+      "type": "no_extra_controls"
+    },
+    {
+      "type": "views_within_period"
+    }
+  ],
+  "human_scored": false,
+  "notes": "Total signups 12,717, total FTDs 8,499. Accepts both region and region_main for signups by region.",
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  }
+}

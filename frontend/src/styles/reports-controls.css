@@ -1,0 +1,192 @@
+/* Report control surfaces. Selectors stay local to the Phase 5 controls. */
+.report-control-popover {
+  position: absolute;
+  top: calc(100% + var(--space-8));
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: var(--space-12);
+  max-width: 100%;
+  max-height: 75dvh;
+  overflow-y: auto;
+  padding: var(--space-16);
+  border: var(--border-hair) solid var(--ink);
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+}
+.report-filter-popover { width: 320px; }
+.report-date-popover { width: 360px; gap: var(--space-16); }
+.report-date-section, .report-date-presets, .report-control-field { display: grid; }
+.report-date-section { gap: var(--space-8); }
+.report-date-presets { gap: var(--space-4); }
+.report-date-fields { display: grid; gap: var(--space-10); }
+.report-control-label {
+  color: var(--muted);
+  font: var(--text-label-weight) var(--text-label) / var(--text-label-line) var(--font-sans);
+  letter-spacing: var(--text-label-tracking);
+}
+.report-control-meta, .report-control-hint {
+  margin: 0;
+  color: var(--muted);
+  font: var(--text-small-weight) var(--text-small) / var(--text-small-line) var(--font-sans);
+}
+.report-control-field { gap: var(--space-6); color: var(--ink-soft); font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans); }
+.report-control-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: var(--space-8) var(--space-10);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+}
+.report-control-input:focus-visible { border-color: var(--ink); outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+.report-control-input:disabled { cursor: not-allowed; opacity: 0.5; }
+.report-control-popover .report-control-input { height: auto; }
+.report-control-actions { display: flex; align-items: center; gap: var(--space-8); }
+.report-control-actions-end { justify-content: flex-end; }
+.report-control-actions-between { justify-content: space-between; }
+.report-control-button {
+  min-height: 32px;
+  padding: var(--space-6) var(--space-12);
+  border: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+}
+.report-control-button-secondary { background: var(--raised); color: var(--ink); }
+.report-control-button-secondary:hover { background: var(--highlight); }
+.report-control-button-primary { background: var(--ink); color: var(--paper); }
+.report-control-button-primary:hover:not(:disabled) { background: var(--ink-soft); }
+.report-control-button:disabled { cursor: not-allowed; opacity: 0.5; }
+.report-control-popover .report-control-button { height: auto; }
+.report-date-preset {
+  padding: var(--space-6) var(--space-10);
+  border: var(--border-hair) solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  text-align: left;
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+}
+.report-date-preset:hover, .report-date-preset[data-selected='true'] { background: var(--highlight); color: var(--ink); }
+.report-date-preset[data-selected='true'] { border-color: var(--ink); font-weight: var(--weight-emphasis); }
+.report-date-presets .report-date-preset { height: auto; min-height: 0; }
+.report-date-preset:focus-visible, .report-control-button:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+.report-filter-kind { display: flex; gap: var(--space-12); margin: 0; padding: 0; border: 0; color: var(--ink-soft); font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans); }
+.report-filter-kind legend { margin-bottom: var(--space-6); padding: 0; }
+.report-filter-choice { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-4) var(--space-6); cursor: pointer; }
+.report-filter-values {
+  display: grid;
+  gap: var(--space-4);
+  max-height: 180px;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  color: var(--ink);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+}
+.report-filter-choice:hover { background: var(--highlight); }
+.report-tile-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 100%;
+  padding: calc(var(--space-4) / 2) var(--space-8);
+  border: var(--border-hair) solid var(--rule);
+  background: transparent;
+  color: var(--muted);
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-sans);
+}
+.report-tile-filter-pill[data-tone='warning'] { border-color: var(--warning); background: var(--warning-tint); color: var(--warning); }
+.report-tile-filter-mark { font-size: var(--text-meta); }
+.report-tile-filter-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dx-filterbar .dx-chip[data-variant='dashed'] { border-style: dashed; background: transparent; }
+.dx-filterbar .dx-chip {
+  height: 30px;
+  padding: 0 var(--space-10) 0 var(--space-12);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: none;
+  color: var(--ink-soft);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+}
+.dx-filterbar .dx-chip:hover { background: var(--highlight); color: var(--ink); }
+.dx-filterbar .dx-chip[data-state='active'] { background: var(--highlight); box-shadow: none; color: var(--ink); }
+.dx-filterbar .dx-chip[data-state='empty'] { color: var(--muted); }
+.dx-filterbar .dx-chip[data-variant='dashed'] { border-style: dashed; background: transparent; }
+.dx-filterbar .dx-chip__k { color: var(--muted); }
+.dx-filterbar .dx-filterbar__label {
+  color: var(--muted);
+  font: var(--text-label-weight) var(--text-label) / var(--text-label-line) var(--font-sans);
+  letter-spacing: var(--text-label-tracking);
+}
+.dx-filterbar .dx-pill {
+  height: auto;
+  padding: var(--space-4) var(--space-10);
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-sans);
+}
+
+/* Shared dialog primitives keep their DOM and action components; these scoped
+   rules set the report-specific paper, rule, semantic, and square-corner roles. */
+.report-dialog.report-dialog {
+  max-height: calc(100dvh - var(--space-48));
+  overflow-y: auto;
+  border: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.report-dialog input:not([type='checkbox']):not([type='radio']) {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.report-dialog input[type='checkbox'], .report-dialog input[type='radio'] { accent-color: var(--ink); }
+.report-dialog button:focus-visible, .report-dialog input:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+.report-share-dialog [aria-label^='Share URL'] { font-family: var(--font-sans); }
+
+.report-control-popover input[type="checkbox"], .report-control-popover input[type="radio"] { accent-color:var(--ink); }
+
+/* Match the embedded report header and grid gutters. */
+.cv-canvas > .dx-filterbar {
+  min-width: 0;
+  padding: var(--space-12) var(--space-16);
+  gap: var(--space-8);
+  border-bottom: var(--border-hair) solid var(--rule);
+}
+.cv-canvas > .dx-filterbar .dx-filterbar__label { margin-right: 0; }
+.cv-canvas > .dx-filterbar > .report-control-popover {
+  left: var(--space-16);
+  max-width: calc(100% - 2 * var(--space-16));
+}
+@media (max-width: 700px) {
+  .dx-filterbar .dx-chip {
+    max-width: 100%;
+    min-height: 34px;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .report-date-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .report-date-presets .report-date-preset {
+    min-height: 36px;
+    padding-inline: var(--space-4);
+    white-space: normal;
+  }
+  .report-control-field, .report-control-input, .report-date-section { min-width: 0; }
+}

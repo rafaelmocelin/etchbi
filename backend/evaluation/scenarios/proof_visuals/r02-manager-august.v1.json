@@ -1,0 +1,30 @@
+{
+  "scenario_id": "r02-manager-august",
+  "version": "v1",
+  "title": "A report as a manager would ask for it, then switched to July",
+  "kind": "report",
+  "turns": [
+    "Build me a monthly performance report for August for my team: the headline numbers, how revenue moved through the month, how each squad did, and the top operators.",
+    "Show it for July instead."
+  ],
+  "turn_kinds": [
+    "report",
+    "report"
+  ],
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "checklist": [],
+  "period": {
+    "start": "2026-07-01",
+    "end": "2026-08-01"
+  },
+  "previous": {
+    "start": "2026-06-01",
+    "end": "2026-07-01"
+  },
+  "human_scored": true,
+  "notes": "What a great report gives the reader: the month's headline numbers with their context; the revenue trend through the month; the squads compared on the measures that matter; the top operators; every view's takeaway within about 10 seconds. After the switch to July, every view shows July with July's context, and nothing on the page still describes August as current."
+}

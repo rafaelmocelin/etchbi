@@ -1,0 +1,96 @@
+{
+  "scenario_id": "top10-sites-aug-revenue",
+  "version": "v1",
+  "title": "Top 10 sites by August 2026 revenue",
+  "kind": "question",
+  "prompt": "Which 10 sites generated the most revenue in August 2026, excluding manual rows? Revenue is cpa + rs + sls + adj in USD.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "top10_sites_revenue",
+      "reference_sql": "SELECT site, round(sum(cpa + rs + sls + adj), 2) AS revenue FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY site ORDER BY revenue DESC LIMIT 10",
+      "rows": [
+        {
+          "site": "emberwheel.com",
+          "revenue": 647710.61
+        },
+        {
+          "site": "orchidplay.net",
+          "revenue": 557029.38
+        },
+        {
+          "site": "palmwheel.net",
+          "revenue": 466222.77
+        },
+        {
+          "site": "silverbay.bet",
+          "revenue": 421517.72
+        },
+        {
+          "site": "harborluck.com",
+          "revenue": 358217.63
+        },
+        {
+          "site": "riverodds.uk",
+          "revenue": 281137.44
+        },
+        {
+          "site": "finchcasino.io",
+          "revenue": 276805.8
+        },
+        {
+          "site": "bluepine.bet",
+          "revenue": 253003.91
+        },
+        {
+          "site": "goldline.fi",
+          "revenue": 242749.1
+        },
+        {
+          "site": "ironleaf.nl",
+          "revenue": 214688.67
+        }
+      ],
+      "key_column": "site",
+      "value_columns": [
+        "revenue"
+      ],
+      "ratio_columns": [],
+      "ordered": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "row_count",
+      "n": 10
+    },
+    {
+      "type": "row_order",
+      "column": "revenue",
+      "direction": "desc"
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "Top 10 sites in August: emberwheel.com ($647k) down to ironleaf.nl ($215k).",
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  }
+}

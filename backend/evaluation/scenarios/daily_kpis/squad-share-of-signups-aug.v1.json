@@ -1,0 +1,152 @@
+{
+  "scenario_id": "squad-share-of-signups-aug",
+  "version": "v1",
+  "title": "Each squad's share of August 2026 signups and FTDs",
+  "kind": "question",
+  "prompt": "What share of August 2026 signups and FTDs did each squad bring, excluding manual rows?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "squad_shares",
+      "reference_sql": "SELECT squad, sum(signups) AS signups, sum(ftd) AS ftd, round(sum(signups)::numeric / sum(sum(signups)) OVER (), 6) AS signups_share, round(sum(ftd)::numeric / sum(sum(ftd)) OVER (), 6) AS ftd_share FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY squad ORDER BY signups DESC",
+      "rows": [
+        {
+          "squad": "North Hub",
+          "signups": 4989,
+          "ftd": 3227,
+          "signups_share": 0.39231,
+          "ftd_share": 0.379692
+        },
+        {
+          "squad": "Core Growth",
+          "signups": 3053,
+          "ftd": 2113,
+          "signups_share": 0.240072,
+          "ftd_share": 0.248617
+        },
+        {
+          "squad": "South Hub",
+          "signups": 2546,
+          "ftd": 1732,
+          "signups_share": 0.200204,
+          "ftd_share": 0.203789
+        },
+        {
+          "squad": "New Markets",
+          "signups": 2129,
+          "ftd": 1427,
+          "signups_share": 0.167414,
+          "ftd_share": 0.167902
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "signups",
+        "ftd",
+        "signups_share",
+        "ftd_share"
+      ],
+      "ratio_columns": [
+        "signups_share",
+        "ftd_share"
+      ],
+      "ordered": false,
+      "exact_keys": false
+    },
+    {
+      "label": "squad_shares_only",
+      "reference_sql": "SELECT squad, round(sum(signups)::numeric / sum(sum(signups)) OVER (), 6) AS signups_share, round(sum(ftd)::numeric / sum(sum(ftd)) OVER (), 6) AS ftd_share FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual GROUP BY squad ORDER BY sum(signups) DESC",
+      "rows": [
+        {
+          "squad": "North Hub",
+          "signups_share": 0.39231,
+          "ftd_share": 0.379692
+        },
+        {
+          "squad": "Core Growth",
+          "signups_share": 0.240072,
+          "ftd_share": 0.248617
+        },
+        {
+          "squad": "South Hub",
+          "signups_share": 0.200204,
+          "ftd_share": 0.203789
+        },
+        {
+          "squad": "New Markets",
+          "signups_share": 0.167414,
+          "ftd_share": 0.167902
+        }
+      ],
+      "key_column": "squad",
+      "value_columns": [
+        "signups_share",
+        "ftd_share"
+      ],
+      "ratio_columns": [
+        "signups_share",
+        "ftd_share"
+      ],
+      "ordered": false,
+      "exact_keys": false
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_values_present",
+      "values": [
+        {
+          "value": 16.74,
+          "tolerance_rel": 0.003,
+          "as_percent": true
+        },
+        {
+          "value": 39.23,
+          "tolerance_rel": 0.0015,
+          "as_percent": true
+        },
+        {
+          "value": 16.79,
+          "tolerance_rel": 0.003,
+          "as_percent": true
+        },
+        {
+          "value": 37.97,
+          "tolerance_rel": 0.0015,
+          "as_percent": true
+        }
+      ]
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "answered_without_question"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  },
+  "date_column": "date",
+  "table": {
+    "schema_name": "public",
+    "table_name": "gold.daily_kpis"
+  },
+  "human_scored": false,
+  "notes": "Shares of 12,717 signups and 8,499 FTDs, excluding manual rows: North Hub 39.23% / 37.97%, Core Growth 24.01% / 24.86%, South Hub 20.02% / 20.38%, New Markets 16.74% / 16.79%. The model is checked for the signup shares of North Hub and New Markets and their FTD shares. AV-2: the answer visual's query is shaped for its chart, so a result of the squads and their two shares without the counts is accepted too (the question asks for shares)."
+}

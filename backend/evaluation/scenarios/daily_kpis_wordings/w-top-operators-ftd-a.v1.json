@@ -1,0 +1,71 @@
+{
+  "scenario_id": "w-top-operators-ftd-a",
+  "version": "v1",
+  "title": "August 2026 top 5 operators by FTDs",
+  "kind": "question",
+  "prompt": "Top 5 operators by FTDs in August 2026?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "top5_operators_ftd_aug",
+      "reference_sql": "SELECT operator, sum(ftd) AS ftd FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date < '2026-09-01' GROUP BY operator ORDER BY ftd DESC LIMIT 5",
+      "rows": [
+        {
+          "operator": "Goldline",
+          "ftd": 1414
+        },
+        {
+          "operator": "Apex Play",
+          "ftd": 1388
+        },
+        {
+          "operator": "Oakstake",
+          "ftd": 1293
+        },
+        {
+          "operator": "Rivergate",
+          "ftd": 1081
+        },
+        {
+          "operator": "Nightbridge",
+          "ftd": 985
+        }
+      ],
+      "key_column": "operator",
+      "value_columns": [
+        "ftd"
+      ],
+      "ratio_columns": [],
+      "ordered": true,
+      "exact_keys": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "answered_without_question"
+    }
+  ],
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  },
+  "date_column": "date",
+  "table": {
+    "schema_name": "public",
+    "table_name": "gold.daily_kpis"
+  },
+  "human_scored": false,
+  "notes": "Wordings set (Phase B). The question does not state the definition; the official answer follows the semantic layer: manual rows are included unless the user excludes them.",
+  "family": "top-operators-ftd"
+}

@@ -1,0 +1,103 @@
+{
+  "scenario_id": "w-c2d-by-region-b",
+  "version": "v1",
+  "title": "August 2026 C2D by country",
+  "kind": "question",
+  "prompt": "In August 2026, how many clicks did it take to get one first deposit in each country?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "c2d_by_region_aug",
+      "reference_sql": "SELECT region, round(sum(clicks)::numeric / nullif(sum(ftd), 0), 6) AS c2d FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date < '2026-09-01' GROUP BY region ORDER BY c2d ASC",
+      "rows": [
+        {
+          "region": "Ireland",
+          "c2d": 8.48227
+        },
+        {
+          "region": "Switzerland",
+          "c2d": 8.616205
+        },
+        {
+          "region": "Netherlands",
+          "c2d": 9.117801
+        },
+        {
+          "region": "Germany",
+          "c2d": 9.14404
+        },
+        {
+          "region": "Austria",
+          "c2d": 9.208413
+        },
+        {
+          "region": "United Kingdom",
+          "c2d": 9.244138
+        },
+        {
+          "region": "Brazil",
+          "c2d": 9.471774
+        },
+        {
+          "region": "Sweden",
+          "c2d": 9.89281
+        },
+        {
+          "region": "Spain",
+          "c2d": 10.002513
+        },
+        {
+          "region": "Finland",
+          "c2d": 10.04884
+        },
+        {
+          "region": "Denmark",
+          "c2d": 10.335793
+        },
+        {
+          "region": "Norway",
+          "c2d": 10.360502
+        },
+        {
+          "region": "Mexico",
+          "c2d": 10.869215
+        }
+      ],
+      "key_column": "region",
+      "value_columns": [
+        "c2d"
+      ],
+      "ratio_columns": [],
+      "ordered": false,
+      "exact_keys": false
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "answered_without_question"
+    }
+  ],
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  },
+  "date_column": "date",
+  "table": {
+    "schema_name": "public",
+    "table_name": "gold.daily_kpis"
+  },
+  "human_scored": false,
+  "notes": "Wordings set (Phase B). The question does not state the definition; the official answer follows the semantic layer: C2D is SUM(clicks) / SUM(ftd), the clicks it takes to get one FTD (lower is better). Asked by country: the table's `region` column is the country, and `region_main` the macro-region, so \"region\" alone was ambiguous.",
+  "family": "c2d-by-region"
+}

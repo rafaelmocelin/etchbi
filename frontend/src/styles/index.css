@@ -1,0 +1,183 @@
+@import './tokens.css';
+@import './dropdowns.css';
+@import './widget-tokens.css';
+@import './widgets.css';
+@import './brand.css';
+@import './sidebar.css';
+@import './shell.css';
+@import './shell-overlays.css';
+@import './dashboards.css';
+@import './chat.css';
+@import './chat-shell.css';
+@import './chat-inspection.css';
+@import './chat-prose.css';
+@import './chat-details.css';
+@import './configurator.css';
+@import './pins.css';
+@import './kept-answers-page.css';
+@import './kept-answer-inspector.css';
+@import './dataset-settings.css';
+@import './datasets.css';
+@import './jobs.css';
+@import './connections.css';
+@import './connectionDetail.css';
+@import './conversations.css';
+@import './reports-canvas.css';
+@import './reports-controls.css';
+@import './reports-pages.css';
+@import './admin-editorial.css';
+@import './auth-editorial.css';
+@import './system-screens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+/* Keyboard focus is one 1px ink line set off by 2px. Never on mouse clicks (:focus-visible only). */
+:focus-visible {
+  outline: var(--focus-width) solid var(--focus) !important;
+  outline-offset: 2px;
+}
+
+/* Containers focused programmatically (dialogs, panels, menus, scroll regions, landmarks) show no outline. */
+[tabindex='-1']:not(a, button, input, select, textarea, [role='option'], [role='menuitem'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio']):focus-visible,
+[role='dialog']:focus-visible,
+[role='alertdialog']:focus-visible,
+[role='menu']:focus-visible,
+[role='listbox']:focus-visible,
+[role='tabpanel']:focus-visible,
+main:focus-visible {
+  outline: none !important;
+}
+
+/* Text fields keep their own treatment (border to ink), never a second box. */
+:is(input:not([type='checkbox'], [type='radio'], [type='button'], [type='submit'], [type='range']), textarea, select):focus-visible {
+  outline: none !important;
+  border-color: var(--ink);
+}
+
+:where(.markdown, .markdown-content, [data-markdown]) {
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* Chart axis ticks are figures. Table cells opt in per component (numeric cells only). */
+.recharts-cartesian-axis-tick-value {
+  font-family: var(--font-figures);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+:where(.markdown, .markdown-content, [data-markdown]) strong,
+:where(.markdown, .markdown-content, [data-markdown]) b {
+  font-weight: var(--weight-strong);
+}
+
+:where(.markdown, .markdown-content, [data-markdown]) em,
+:where(.markdown, .markdown-content, [data-markdown]) i {
+  font-style: italic;
+}
+
+* {
+  scrollbar-color: var(--rule) var(--paper);
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--paper);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--rule);
+}
+
+/* Icons: one stroke weight everywhere. Overrides presentation attributes on lucide and hand-rolled icon svgs. */
+svg.lucide,
+svg[fill='none'][stroke='currentColor'] {
+  stroke-width: 1.5;
+  width: 14px !important;
+  height: 14px !important;
+}
+.sidebar-item svg.lucide {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* Shared list-page controls (adopt these instead of hand-rolling boxed controls). */
+.field-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  border-bottom: var(--border-hair) solid var(--rule);
+  background: none;
+  color: var(--muted);
+}
+.field-search:focus-within {
+  border-bottom-color: var(--ink);
+}
+.field-search > input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+.field-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  border: 0;
+  border-bottom: var(--border-hair) solid var(--rule);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.field-select > .field-select__label {
+  color: var(--muted);
+}
+.field-tabs {
+  display: flex;
+  gap: var(--space-24);
+}
+.field-tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  padding: var(--space-8) 0;
+  cursor: pointer;
+}
+.field-tab > .field-tab__count {
+  color: var(--muted);
+  font-weight: var(--text-ui-weight);
+}
+.field-tab[aria-selected='true'],
+.field-tab[aria-pressed='true'],
+.field-tab.is-active {
+  border-bottom-color: var(--ink);
+  color: var(--ink);
+  font-weight: var(--weight-emphasis);
+}

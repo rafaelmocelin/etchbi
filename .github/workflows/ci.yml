@@ -1,0 +1,198 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  release-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Check release policy and offline verification
+        run: |
+          python -m pip install pytest==9.2.0 pyyaml==6.0.5 actionlint-py==1.7.12.25 shellcheck-py==0.12.0.1
+          python -B -m pytest -q -p no:cacheprovider infra/publication/tests
+          if test -f infra/publication/test_export_public_tree.py; then
+            python -B -m unittest discover -s infra/publication
+          fi
+
+  backend:
+    runs-on: ubuntu-latest
+    env:
+      ETCHBI_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/etchbi_test
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/etchbi_test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: etchbi_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d etchbi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      sample-postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sample
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d sample"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            backend/pyproject.toml
+            backend/uv.lock
+      - name: Generate a disposable encryption key
+        run: python -c 'import secrets; print("KMS_MASTER_KEY=" + secrets.token_hex(32))' >> "$GITHUB_ENV"
+      - name: Install
+        run: uv sync --project backend
+      - name: Install any adapter-specific drivers
+        run: make adapter-deps
+      - name: Lint
+        run: uv run --project backend ruff check backend
+      - name: Typecheck
+        run: uv run --project backend mypy backend
+      - name: Migrate
+        run: uv run --project backend alembic -c backend/alembic.ini upgrade head
+      - name: Seed sample DB
+        run: uv run --project backend python infra/scripts/seed_sample_db.py
+      - name: Test
+        # Run from backend/ so backend/pyproject.toml's pytest ini applies
+        # (registers live_opper/live_bedrock/browser markers + keeps them out of
+        # the hermetic suite).
+        run: cd backend && ETCHBI_LIVE_SUITE=0 uv run pytest
+      - name: Exercise the native StarRocks driver
+        if: vars.ETCHBI_STARROCKS_DRIVER_TEST == '1'
+        run: make test-starrocks
+      # Behavioural checks need a real model
+      # and run outside PR CI. The fake-model e2e-smoke is deliberately not run
+      # here: a fake model never exercises the real answer path.
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install
+        run: pnpm --dir frontend install --frozen-lockfile
+      - name: Lint
+        run: pnpm --dir frontend lint
+      - name: Check provider branding
+        run: pnpm --dir frontend brand:check
+      - name: Build and typecheck
+        run: pnpm --dir frontend build
+      - name: Test
+        run: pnpm --dir frontend test
+      - name: Install browser
+        run: pnpm --dir frontend exec playwright install --with-deps chromium
+      - name: Open the extracted Report kit offline
+        run: |
+          python3 infra/scripts/build_report_kit.py
+          python3 -m zipfile -e frontend/dist/etchbi-offline.zip "$RUNNER_TEMP/etchbi-offline"
+          node frontend/scripts/check-portable.mjs "$RUNNER_TEMP/etchbi-offline"
+      - name: UX remediation browser harness
+        run: pnpm --dir frontend e2e:ux
+
+  frontend-visual:
+    needs: frontend
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install
+        run: pnpm --dir frontend install --frozen-lockfile
+      - name: Install browser
+        run: pnpm --dir frontend exec playwright install chromium
+      - name: Desktop visual baseline
+        run: pnpm --dir frontend e2e:ux:visual
+
+  frontend-ux-api:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/etchbi
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: etchbi
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d etchbi"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            backend/pyproject.toml
+            backend/uv.lock
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Generate a disposable encryption key
+        run: python -c 'import secrets; print("KMS_MASTER_KEY=" + secrets.token_hex(32))' >> "$GITHUB_ENV"
+      - name: Install backend
+        run: uv sync --project backend
+      - name: Install any adapter-specific drivers
+        run: make adapter-deps
+      - name: Install frontend
+        run: pnpm --dir frontend install --frozen-lockfile
+      - name: Migrate metadata DB
+        run: uv run --project backend alembic -c backend/alembic.ini upgrade head
+      - name: Install browser
+        run: pnpm --dir frontend exec playwright install --with-deps chromium
+      - name: Conversation authorization browser/API integration
+        run: pnpm --dir frontend e2e:ux:api

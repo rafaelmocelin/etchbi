@@ -1,0 +1,21 @@
+.etchbi-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.etchbi-logo__mark {
+  width: 9px;
+  height: 24px;
+  background: var(--ink);
+  flex-shrink: 0;
+}
+
+.etchbi-logo__wordmark {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-line);
+  letter-spacing: var(--text-title-tracking);
+}

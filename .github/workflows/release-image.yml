@@ -1,0 +1,202 @@
+# Builds, signs and publishes the multi-platform runtime image to GHCR.
+#
+# - A pushed vMAJOR.MINOR.PATCH tag on the default branch publishes that
+#   version, and moves MAJOR.MINOR and latest only when it is the highest
+#   stable version.
+# - A pushed vMAJOR.MINOR.PATCH-PRERELEASE tag publishes only that tag.
+# - Any other v* tag fails before anything is built.
+# - A manual run builds the image and its SBOM locally on any ref and
+#   publishes nothing: no registry login, no signing key, no tags.
+#
+# Signing uses a key held in the protected `release` environment. The policy
+# and the consumer check are in deploy/release-verification.md.
+
+name: release-image
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  # Serialize tag decisions before checkout. Different refs can both move latest.
+  group: release-image-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      image: ${{ steps.plan.outputs.image }}
+      version: ${{ steps.plan.outputs.version }}
+      channel: ${{ steps.plan.outputs.channel }}
+      moving_tags: ${{ steps.plan.outputs.moving_tags }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GIT_REF: ${{ github.ref }}
+          GIT_SHA: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          IMAGE: ghcr.io/${{ github.repository_owner }}/etchbi
+        run: deploy/release-steps.sh plan >> "$GITHUB_OUTPUT"
+
+  build-check:
+    needs: plan
+    if: needs.plan.outputs.mode == 'build-only'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64,linux/arm64
+          pull: true
+          no-cache: true
+          push: false
+          sbom: true
+          provenance: mode=min
+          outputs: type=oci,dest=${{ runner.temp }}/etchbi.oci.tar
+
+      - name: Check the SBOM attestation
+        env:
+          ARCHIVE: ${{ runner.temp }}/etchbi.oci.tar
+        run: deploy/release-steps.sh check-oci-sbom "$ARCHIVE"
+
+  publish:
+    needs: plan
+    if: >-
+      needs.plan.outputs.mode == 'release'
+      && github.event_name == 'push'
+      && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ${{ needs.plan.outputs.image }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Check signing configuration
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+          COSIGN_PUBLIC_KEY: ${{ vars.COSIGN_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$COSIGN_PRIVATE_KEY" || { echo "release environment lacks COSIGN_PRIVATE_KEY" >&2; exit 1; }
+          test -n "$COSIGN_PASSWORD" || { echo "release environment lacks COSIGN_PASSWORD" >&2; exit 1; }
+          printf '%s\n' "$COSIGN_PUBLIC_KEY" > "$RUNNER_TEMP/cosign.pub"
+          grep -q -e '-----BEGIN PUBLIC KEY-----' "$RUNNER_TEMP/cosign.pub" \
+            || { echo "release environment lacks a PEM COSIGN_PUBLIC_KEY" >&2; exit 1; }
+
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Cosign stores signatures beside the image, so the candidate is pushed
+      # under a run-specific tag first. Release tags move only after it verifies.
+      - id: candidate
+        run: echo "ref=$IMAGE:candidate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      # Release builds start clean: no shared build cache, fresh base images.
+      - id: build
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8
+        with:
+          context: .
+          file: Dockerfile
+          platforms: linux/amd64,linux/arm64
+          pull: true
+          no-cache: true
+          push: true
+          sbom: true
+          provenance: mode=min
+          tags: ${{ steps.candidate.outputs.ref }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ needs.plan.outputs.version }}
+
+      - uses: sigstore/cosign-installer@d7543c93d881b35a8faa02e8e3605f69b7a1ce62 # v3.10.0
+        with:
+          cosign-release: v2.5.3
+
+      - name: Sign image and SPDX attestation
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ $DIGEST =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "build returned no digest" >&2; exit 1; }
+          image="$IMAGE@$DIGEST"
+          docker buildx imagetools inspect "$image" --format '{{ json .SBOM }}' > "$RUNNER_TEMP/sboms.json"
+          for arch in amd64 arm64; do
+            jq -e --arg platform "linux/$arch" '
+              .[$platform].SPDX | select(
+                .SPDXID == "SPDXRef-DOCUMENT" and (.spdxVersion | startswith("SPDX-"))
+                and (.packages | type == "array" and length > 0)
+              )' "$RUNNER_TEMP/sboms.json" > "$RUNNER_TEMP/$arch.spdx.json"
+          done
+          cosign sign --yes --key env://COSIGN_PRIVATE_KEY --tlog-upload=false "$image"
+          for arch in amd64 arm64; do
+            cosign attest --yes --key env://COSIGN_PRIVATE_KEY --tlog-upload=false \
+              --type spdxjson --predicate "$RUNNER_TEMP/$arch.spdx.json" "$image"
+          done
+
+      - name: Verify candidate
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: deploy/verify-release.sh "$IMAGE@$DIGEST" "$RUNNER_TEMP/cosign.pub"
+
+      - name: Promote verified digest
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          MOVING_TAGS: ${{ needs.plan.outputs.moving_tags }}
+        run: |
+          set -euo pipefail
+          read -r -a moving <<< "$MOVING_TAGS"
+          deploy/release-steps.sh promote "$IMAGE" "$DIGEST" "$VERSION" ${moving[@]+"${moving[@]}"}
+          {
+            echo "### $IMAGE $VERSION"
+            echo
+            echo "Digest: \`$DIGEST\`"
+            echo
+            echo "Tags: $VERSION $MOVING_TAGS"
+          } >> "$GITHUB_STEP_SUMMARY"

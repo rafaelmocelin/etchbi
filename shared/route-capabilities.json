@@ -1,0 +1,565 @@
+{
+  "_comment": "GENERATED \u2014 do not edit by hand. Run `python -m backend.cli route-capabilities`. UX-006 Slice D: the Workspace capability each API endpoint declares via require_capability(...), read by frontend/src/lib/capabilityGuard.ts. Per-Dataset and per-Dashboard grants are entity decisions and are deliberately not listed here.",
+  "routes": [
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}",
+      "capability": "manage_connections"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/shares/links/{link_id}",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/shares/viewers/{member_id}",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/access/{member_id}",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/imports/{dataset_id}",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/invitations/{invitation_id}",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/kept-answers/{kept_answer_id}",
+      "capability": "pin_create"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/members/{member_id}",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/model-provider",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}",
+      "capability": "pin_create"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/permanent",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/verify",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/admin/jobs",
+      "capability": "view_operations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/admin/queue",
+      "capability": "view_operations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/admin/versions",
+      "capability": "view_operations"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/audit-log",
+      "capability": "view_audit_log"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/audit-log/export",
+      "capability": "view_audit_log"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/connections",
+      "capability": "view_connections"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/connections/privilege-snippet",
+      "capability": "manage_connections"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}",
+      "capability": "view_connections"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/removal-impact",
+      "capability": "view_connections"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/schema",
+      "capability": "view_connections"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/schema/{schema_name}/{relation_name}",
+      "capability": "view_connections"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/shared",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/export.pdf",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/operations",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/publish-readiness",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/shares",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/tiles/{tile_id}/export.csv",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/tiles/{tile_id}/swap-options",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/versions",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets",
+      "capability": "view_dataset"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}",
+      "capability": "view_dataset"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/access",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/configurator/messages",
+      "capability": "run_configurator"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/configurator/session",
+      "capability": "run_configurator"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/conversations",
+      "capability": "chat_dataset"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/dashboards",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/drift",
+      "capability": "view_dataset"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/pins",
+      "capability": "pin_create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/schema",
+      "capability": "view_dataset"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/invitations",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/kept-answers",
+      "capability": "pin_create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/kept-answers/{kept_answer_id}",
+      "capability": "pin_create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/model-provider",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/model-provider/checks",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/model-provider/checks/estimate",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/model-provider/checks/{check_id}",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}",
+      "capability": "pin_create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/dependencies",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/verification",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/versions",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/settings",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "GET",
+      "path": "/api/workspaces/{workspace_id}/widget-catalog",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/workspaces/{workspace_id}",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}",
+      "capability": "manage_connections"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/semantic-layer",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/workspaces/{workspace_id}/members/{member_id}",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/admin/jobs/retry",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/admin/jobs/{job_id}/cancel",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/admin/jobs/{job_id}/retry",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/connections",
+      "capability": "manage_connections"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/connections/test",
+      "capability": "manage_connections"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/list-tables",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/preview-relation",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/refresh-pins",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/connections/{connection_id}/test",
+      "capability": "manage_connections"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/archive",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/conversation",
+      "capability": "chat_dataset"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/operations/{operation_id}/undo",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/publish",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/published/refresh",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/restore",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/shares/links",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/tiles/{tile_id}/reading",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/tiles/{tile_id}/swap",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/unarchive",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/versions/{report_version}/restore",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/configurator/answer",
+      "capability": "run_configurator"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/configurator/finalize",
+      "capability": "run_configurator"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/configurator/start",
+      "capability": "run_configurator"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/conversations",
+      "capability": "chat_dataset"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/drift/accept",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/drift/check",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/drift/dismiss",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/imports",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/imports/preview",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/invitations",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/kept-answers/{kept_answer_id}/archive",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/kept-answers/{kept_answer_id}/refresh",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/kept-answers/{kept_answer_id}/restore",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/kept-answers/{kept_answer_id}/unarchive",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/model-provider/checks",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/model-provider/checks/{check_id}/cancel",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/model-provider/test",
+      "capability": "manage_workspace"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/archive",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/refresh",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/restore",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/unarchive",
+      "capability": "pin_create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/pins/{pin_id}/verify",
+      "capability": "edit_semantic_layer"
+    },
+    {
+      "method": "POST",
+      "path": "/api/workspaces/{workspace_id}/sample-dataset",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/controls",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/refresh-policy",
+      "capability": "dashboard_edit"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/shares/viewers/{member_id}",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/dashboards/{dashboard_id}/visibility",
+      "capability": "dashboard_view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/datasets/{dataset_id}/access/{member_id}",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/imports/{dataset_id}",
+      "capability": "manage_datasets"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/workspaces/{workspace_id}/model-provider",
+      "capability": "manage_workspace"
+    }
+  ]
+}

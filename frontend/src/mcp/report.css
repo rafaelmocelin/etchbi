@@ -1,0 +1,245 @@
+@import '../styles/tokens.css';
+@import '../styles/widgets.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Resolve the original roles on the parent before reversing paper and ink
+   inside the iframe. The desktop product has no dark theme. */
+:root {
+  --light-paper: var(--paper);
+  --light-ink: var(--ink);
+  --light-warning: var(--warning);
+  --light-negative: var(--negative);
+}
+
+:root[data-theme='dark'] .etchbi {
+  color-scheme: dark;
+  --paper: var(--light-ink);
+  --ink: var(--light-paper);
+  --ink-soft: color-mix(in srgb, var(--ink) 88%, var(--paper));
+  --muted: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  --highlight: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  --track: color-mix(in srgb, var(--ink) 16%, var(--paper));
+  --rule: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --rule-ink: var(--ink);
+  --focus: var(--ink);
+  --series-1: var(--ink);
+  --warning: color-mix(in srgb, var(--light-warning) 50%, var(--ink));
+  --negative: color-mix(in srgb, var(--light-negative) 48%, var(--ink));
+}
+
+.etchbi {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+main {
+  margin: auto;
+  max-width: var(--container-max);
+  padding: var(--space-16) clamp(var(--space-12), 4vw, var(--space-24)) var(--space-8);
+}
+
+.etchbi :focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.etchbi button {
+  font-size: var(--text-ui);
+  min-height: 44px;
+}
+
+header,
+footer,
+.chart-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+header {
+  flex-wrap: wrap;
+  margin-bottom: var(--space-16);
+}
+
+header > div:first-child {
+  flex: 1 1 17ch;
+  min-width: 0;
+}
+
+header .label {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.headline {
+  text-align: right;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+
+.widget-figure {
+  font-size: var(--text-figure);
+}
+
+.etchbi .failure {
+  color: var(--negative);
+}
+.etchbi .warning {
+  color: var(--warning);
+}
+.etchbi p[role='status'] {
+  padding-block: var(--space-8);
+  font-size: var(--text-ui);
+}
+
+.etchbi [role='tablist'] {
+  flex-wrap: wrap;
+  column-gap: var(--space-20);
+}
+
+.etchbi [role='tab'] {
+  min-width: 44px;
+  height: auto;
+  padding: var(--space-8) 0;
+  gap: var(--space-4);
+  text-align: left;
+}
+
+.etchbi [role='tabpanel'] {
+  margin-top: var(--space-4);
+}
+
+.chart-actions button,
+footer button {
+  margin-left: auto;
+  padding-inline: var(--space-4) 0;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: fit-content(35%) minmax(0, 1fr) fit-content(32%);
+  column-gap: var(--space-12);
+  max-height: 280px;
+  overflow: auto;
+}
+
+.bars button {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: var(--space-8) var(--space-4);
+  text-align: left;
+}
+
+.bars button:is(:hover, [aria-pressed='true']),
+tr[aria-current='true'] {
+  background: var(--highlight);
+}
+
+.bars button:focus-visible {
+  outline-offset: -1px;
+}
+
+.bars .figures {
+  font-size: var(--text-body);
+  font-weight: var(--weight-emphasis);
+  text-align: right;
+}
+
+.widget-bar-track {
+  height: var(--space-10);
+}
+
+@media (max-width: 480px) {
+  .bars {
+    grid-template-columns: 1fr minmax(0, 1.2fr);
+  }
+
+  .bars button {
+    row-gap: var(--space-4);
+  }
+
+  .widget-bar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .bars .figures {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+.fill,
+.zero {
+  position: absolute;
+  inset-block: 0;
+  background: var(--series-1);
+}
+
+.zero {
+  inset-block: -2px;
+  width: var(--border-hair);
+}
+
+.inspection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12) var(--space-24);
+  margin: var(--space-8) 0 0;
+  border-top: var(--border-hair) solid var(--rule);
+  padding: var(--space-12) 0;
+}
+
+.inspection dd {
+  font-weight: var(--weight-emphasis);
+}
+
+.table-scroll {
+  max-height: 320px;
+  overflow: auto;
+}
+
+.table-scroll > div {
+  overflow: visible;
+}
+
+.etchbi table {
+  width: max-content;
+  min-width: 100%;
+  font-size: var(--text-ui);
+}
+
+.etchbi :is(th, td) {
+  padding: var(--space-8);
+  max-width: 32ch;
+  min-width: 6ch;
+  overflow-wrap: anywhere;
+}
+
+.etchbi th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--text-label-tracking);
+  color: var(--muted);
+}
+
+.numeric {
+  text-align: right;
+}
+
+footer {
+  margin-top: var(--space-12);
+  min-height: 44px;
+  border-top: var(--border-hair) solid var(--rule);
+  color: var(--muted);
+  font-size: var(--text-meta);
+}

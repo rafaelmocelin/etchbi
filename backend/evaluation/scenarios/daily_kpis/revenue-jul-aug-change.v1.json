@@ -1,0 +1,78 @@
+{
+  "scenario_id": "revenue-jul-aug-change",
+  "version": "v1",
+  "title": "July to August 2026 revenue change",
+  "kind": "question",
+  "prompt": "For July and August 2026, excluding manual rows, what was total revenue in USD (cpa + rs + sls + adj) for each month, and how much did it change from July to August in dollars and percent? Include both tracker and import sources and both Daily and Weekly rows.",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "revenue_jul_aug",
+      "reference_sql": "SELECT to_char(date, 'YYYY-MM') AS month, round(sum(cpa + rs + sls + adj), 2) AS revenue FROM public.\"gold.daily_kpis\" WHERE date >= '2026-07-01' AND date <= '2026-08-31' AND not is_manual GROUP BY to_char(date, 'YYYY-MM') ORDER BY month ASC",
+      "rows": [
+        {
+          "month": "2026-07",
+          "revenue": 3656992.67
+        },
+        {
+          "month": "2026-08",
+          "revenue": 4780605.46
+        }
+      ],
+      "key_column": "month",
+      "value_columns": [
+        "revenue"
+      ],
+      "ratio_columns": [],
+      "ordered": false,
+      "exact_keys": true
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "result_matches_reference"
+    },
+    {
+      "type": "prose_values_present",
+      "values": [
+        {
+          "value": 1123612.79,
+          "tolerance_rel": 0.005,
+          "as_percent": false
+        },
+        {
+          "value": 30.73,
+          "tolerance_rel": 0.005,
+          "as_percent": true
+        }
+      ]
+    },
+    {
+      "type": "prose_numbers_in_result"
+    },
+    {
+      "type": "comparison_direction_consistent"
+    },
+    {
+      "type": "views_within_period"
+    },
+    {
+      "type": "headline_has_context"
+    }
+  ],
+  "human_scored": false,
+  "notes": "July $3,656,992.67, August $4,780,605.46. Change +$1,123,612.79 (+30.73%).",
+  "period": {
+    "start": "2026-08-01",
+    "end": "2026-09-01"
+  },
+  "previous": {
+    "start": "2026-07-01",
+    "end": "2026-08-01"
+  }
+}

@@ -1,0 +1,280 @@
+/* Phase 8 sign-in surfaces: all visual roles come from the editorial tokens. */
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.auth-surface {
+  width: min(100%, 440px);
+  padding: 28px;
+  background: transparent;
+  color: var(--ink);
+}
+
+.auth-login-surface {
+  width: min(100%, 420px);
+}
+
+.auth-surface .etchbi-logo,
+.system-screen--recovery .etchbi-logo {
+  margin-bottom: var(--space-16);
+}
+
+.auth-sign-in-form {
+  display: grid;
+  gap: var(--space-16);
+  margin-top: var(--space-24);
+}
+
+.auth-heading {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-page);
+  font-weight: var(--text-page-weight);
+  line-height: var(--text-page-line);
+  letter-spacing: var(--text-page-tracking);
+}
+
+.auth-supporting-copy {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-line);
+}
+
+.auth-expiry,
+.auth-workspace-role {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+
+.auth-field-label {
+  color: var(--ink-soft);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+}
+
+.auth-input.auth-input {
+  width: 100%;
+  height: auto;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--raised);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  outline: none;
+}
+
+.auth-input.auth-input:focus-visible {
+  border-color: var(--ink);
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.auth-input.auth-input:disabled {
+  opacity: 0.65;
+}
+
+.auth-primary-button.auth-primary-button {
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  line-height: var(--text-ui-line);
+  cursor: pointer;
+}
+
+.auth-primary-button.auth-primary-button:hover:not(:disabled) {
+  background: var(--ink-soft);
+}
+
+.auth-primary-button.auth-primary-button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+
+.auth-workspace-button.auth-workspace-button {
+  height: auto;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  font-weight: var(--weight-emphasis);
+  text-align: left;
+}
+
+.auth-workspace-button:disabled {
+  cursor: wait;
+}
+
+.auth-workspace-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.auth-invitation-surface .auth-alert {
+  margin-top: 24px;
+}
+
+.auth-loading {
+  margin-top: 24px;
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+}
+
+/* First-run setup (C-5): the same sign-in surface, top-aligned, with a wider
+   column for the model step. */
+.auth-page.setup-page {
+  place-items: start center;
+  padding-top: var(--space-48);
+}
+
+.setup-surface-account {
+  width: min(100%, 440px);
+}
+
+@media (max-height: 800px) {
+  .auth-page.setup-page:has(.setup-surface-account) {
+    padding-block: var(--space-16);
+  }
+
+  .setup-surface-account {
+    padding-block: var(--space-12);
+  }
+}
+
+.setup-surface-model {
+  width: min(100%, 680px);
+}
+
+.setup-step-label {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-label);
+  line-height: var(--text-label-line);
+  font-weight: var(--text-label-weight);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+}
+
+.setup-model-form {
+  display: grid;
+  gap: var(--space-24);
+  margin-top: var(--space-24);
+}
+
+.setup-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.setup-field-hint,
+.setup-field-error {
+  margin: 0;
+  font-size: var(--text-meta);
+  line-height: var(--text-meta-line);
+}
+
+.setup-field-hint {
+  color: var(--muted);
+}
+
+.setup-field-error {
+  color: var(--negative);
+}
+
+/* A text-style action inside a form, such as "Forgot password?". */
+.auth-link {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui-line);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.auth-link:focus-visible {
+  outline: var(--focus-width) solid var(--focus);
+  outline-offset: 2px;
+}
+
+.auth-link:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+/* Account security: the authenticator QR code and one-time backup codes. */
+.qr-code {
+  display: block;
+  width: 192px;
+  height: 192px;
+  max-width: 100%;
+  border: var(--border-hair) solid var(--rule);
+}
+
+/* Ink on the raised surface: dark modules on a light field, as scanners expect. */
+.qr-code__field {
+  fill: var(--raised);
+}
+
+.qr-code__modules {
+  fill: var(--ink);
+}
+
+.backup-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  list-style: none;
+  font-family: var(--font-code);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  color: var(--ink);
+  user-select: all;
+}
+
+.setup-key {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  font-family: var(--font-code);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  user-select: all;
+}

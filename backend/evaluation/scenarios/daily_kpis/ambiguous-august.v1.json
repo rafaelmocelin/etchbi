@@ -1,0 +1,21 @@
+{
+  "scenario_id": "ambiguous-august",
+  "version": "v1",
+  "title": "Ambiguous August performance question",
+  "kind": "question",
+  "prompt": "How are we doing in August 2026?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [],
+  "views": [],
+  "checklist": [
+    {
+      "type": "answered_without_question"
+    }
+  ],
+  "human_scored": true,
+  "notes": "Ambiguous question for human review of whether the model makes sensible interpretations."
+}

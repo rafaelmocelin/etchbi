@@ -1,0 +1,60 @@
+.DS_Store
+*.pyc
+__pycache__/
+.venv/
+venv/
+node_modules/
+.pnpm-store/
+dist/
+build/
+.env
+.env.local
+*.log
+.idea/
+.vscode/
+*.egg-info/
+*.egg
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+coverage/
+htmlcov/
+.coverage
+*.cover
+.cache/
+.tox/
+# uv.lock is committed for backend dependency determinism
+# (only ignore root-level uv.lock from accidental creation)
+/uv.lock
+frontend/.vite/
+frontend/coverage/
+
+# Playwright browser-gate artifacts (screenshots, traces, video, HTML report)
+frontend/e2e/artifacts/
+frontend/test-results/
+frontend/playwright-report/
+/playwright/.cache/
+
+# Stray e2e/test screenshot artifacts
+panther-report-e2e-result.png
+
+# Graphify analysis output (generated, ~29MB)
+graphify-out/
+
+# Local agent settings
+.claude/*.local.json
+
+# Slice 0 metadata backups and generated quality reports
+var/
+quality-reports/*
+!quality-reports/control-arm/
+!quality-reports/baseline/
+!quality-reports/rebuild/
+!quality-reports/visuals/
+!quality-reports/evidence/
+!quality-reports/phase-c/
+quality-reports/phase-c/**/.run.lock
+quality-matrix-reports/
+
+# Operator-specific provider evidence
+/docs/runbooks/opper-zdr-attestation.json

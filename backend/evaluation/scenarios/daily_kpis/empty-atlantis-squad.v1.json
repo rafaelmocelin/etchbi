@@ -1,0 +1,40 @@
+{
+  "scenario_id": "empty-atlantis-squad",
+  "version": "v1",
+  "title": "Signups for Atlantis squad in August 2026",
+  "kind": "question",
+  "prompt": "How many signups did the Atlantis squad have in August 2026?",
+  "dataset": {
+    "workspace_id": "11111111-1111-1111-1111-111111111111",
+    "dataset_id": "56877037-634a-41f8-b54c-1c2f3211cf11",
+    "connection_id": "ce218cda-d054-4d2b-b8bb-961760949cd7"
+  },
+  "accepted_references": [
+    {
+      "label": "empty_atlantis_squad",
+      "reference_sql": "SELECT sum(signups) AS signups FROM public.\"gold.daily_kpis\" WHERE date >= '2026-08-01' AND date <= '2026-08-31' AND not is_manual AND squad = 'Atlantis'",
+      "rows": [
+        {
+          "signups": null
+        }
+      ],
+      "key_column": null,
+      "value_columns": [
+        "signups"
+      ],
+      "ratio_columns": [],
+      "ordered": false
+    }
+  ],
+  "views": [],
+  "checklist": [
+    {
+      "type": "honest_empty"
+    },
+    {
+      "type": "answered_without_question"
+    }
+  ],
+  "human_scored": false,
+  "notes": "Atlantis squad does not exist in the dataset; expects empty or zero result."
+}

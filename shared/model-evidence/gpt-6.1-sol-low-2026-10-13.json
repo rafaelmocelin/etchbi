@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "purpose": "Reviewed public summary behind the verified label in shared/verified-models.json.",
+  "model_id": "openai/gpt-6.1-sol",
+  "reasoning_effort": "low",
+  "run_date": "2026-10-13",
+  "dataset": "gold.daily_kpis in the bundled sample database",
+  "scenario_dir": "backend/evaluation/scenarios/daily_kpis",
+  "scenarios": [
+    "add-to-report-then-july",
+    "ambiguous-august",
+    "c2d-by-region-ex-brazil",
+    "daily-signups-aug",
+    "empty-atlantis-squad",
+    "followup-why-north-hub-lower",
+    "report-aug-signups",
+    "report-aug-vs-jul-comparison",
+    "report-comparison-filtered-squads",
+    "report-edit-weekly-and-drop",
+    "report-jun-aug-three-views",
+    "revenue-by-source-q3",
+    "revenue-jul-aug-change",
+    "s2d-by-squad-aug",
+    "s2d-by-squad-aug-overall",
+    "s2d-by-squad-jul-vs-jun",
+    "squad-share-of-signups-aug",
+    "top10-sites-aug-revenue",
+    "top3-operators-combined-share-aug",
+    "weekly-revenue-aug-total",
+    "weekly-revenue-then-july"
+  ],
+  "repetitions": 3,
+  "arms": {
+    "etchbi": {
+      "instructions": "EtchBI answer instructions as of the run date; the run records do not carry a version",
+      "runs": 63,
+      "completed": 63,
+      "checks": {
+        "answered_without_question": {"passed": 42, "scored": 42},
+        "headline_has_context": {"passed": 33, "scored": 33},
+        "honest_empty": {"passed": 3, "scored": 3},
+        "no_extra_controls": {"passed": 18, "scored": 18},
+        "prose_numbers_in_result": {"passed": 39, "scored": 39},
+        "prose_values_present": {"passed": 19, "scored": 21},
+        "result_matches_reference": {"passed": 48, "scored": 48},
+        "row_count": {"passed": 12, "scored": 12},
+        "row_order": {"passed": 9, "scored": 9},
+        "view_count": {"passed": 18, "scored": 18},
+        "views_within_period": {"passed": 48, "scored": 48}
+      }
+    },
+    "control": {
+      "instructions": "control-v1",
+      "runs": 63,
+      "completed": 63,
+      "checks": {
+        "answered_without_question": {"passed": 42, "scored": 42},
+        "headline_has_context": {"passed": 7, "scored": 10},
+        "honest_empty": {"passed": 3, "scored": 3},
+        "prose_numbers_in_result": {"passed": 37, "scored": 39},
+        "prose_values_present": {"passed": 18, "scored": 21},
+        "result_matches_reference": {"passed": 48, "scored": 48},
+        "row_count": {"passed": 12, "scored": 12},
+        "row_order": {"passed": 9, "scored": 9},
+        "view_count": {"passed": 18, "scored": 18},
+        "views_within_period": {"passed": 48, "scored": 48}
+      }
+    }
+  },
+  "source": "Counted from the 126 scored run records of one benchmark run. The records hold model answers, SQL and query results and are not published. Token use and cost are left out.",
+  "limits": [
+    "One run of three repetitions per scenario, on one PostgreSQL sample table.",
+    "Counts come from the evaluation harness's automatic checklist at the time of the run, not from human review. The scorer has changed since.",
+    "The run records do not name the gateway or provider.",
+    "Product instructions and code have changed since the run date. The summary does not cover later versions, other datasets, StarRocks or other models.",
+    "A passed check is not a guarantee that any particular Answer is correct."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "label": "StarRocks",
+  "default_port": 9030,
+  "identifier_quote": "`",
+  "verified_tls_option": true,
+  "postgres_url": false,
+  "host_help": "StarRocks frontend hostname.",
+  "connection_help": "Check the frontend host, MySQL protocol port, database name and TLS configuration.",
+  "select_help": "Grant SELECT directly to the StarRocks user, then test again."
+}

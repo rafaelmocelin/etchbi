@@ -1,0 +1,32 @@
+{
+  "source": "Synthetic search and web analytics data",
+  "grain": "One row per site per day",
+  "time_zone": "UTC",
+  "date_column": "day",
+  "dimensions": {
+    "day": {"description": "UTC reporting date for the site."},
+    "site": {"description": "Fictional site label for Cedar, Harbor, Juniper or Slate."}
+  },
+  "metrics": {
+    "impressions": {
+      "description": "Times a page from the site appeared in organic search results.",
+      "formula": "Sum impressions", "unit": "appearances", "format": "number", "additive": true
+    },
+    "clicks": {
+      "description": "Clicks from organic search results to a page on the site.",
+      "formula": "Sum clicks", "unit": "clicks", "format": "number", "additive": true
+    },
+    "organic_sessions": {
+      "description": "Visits attributed to organic search in web analytics.",
+      "formula": "Sum organic sessions", "unit": "sessions", "format": "number", "additive": true
+    },
+    "Click-through rate": {
+      "description": "Share of search impressions that led to clicks.",
+      "formula": "Total clicks divided by total impressions",
+      "unit": "fraction", "format": "percent", "additive": false,
+      "numerator": "clicks", "denominator": "impressions"
+    }
+  },
+  "exclusions": ["Exclude paid search."],
+  "caveats": ["Sessions and clicks measure different events."]
+}

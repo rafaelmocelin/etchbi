@@ -1,0 +1,950 @@
+/* ==========================================================================
+   Dataset settings redesign — one coherent Schema / Semantic layer / Access
+   surface. `ds-*` chrome ported from the "Dataset Settings Redesign" comp:
+   tabbed shell, form fields, type badges, the semantic-layer left rail +
+   section nav, the columns table, and the member-access switch/pill row.
+   Mirrors the cf-* pattern in configurator.css: tokens only, shared
+   primitives here, component-level layout stays inline in the TSX.
+
+   Note: `.ds-pillbtn` is the neutral pill button for this surface. The comp
+   was authored against a design-project `dashboards.css` where `.dx-btn` is
+   neutral and `.dx-btn--brand` is the terracotta modifier — our local
+   `.dx-btn` is already terracotta with no `--brand` modifier, so `.dx-btn`
+   is NOT touched here. Anywhere the comp reaches for a neutral button
+   (tabs' pill actions, "Discard", "Preview data", "Show all N columns"),
+   `.ds-pillbtn` is the equivalent.
+   ========================================================================== */
+
+/* ---------- tabs ---------- */
+/* Doubled class to out-specify shadcn's TabsTrigger, which ships `text-sm`
+   (14px). Equal specificity means the utility would win on source order and
+   quietly shave the comp's 14.5px tab down. */
+.ds-tab.ds-tab {
+  position: relative;
+  border: none;
+  background: none;
+  font: var(--text-body-weight) var(--text-body) / var(--text-body-line) var(--font-sans);
+  color: var(--muted);
+  padding: 0 2px 14px;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ds-tab[data-on='1'] {
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+}
+.ds-tab[data-on='1']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+  border-radius: var(--radius);
+}
+.ds-tab:hover {
+  color: var(--ink);
+}
+.ds-tab__c {
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-figures);
+  padding: 1px 7px;
+  border-radius: var(--radius);
+  background: var(--highlight);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* The settings page fills the AppShell pane so a long columns table cannot
+   stretch the document. The Schema tab's columns card consumes leftover
+   height; its body scrolls. Other tabs scroll the shell body instead. */
+.ds-page {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 32px 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+@media (min-width: 768px) {
+  .ds-page {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+.ds-page__stack {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  /* Header + drift banner + tabs must remain reachable. Overflow hidden
+     here clipped the Schema tab (and a tall drift list) with no scrollbar. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ds-shell {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+}
+.ds-shell__tabs-root {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ds-shell__tablist {
+  flex-shrink: 0;
+}
+.ds-shell__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 24px 32px;
+}
+.ds-shell__body--scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* When the tab body scrolls as a document, the Schema fill-height columns
+   card must stop claiming leftover flex space — otherwise it shrinks to
+   zero under a drift banner and nothing on the page can move. */
+.ds-shell__body--scroll .ds-schema {
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow: visible;
+}
+.ds-shell__body--scroll .ds-cols {
+  flex: 0 0 auto;
+  min-height: auto;
+  overflow: visible;
+}
+.ds-shell__body--scroll .ds-cols__body {
+  flex: none;
+  min-height: auto;
+  overflow: visible;
+}
+.ds-schema {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.ds-schema > * {
+  min-width: 0;
+}
+.ds-schema > :not(.ds-cols) {
+  flex-shrink: 0;
+}
+
+/* ---------- form fields ---------- */
+.ds-in {
+  width: 100%;
+  box-sizing: border-box;
+  height: 40px;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+  color: var(--ink);
+  padding: 0 13px;
+  outline: none;
+}
+.ds-in:focus {
+  border-color: color-mix(in srgb, var(--ink) 55%, var(--rule));
+}
+.ds-ta {
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+  color: var(--ink);
+  padding: 11px 13px;
+  outline: none;
+  resize: vertical;
+}
+.ds-ta:focus {
+  border-color: color-mix(in srgb, var(--ink) 55%, var(--rule));
+}
+.ds-fld {
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+  margin-bottom: 7px;
+  display: block;
+}
+.ds-help {
+  font-size: var(--text-meta);
+  color: var(--muted);
+  line-height: var(--text-body-line);
+}
+
+/* ---------- type badge + mono ---------- */
+/* Base rule already covers a missing/unknown `data-t` (attribute selectors
+   below only add a color skin on top) and `data-t="text"` (the semantic
+   Columns section's text-column badge — no override needed, it's the
+   unstyled base look). */
+.ds-typebadge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-code);
+  color: var(--ink-soft);
+}
+/* Numeric columns carry positive meaning in the schema summary. */
+.ds-typebadge[data-t='num'] {
+  color: var(--positive);
+  border-color: var(--positive);
+  background: var(--positive-tint);
+}
+/* Date columns use the warning role for the existing semantic distinction. */
+.ds-typebadge[data-t='date'] {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: var(--warning-tint);
+}
+.ds-mono {
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-code);
+}
+
+/* ---------- semantic-layer left rail / section nav ---------- */
+.ds-secnav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  border: none;
+  background: none;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  font: var(--text-ui-weight) var(--text-ui) / var(--text-ui-line) var(--font-sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.ds-secnav[data-on='1'] {
+  background: var(--highlight);
+  color: var(--ink);
+  box-shadow: none;
+}
+.ds-secnav:hover {
+  color: var(--ink);
+}
+.ds-secnav__n {
+  margin-left: auto;
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-figures);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---------- starter-question row (Schema tab) ---------- */
+.ds-qrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: var(--border-hair) solid var(--rule);
+  cursor: pointer;
+}
+.ds-qrow:hover {
+  background: color-mix(in srgb, var(--highlight) 40%, transparent);
+}
+
+/* Grain is free text: let it wrap in the open stats strip instead of clipping it. */
+.ds-factscroll {
+  max-height: none;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- horizontal scroller (sample rows) ---------- */
+/* The sample-rows table comes from the shared shadcn <Table>, which supplies
+   its own `overflow-auto` wrapper as its only child — that element, not ours,
+   is what actually scrolls, so the scrollbar has to be styled through it.
+   macOS keeps overlay scrollbars hidden until a scroll is already in flight,
+   which leaves a 13-column table looking static and pushes people into
+   drag-selecting text to pan it. Giving the scrollbar an explicit appearance
+   opts out of overlay behaviour, so the affordance is visible whenever there
+   is overflow — and absent when there isn't. Thumb matches the .ap-body /
+   .std-body scrollbars already in dashboards.css.
+
+   `scrollbar-width`/`scrollbar-color` are deliberately NOT set: from Chrome
+   121 the standard properties take precedence and switch off
+   ::-webkit-scrollbar customisation, handing back the invisible overlay bar
+   this rule exists to avoid. */
+.ds-scroller > div::-webkit-scrollbar {
+  height: 8px;
+}
+.ds-scroller > div::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ds-scroller > div::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: var(--radius);
+}
+.ds-scroller > div::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* ---------- columns table (Schema tab) ---------- */
+.ds-cols {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+}
+.ds-cols__toolbar {
+  flex-shrink: 0;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: var(--border-hair) solid var(--rule);
+}
+.ds-cols__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: 12px;
+}
+.ds-cols__body::-webkit-scrollbar {
+  width: 8px;
+}
+.ds-cols__body::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: var(--radius);
+}
+.ds-colhead,
+.ds-colrow {
+  display: grid;
+  grid-template-columns: 1.5fr 92px 96px 116px 1.7fr;
+  align-items: center;
+  gap: 14px;
+}
+/* Grid children default to min-width:auto, so a long unbroken value (a uuid
+   sample, a wide range) refuses to shrink below its content and pushes the
+   whole grid past the card instead of ellipsing inside its track. */
+.ds-colhead > *,
+.ds-colrow > * {
+  min-width: 0;
+}
+.ds-colhead {
+  padding: 0 18px 10px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--raised);
+}
+.ds-colrow {
+  padding: 11px 18px;
+  border-top: var(--border-hair) solid var(--rule);
+}
+.ds-colrow:hover {
+  background: color-mix(in srgb, var(--highlight) 35%, transparent);
+}
+.ds-colrow:hover .ds-coledit {
+  opacity: 1;
+}
+.ds-coledit {
+  opacity: 0;
+  transition: opacity 120ms;
+  font-size: var(--text-meta);
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.ds-hcell {
+  font-size: var(--text-meta);
+  text-transform: uppercase;
+  letter-spacing: var(--text-label-tracking);
+  color: var(--muted);
+  font-weight: var(--text-ui-weight);
+}
+
+/* ---------- access switch ---------- */
+/* off: 1px ink outline, ink knob left. on: solid ink, paper knob right. disabled: --rule outline and knob. */
+.ds-switch {
+  width: 38px;
+  height: 22px;
+  border: var(--border-hair) solid var(--ink);
+  border-radius: var(--radius);
+  position: relative;
+  background: transparent;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  padding: 0;
+}
+.ds-switch[data-on='1'] {
+  background: var(--ink);
+}
+.ds-switch > i {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  box-shadow: none;
+  transition: transform 150ms;
+}
+.ds-switch[data-on='1'] > i {
+  background: var(--paper);
+  transform: translateX(16px);
+}
+.ds-switch:disabled,
+.ds-switch[data-lock='1'] {
+  background: transparent;
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+.ds-switch:disabled > i,
+.ds-switch[data-lock='1'] > i {
+  background: var(--rule);
+}
+
+/* ---------- icon button, eyebrow, pill button ---------- */
+.ds-iconbtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius);
+  border: var(--border-hair) solid var(--rule);
+  background: var(--raised);
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.ds-iconbtn:hover {
+  background: var(--highlight);
+  color: var(--ink);
+}
+.ds-eyebrow {
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: var(--text-label-tracking);
+  color: var(--muted);
+  font-weight: var(--text-ui-weight);
+}
+.ds-pillbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px;
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+  font: var(--text-small-weight) var(--text-small) / var(--text-small-line) var(--font-sans);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.ds-pillbtn:hover {
+  color: var(--ink);
+  background: var(--highlight);
+}
+
+/* ---------- incomplete configuration banner ---------- */
+
+.ds-incomplete {
+  margin: 0;
+  border: var(--border-hair) solid color-mix(in srgb, var(--warning) 38%, transparent);
+  background: color-mix(in srgb, var(--warning) 7%, var(--raised));
+  border-radius: var(--radius);
+  padding: 11px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ds-incomplete__txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-incomplete__title {
+  margin: 0;
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+
+.ds-incomplete__body {
+  margin: 2px 0 0;
+  font-size: var(--text-meta);
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* Phase 7 Dataset Settings editorial styling. These selectors intentionally
+   include the page scope so they out-rank Tailwind utilities loaded later. */
+.ds-page [class*='rounded-'] {
+  border-radius: var(--radius);
+}
+.ds-page .ds-shell,
+.ds-page .ds-cols,
+.ds-page .ds-in,
+.ds-page .ds-ta,
+.ds-page .ds-typebadge,
+.ds-page .ds-iconbtn,
+.ds-page .ds-pillbtn,
+.ds-page .ds-incomplete,
+.ds-page details {
+  border-radius: var(--radius);
+}
+.ds-page .ds-secnav[data-on='1'] {
+  box-shadow: none;
+  background: var(--highlight);
+}
+.ds-page .ds-in:focus,
+.ds-page .ds-ta:focus {
+  border-color: var(--ink);
+}
+.ds-page .ds-in,
+.ds-page .ds-ta,
+.ds-page .ds-typebadge,
+.ds-page .ds-iconbtn,
+.ds-page .ds-pillbtn {
+  background-color: var(--raised);
+  border-color: var(--rule);
+  color: var(--ink-soft);
+}
+.ds-page .ds-typebadge[data-t='num'] {
+  color: var(--positive);
+  border-color: var(--positive);
+  background: var(--positive-tint);
+}
+.ds-page .ds-typebadge[data-t='date'] {
+  color: var(--warning);
+  border-color: var(--warning);
+  background: var(--warning-tint);
+}
+.ds-page .ds-tab[data-on='1']::after {
+  background: var(--ink);
+  border-radius: var(--radius);
+}
+.ds-page .ds-coledit {
+  color: var(--ink-soft);
+}
+.ds-page .ds-incomplete {
+  border: 0;
+  border-left: var(--border-navigation) solid var(--warning);
+  background: var(--warning-tint);
+}
+.ds-page .ds-inline-1 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.ds-page .ds-inline-2 {
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+.ds-page .ds-inline-3 {
+  font-size: var(--text-meta);
+}
+.ds-page .ds-inline-4 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-5 {
+  font-size: var(--text-meta);
+}
+.ds-page .ds-inline-6 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-7 {
+  font-size: var(--text-meta);
+}
+.ds-page .ds-inline-8 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.ds-page .ds-inline-9 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-10 {
+  color: var(--ink);
+}
+.ds-page .ds-inline-11 {
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-12 {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+}
+.ds-page .ds-inline-13 {
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  letter-spacing: var(--text-title-tracking);
+  color: var(--ink);
+}
+.ds-page .ds-inline-14 {
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  letter-spacing: var(--text-title-tracking);
+  color: var(--ink);
+}
+.ds-page .ds-inline-15 {
+  font-size: var(--text-title);
+  font-weight: var(--text-title-weight);
+  letter-spacing: var(--text-title-tracking);
+  color: var(--ink);
+}
+.ds-page .ds-inline-16 {
+  font-size: var(--text-meta);
+  font-weight: var(--text-ui-weight);
+  color: var(--muted);
+}
+.ds-page .ds-inline-17 {
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  line-height: var(--text-ui-line);
+}
+.ds-page .ds-inline-18 {
+  background: transparent;
+}
+.ds-page .ds-inline-19 {
+  border: 0;
+  border-top: var(--border-hair) solid var(--rule-ink);
+  border-radius: var(--radius);
+}
+.ds-page .ds-inline-20 {
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+.ds-page .ds-inline-21 {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+.ds-page .ds-inline-22 {
+  text-decoration: none;
+}
+.ds-page .ds-inline-23 {
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+.ds-page .ds-inline-24 {
+  border-right: var(--border-hair) solid var(--rule);
+}
+.ds-page .ds-inline-25 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.ds-page .ds-inline-26 {
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-27 {
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+}
+.ds-page .ds-inline-28 {
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-29 {
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+}
+.ds-page .ds-inline-30 {
+  font-size: var(--text-label);
+  color: var(--muted);
+  line-height: 1.5;
+  border-top: var(--border-hair) solid var(--rule);
+}
+.ds-page .ds-inline-31 {
+  color: var(--ink-soft);
+  font-weight: var(--text-ui-weight);
+}
+.ds-page .ds-inline-32 {
+  font-size: var(--text-label);
+  color: var(--ink-soft);
+  line-height: 1.5;
+  border-top: var(--border-hair) solid var(--rule);
+}
+.ds-page .ds-inline-33 {
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+.ds-page .ds-inline-34 {
+  text-decoration: none;
+}
+.ds-page .ds-inline-36 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-37 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.ds-page .ds-inline-38 {
+  font-size: var(--text-small);
+  font-weight: var(--text-ui-weight);
+}
+.ds-page .ds-inline-40 {
+  background: var(--raised);
+  border-radius: var(--radius);
+}
+.ds-page .ds-inline-41 {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: var(--text-meta);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.ds-page .ds-inline-42 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.ds-page .ds-inline-43 {
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+.ds-page .ds-inline-44 {
+  font-size: var(--text-meta);
+}
+.ds-page .ds-inline-45 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-46 {
+  font-size: var(--text-meta);
+}
+.ds-page .ds-inline-47 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-48 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+.ds-page .ds-inline-49 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-50 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-51 {
+  font-size: var(--text-title);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+.ds-page .ds-inline-52 {
+  border-top: var(--border-hair) solid var(--rule);
+  background: color-mix(in srgb, var(--highlight) 45%, var(--raised));
+}
+.ds-page .ds-inline-53 {
+  font-size: var(--text-small);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-54 {
+  color: var(--ink);
+  font-weight: var(--text-ui-weight);
+}
+.ds-page .ds-inline-55 {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.ds-page .ds-inline-56 {
+  background: var(--highlight);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-57 {
+  background: var(--highlight);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-58 {
+  background: var(--highlight);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-59 {
+  font-size: var(--text-label);
+}
+.ds-page .ds-inline-60 {
+  border: var(--border-hair) solid var(--rule);
+  border-radius: var(--radius);
+}
+.ds-page .ds-inline-61 {
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+.ds-page .ds-inline-62 {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+.ds-page .ds-inline-63 {
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+  color: var(--ink);
+}
+.ds-page .ds-inline-64 {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+.ds-page .ds-inline-65 {
+  font-size: var(--text-small);
+}
+.ds-page .ds-inline-66 {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.ds-page .ds-inline-67 {
+  font-size: var(--text-small);
+  color: var(--muted);
+  text-align: center;
+}
+.ds-page .ds-inline-68 {
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+.ds-page .ds-inline-69 {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+.ds-page .ds-inline-70 {
+  font-size: var(--text-meta);
+  color: var(--ink-soft);
+}
+.ds-page .ds-inline-71 {
+  font-size: var(--text-meta);
+  color: var(--muted);
+}
+
+.ds-page .ds-drift {
+  border: 0;
+  border-left: var(--border-navigation) solid var(--warning);
+  background: var(--warning-tint);
+  box-shadow: none;
+}
+.ds-page .ds-drift__item {
+  border: var(--border-hair) solid var(--warning);
+  background: var(--warning-tint);
+  border-radius: var(--radius);
+}
+.ds-page .ds-drift__item[data-change='additive'] {
+  border-color: var(--rule);
+  background: var(--raised);
+}
+.ds-page .ds-drift__item[data-change='destructive'] {
+  border-color: var(--negative);
+  background: var(--negative-tint);
+}
+.ds-page .ds-drift__label {
+  color: var(--warning);
+  font: var(--text-label-weight) var(--text-label) / var(--text-label-line) var(--font-sans);
+  text-transform: uppercase;
+  letter-spacing: var(--text-label-tracking);
+}
+.ds-page [class*='shadow-'] {
+  box-shadow: none;
+}
+
+.ds-page .ds-tab__c,
+.ds-page .ds-switch,
+.ds-page .ds-switch > i {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.ds-page .ds-avatar {
+  border-radius: var(--radius-round);
+}
+
+.ds-page .ds-access-grant[data-granted='1'] {
+  background: var(--positive-tint);
+  color: var(--positive);
+}
+.ds-page .ds-access-grant[data-granted='0'] {
+  background: var(--highlight);
+  color: var(--muted);
+}
+.ds-page .ds-refresh-state[data-active='1'] {
+  color: var(--positive);
+}
+.ds-page .ds-refresh-state[data-active='0'] {
+  color: var(--muted);
+}
+.ds-page .ds-factscroll[data-filled='1'] {
+  color: var(--ink);
+}
+.ds-page .ds-factscroll[data-filled='0'] {
+  color: var(--muted);
+}
+.ds-page .ds-stats-line {
+  color: var(--muted);
+  font: var(--text-meta-weight) var(--text-meta) / var(--text-meta-line) var(--font-sans);
+}
+.ds-page .ds-stats-line > :first-child {
+  color: var(--ink-soft);
+  font-family: var(--font-code);
+}
+.ds-page .ds-page-banner {
+  margin: 0;
+}
+.ds-page .ds-load-failure {
+  border-color: var(--rule);
+  background: var(--raised);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.ds-page {
+  --text-emphasis-weight: 600;
+  --text-medium-weight: 500;
+}
+.ds-page .ds-save-button[data-inactive='1'] {
+  opacity: 0.6;
+}
+.ds-page .dx-btn,
+.ds-page .dx-pill {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+/* The Settings tabs and table are sections on the page, not nested cards. */
+.ds-page .ds-shell { border: 0; background: transparent; }
+.ds-page .ds-shell__tablist { background: transparent; }
+.ds-page .ds-cols { border: 0; border-top: var(--border-hair) solid var(--rule); }
+.ds-page .ds-tab__c { background: transparent; }
+.ds-page > .ds-page__stack > header .dx-pill { border: 0; background: transparent; color: var(--muted); }

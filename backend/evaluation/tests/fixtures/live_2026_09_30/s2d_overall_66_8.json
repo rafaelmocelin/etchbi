@@ -1,0 +1,242 @@
+{
+  "checked_at": "2026-09-30T14:04:30.274067+00:00",
+  "correction_attempt": 0,
+  "contract_id": "2baa484c69d1e92b1ecb9943629f66920560a2c229d5c8d67fa73bae61088813",
+  "prose": "**Core Growth led August 2026 on S2D at 69.2%, with North Hub trailing at 64.7% — a tight 4.5-point spread across the four squads.**\n\nSignups, FTDs and S2D per squad (manual rows excluded, tracker and import sources and both Daily and Weekly rows included):\n\n| Squad | Signups | FTDs | S2D |\n|---|---|---|---|\n| Core Growth | 3,053 | 2,113 | 69.2% |\n| South Hub | 2,546 | 1,732 | 68.0% |\n| New Markets | 2,129 | 1,427 | 67.0% |\n| North Hub | 4,989 | 3,227 | 64.7% |\n\nNorth Hub is the volume leader by a wide margin (39% of all August signups) but converts lowest, while Core Growth converts best on a mid-sized base. New Markets has the smallest volume and sits third at 67.0%. Overall August S2D across all squads was 66.8% (8,499 FTDs from 12,717 signups).",
+  "rows": [
+    {
+      "squad": "Core Growth",
+      "signups": "3053",
+      "ftds": "2113",
+      "s2d": "0.69210612512283000328"
+    },
+    {
+      "squad": "South Hub",
+      "signups": "2546",
+      "ftds": "1732",
+      "s2d": "0.68028279654359780047"
+    },
+    {
+      "squad": "New Markets",
+      "signups": "2129",
+      "ftds": "1427",
+      "s2d": "0.67026773132926256458"
+    },
+    {
+      "squad": "North Hub",
+      "signups": "4989",
+      "ftds": "3227",
+      "s2d": "0.64682301062337141712"
+    }
+  ],
+  "findings": [
+    {
+      "code": "prose_value_not_in_evidence",
+      "stage": "prose",
+      "severity": "repairable",
+      "message": "Numerical claim '66.8%' is not in the evidence.",
+      "claim_reference": "claim-19",
+      "evidence_references": [],
+      "repair_instruction": "Remove, qualify, or replace the unsupported numerical claim."
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "claim-2",
+      "text": "69.2%",
+      "value": "69.2",
+      "unit": "percent",
+      "evidence_references": [
+        "numeric_summaries.s2d.maximum",
+        "retained_rows[0].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-3",
+      "text": "64.7%",
+      "value": "64.7",
+      "unit": "percent",
+      "evidence_references": [
+        "numeric_summaries.s2d.minimum",
+        "retained_rows[3].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-4",
+      "text": "4.5",
+      "value": "4.5",
+      "unit": "number",
+      "evidence_references": [
+        "numeric_summaries.s2d.maximum",
+        "retained_rows[0].s2d",
+        "numeric_summaries.s2d.minimum",
+        "retained_rows[3].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-5",
+      "text": "3,053",
+      "value": "3053",
+      "unit": "number",
+      "evidence_references": [
+        "retained_rows[0].signups"
+      ]
+    },
+    {
+      "claim_id": "claim-6",
+      "text": "2,113",
+      "value": "2113",
+      "unit": "number",
+      "evidence_references": [
+        "retained_rows[0].ftds"
+      ]
+    },
+    {
+      "claim_id": "claim-7",
+      "text": "69.2%",
+      "value": "69.2",
+      "unit": "percent",
+      "evidence_references": [
+        "numeric_summaries.s2d.maximum",
+        "retained_rows[0].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-8",
+      "text": "2,546",
+      "value": "2546",
+      "unit": "number",
+      "evidence_references": [
+        "retained_rows[1].signups"
+      ]
+    },
+    {
+      "claim_id": "claim-9",
+      "text": "1,732",
+      "value": "1732",
+      "unit": "number",
+      "evidence_references": [
+        "retained_rows[1].ftds"
+      ]
+    },
+    {
+      "claim_id": "claim-10",
+      "text": "68.0%",
+      "value": "68.0",
+      "unit": "percent",
+      "evidence_references": [
+        "retained_rows[1].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-11",
+      "text": "2,129",
+      "value": "2129",
+      "unit": "number",
+      "evidence_references": [
+        "numeric_summaries.signups.minimum",
+        "retained_rows[2].signups"
+      ]
+    },
+    {
+      "claim_id": "claim-12",
+      "text": "1,427",
+      "value": "1427",
+      "unit": "number",
+      "evidence_references": [
+        "numeric_summaries.ftds.minimum",
+        "retained_rows[2].ftds"
+      ]
+    },
+    {
+      "claim_id": "claim-13",
+      "text": "67.0%",
+      "value": "67.0",
+      "unit": "percent",
+      "evidence_references": [
+        "retained_rows[2].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-14",
+      "text": "4,989",
+      "value": "4989",
+      "unit": "number",
+      "evidence_references": [
+        "numeric_summaries.signups.maximum",
+        "retained_rows[3].signups"
+      ]
+    },
+    {
+      "claim_id": "claim-15",
+      "text": "3,227",
+      "value": "3227",
+      "unit": "number",
+      "evidence_references": [
+        "numeric_summaries.ftds.maximum",
+        "retained_rows[3].ftds"
+      ]
+    },
+    {
+      "claim_id": "claim-16",
+      "text": "64.7%",
+      "value": "64.7",
+      "unit": "percent",
+      "evidence_references": [
+        "numeric_summaries.s2d.minimum",
+        "retained_rows[3].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-17",
+      "text": "39%",
+      "value": "39",
+      "unit": "percent",
+      "evidence_references": [
+        "retained_rows[0].signups",
+        "numeric_summaries.signups.maximum",
+        "retained_rows[3].signups"
+      ]
+    },
+    {
+      "claim_id": "claim-18",
+      "text": "67.0%",
+      "value": "67.0",
+      "unit": "percent",
+      "evidence_references": [
+        "retained_rows[2].s2d"
+      ]
+    },
+    {
+      "claim_id": "claim-19",
+      "text": "66.8%",
+      "value": "66.8",
+      "unit": "percent",
+      "evidence_references": []
+    },
+    {
+      "claim_id": "claim-20",
+      "text": "8,499",
+      "value": "8499",
+      "unit": "number",
+      "evidence_references": [
+        "retained_rows[0].ftds",
+        "retained_rows[1].ftds",
+        "retained_rows[2].ftds",
+        "retained_rows[3].ftds"
+      ]
+    },
+    {
+      "claim_id": "claim-21",
+      "text": "12,717 s",
+      "value": "12717",
+      "unit": "duration",
+      "evidence_references": [
+        "retained_rows[0].signups",
+        "retained_rows[1].signups",
+        "retained_rows[2].signups",
+        "retained_rows[3].signups"
+      ]
+    }
+  ]
+}

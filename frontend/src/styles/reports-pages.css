@@ -1,0 +1,207 @@
+/* Editorial chrome for the Reports pages. Scoped here because dashboards.css
+   still serves non-report surfaces during the migration. */
+.reports-page,
+.reports-list {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-sans);
+}
+
+.reports-page :is(h1, h2, h3) { color: var(--ink); font-family: var(--font-sans); }
+.reports-page [data-testid='dashboard-title-input'] {
+  color: var(--ink); border: 0; border-bottom: var(--border-hair) solid var(--rule-ink);
+  border-radius: var(--radius); background: transparent; font-family: var(--font-sans);
+}
+.reports-page [data-testid='dashboard-subtitle'] { color: var(--muted); }
+.reports-page [data-testid='version-conflict-toast'],
+.reports-page [data-testid='restore-undo-toast'] {
+  color: var(--ink); background: var(--raised);
+  border: var(--border-hair) solid var(--ink); border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+}
+.reports-page--unavailable { color: var(--ink); }
+.reports-page--unavailable section,
+.reports-page > section[aria-label='Deleted report'],
+.reports-page > section[aria-label='Dashboard list access denied'] {
+  color: var(--ink); background: var(--raised);
+  border: var(--border-hair) solid var(--rule); border-radius: var(--radius);
+  box-shadow: none;
+}
+.reports-page--unavailable h1 { font-size: var(--text-page); font-weight: var(--text-page-weight); }
+.reports-page--unavailable a { color: var(--ink); }
+
+.reports-list .dl-card {
+  color: var(--ink); background: transparent;
+  border: 0; border-top: var(--border-hair) solid var(--rule-ink);
+  border-radius: var(--radius); box-shadow: none;
+}
+.reports-list .dl-card:hover { background: var(--highlight); }
+.reports-list .dl-in {
+  color: var(--ink); background: transparent;
+  border: 0; border-bottom: var(--border-hair) solid var(--rule-ink);
+  border-radius: var(--radius); font-size: var(--text-body); font-family: var(--font-sans);
+}
+.reports-list .dl-seg { border: 0; border-bottom: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: transparent; }
+.reports-list .dl-seg button { border-radius: var(--radius); color: var(--ink-soft); font-family: var(--font-sans); }
+.reports-list .dl-seg button[aria-pressed='true'] { color: var(--ink); background: transparent; border-bottom: var(--border-answer) solid var(--ink); }
+.reports-list .dl-drop { color: var(--ink-soft); background: transparent; border: 0; border-bottom: var(--border-hair) solid var(--rule); border-radius: var(--radius); box-shadow: none; }
+.reports-list .dl-empty-card {
+  margin-top: 12px; padding: 32px 0;
+  background: transparent; border: 0; border-radius: var(--radius); box-shadow: none;
+}
+.reports-list .dx-btn,
+.reports-page .dx-btn {
+  min-height: 34px; height: 34px; padding-inline: 16px; border-radius: var(--radius);
+  font-family: var(--font-sans); font-size: var(--text-ui); box-shadow: none;
+}
+.reports-list .dx-pill, .reports-page .dx-pill {
+  border-radius: var(--radius); background: transparent; border-color: var(--rule);
+  color: var(--ink-soft); font-family: var(--font-sans);
+  font-size: var(--text-meta); line-height: var(--text-meta-line); font-weight: var(--text-meta-weight);
+}
+.reports-list .dl-meta, .reports-list .dl-meta *,
+.reports-list .dl-title-input { font-family: var(--font-sans); }
+.reports-list .dl-meta { color: var(--muted); }
+.reports-list .dl-dot { background: var(--rule); }
+.reports-list .dl-thumb, .reports-list .dl-draft-thumb { border-radius: var(--radius); background: var(--highlight); }
+.reports-list .dl-w { border-radius: var(--radius); background: var(--raised); border-top: var(--border-hair) solid var(--ink); }
+.reports-list .dl-wlabel { color: var(--muted); font-family: var(--font-sans); }
+.reports-list .dl-thumb-number { width: 40%; height: 10px; border-radius: var(--radius); background: var(--ink); }
+.reports-list .dl-thumb-sparkline-fill { fill: color-mix(in srgb, var(--series-1) 12%, transparent); }
+.reports-list .dl-thumb-sparkline-stroke { stroke: var(--series-1); }
+.reports-list .dl-thumb-row-line { height: 3px; border-radius: var(--radius); background: var(--rule); }
+.reports-list .dl-thumb-prose-line { height: 2px; border-radius: var(--radius); background: var(--rule); }
+.reports-list .dl-w--empty { opacity: 0.6; }
+.reports-list .dl-w--filler { opacity: 0.55; }
+.reports-list .dl-wlabel--empty { font-style: italic; }
+.reports-list .dl-draft-block--0 { opacity: 0.4; }
+.reports-list .dl-draft-block--1 { opacity: 0.25; }
+.reports-list .dl-draft-block--2 { opacity: 0.3; }
+.reports-list .dl-draft-block--3 { opacity: 0.2; }
+.reports-list .dl-draft-block--empty { opacity: 0.18; }
+.reports-list .dl-draft-block--wide { grid-column: 1 / -1; }
+.reports-list .dl-bar { background: var(--track); }
+.reports-list .dl-bar i { background: var(--series-1); }
+.reports-list .dl-clamp2 { font-size: var(--text-ui); font-weight: var(--weight-emphasis); color: var(--ink); line-height: var(--text-ui-line); }
+.reports-list button:focus-visible, .reports-list input:focus-visible, .reports-page button:focus-visible,
+.reports-page input:focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: 2px; }
+
+/* Migrated visuals: src/features/dashboards/DashboardPage.tsx */
+.reports-page .reports-page-migrated-1 { background: var(--paper); }
+.reports-page .reports-page-migrated-2 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--raised); box-shadow: none; }
+.reports-page .reports-page-migrated-3 { font-size: var(--text-page); font-weight: var(--text-page-weight); }
+.reports-page .reports-page-migrated-4 { color: var(--ink-soft); line-height: var(--text-answer-line); }
+.reports-page--detail { min-height: 100vh; padding: 32px 40px; }
+@media (max-width: 700px) {
+  .reports-page--detail { padding: var(--space-16); }
+  /* The grid already has a 16px gutter of its own. */
+  .reports-page--detail > .dashboard-grid { margin-inline: calc(-1 * var(--space-16)); }
+}
+.reports-page .reports-page-migrated-6 { background: var(--raised); border: var(--border-hair) solid var(--rule); border-radius: var(--radius); box-shadow: none; font-size: var(--text-ui); color: var(--ink); }
+.reports-page .reports-page-migrated-7 { background: none; border: none; color: var(--muted); font-size: var(--text-title); }
+.reports-page .reports-page-migrated-8 { background: var(--raised); border: var(--border-hair) solid var(--rule); border-radius: var(--radius); box-shadow: none; font-size: var(--text-ui); color: var(--ink); }
+.reports-page .reports-page-migrated-9 { background: none; border: none; color: var(--ink); font-family: var(--font-sans); font-size: var(--text-ui); font-weight: var(--weight-emphasis); text-decoration: underline; }
+.reports-page .reports-page-migrated-10 { background: none; border: none; color: var(--muted); font-size: var(--text-title); }
+.reports-page .reports-page-migrated-11 { font-size: var(--text-title); font-weight: var(--weight-emphasis); color: var(--ink); background: none; border: var(--border-hair) solid var(--rule); border-radius: var(--radius); font-family: var(--font-sans); }
+.reports-page .reports-page-migrated-12 { font-size: var(--text-title); font-weight: var(--text-title-weight); letter-spacing: var(--text-title-tracking); }
+.reports-page .reports-page-migrated-13 { font-size: var(--text-meta); color: var(--muted); letter-spacing: 0.02em; }
+.reports-page .reports-page-migrated-14 { font-size: var(--text-meta); font-weight: var(--text-meta-weight); background: var(--highlight); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-15 { font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--ink-soft); background: var(--highlight); border: var(--border-hair) solid var(--rule); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-16 { background: var(--negative-tint); font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--negative); border: var(--border-hair) solid var(--negative); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-17 { background: var(--warning-tint); font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--warning); border: var(--border-hair) solid var(--warning); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-19 { background: var(--positive-tint); font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--positive); border: var(--border-hair) solid var(--positive); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-20 { background: var(--negative-tint); font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--negative); border: var(--border-hair) solid var(--negative); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-21 { background: none; border: none; color: inherit; font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--weight-emphasis); text-decoration: underline; }
+.reports-page .reports-page-migrated-22 { background: var(--warning-tint); font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--warning); border: var(--border-hair) solid var(--warning); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-23 { font-size: var(--text-meta); font-weight: var(--text-meta-weight); color: var(--muted); background: var(--highlight); border: var(--border-hair) solid var(--rule); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-24 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-25 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-26 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-27 { border: var(--border-hair) solid var(--ink); border-radius: var(--radius); background: var(--ink); color: var(--raised); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--weight-emphasis); }
+/* The add-filter control is a regular report control, not a drop target. */
+:is(.reports-page, .cv-canvas) .dx-filterbar .dx-chip[data-variant='dashed'] {
+  border-style: solid;
+  background: var(--raised);
+}
+.reports-page .reports-page-migrated-28 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-29 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-30 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--ink); color: var(--raised); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-page-weight); }
+.reports-page .reports-page-migrated-31 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body); font-weight: var(--text-meta-weight); line-height: var(--text-ui-line); }
+.reports-page .reports-page-migrated-32 { color: var(--negative); }
+.reports-page .reports-page-migrated-33 { color: var(--ink-soft); }
+.reports-page .reports-page-migrated-34 { color: var(--ink-soft); }
+.reports-page .reports-page-migrated-35 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); }
+.reports-page .reports-page-migrated-36 { color: var(--muted); font-size: var(--text-meta); }
+.reports-page .reports-page-migrated-37 { color: var(--ink-soft); font-size: var(--text-meta); }
+.reports-page .reports-page-migrated-38 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-39 { border: var(--border-hair) solid var(--ink); border-radius: var(--radius); background: var(--ink); color: var(--paper); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-page-weight); }
+.reports-page .reports-page-migrated-40 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-41 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-42 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--negative); color: var(--raised); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--weight-emphasis); }
+.reports-page .reports-page-migrated-43 { color: var(--negative); font-size: var(--text-body); }
+.reports-page .reports-page-migrated-44 { color: var(--negative); font-size: var(--text-body); }
+.reports-page .reports-page-migrated-45 { font-size: var(--text-body); }
+.reports-page .reports-page-migrated-46 { color: var(--ink-soft); font-size: var(--text-body); }
+.reports-page .reports-page-migrated-47 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--raised); box-shadow: none; }
+.reports-page .reports-page-migrated-48 { color: var(--ink-soft); }
+.reports-page .reports-page-migrated-49 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--ink); color: var(--raised); font-family: var(--font-sans); font-size: var(--text-ui); font-weight: var(--weight-emphasis); }
+.reports-page .reports-page-migrated-50 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--highlight); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-meta); font-weight: var(--text-meta-weight); }
+.reports-page .reports-page-migrated-51 { background: var(--paper); }
+.reports-page .reports-page-migrated-52 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--raised); box-shadow: none; }
+.reports-page .reports-page-migrated-53 { font-size: var(--text-page); font-weight: var(--text-page-weight); }
+.reports-page .reports-page-migrated-54 { color: var(--ink-soft); line-height: var(--text-answer-line); }
+.reports-page .reports-page-migrated-55 { text-decoration: none; }
+
+/* Share stays a quiet header action beside the filled Publish action. */
+.reports-page .reports-page-migrated-29[class] { border: 0; background: transparent; color: var(--ink-soft); }
+
+/* Publication state is text in the header, with colour reserved for drafts. */
+.reports-page [data-testid='published-version-pill'][class] {
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--text-ui);
+  font-weight: var(--text-ui-weight);
+}
+.reports-page .reports-page-publication-draft,
+.reports-page .reports-page-publication-unpublished-changes { color: var(--warning); }
+.reports-page .reports-page-publication-published { color: var(--muted); }
+
+/* Migrated visuals: src/features/dashboards/DashboardsListPage.tsx */
+.reports-list .reports-list-migrated-1 { font-family: var(--font-sans); }
+.reports-list .reports-list-migrated-2 { color: var(--negative); font-size: var(--text-body); }
+.reports-list .reports-list-migrated-3 { color: var(--negative); font-size: var(--text-body); }
+.reports-list .reports-list-migrated-4 { font-size: var(--text-body); }
+.reports-list .reports-list-migrated-5 { font-size: var(--text-page); font-weight: var(--text-page-weight); letter-spacing: var(--text-page-tracking); color: var(--ink); }
+.reports-list .reports-list-migrated-6 { font-size: var(--text-small); color: var(--muted); }
+.reports-list .reports-list-migrated-7 { border: var(--border-hair) solid var(--rule); border-radius: var(--radius); background: var(--raised); box-shadow: none; }
+.reports-list .reports-list-migrated-8 { font-size: var(--text-title); font-weight: var(--text-title-weight); }
+.reports-list .reports-list-migrated-9 { color: var(--ink-soft); }
+.reports-list .reports-list-migrated-10 { font-size: var(--text-answer); font-weight: var(--weight-emphasis); color: var(--ink); }
+.reports-list .reports-list-migrated-11 { font-size: var(--text-small); color: var(--muted); line-height: var(--text-body-line); }
+.reports-list .reports-list-migrated-12 { font-size: var(--text-small); }
+.reports-list .reports-list-migrated-13 { border-radius: var(--radius); background: var(--ink); }
+.reports-list .reports-list-migrated-14 { font-size: var(--text-body); font-weight: var(--weight-emphasis); color: var(--ink); }
+.reports-list .reports-list-migrated-15 { font-size: var(--text-meta); color: var(--muted); }
+.reports-list .reports-list-migrated-16 { border-radius: var(--radius); background: var(--muted); }
+.reports-list .reports-list-migrated-17 { font-size: var(--text-body); font-weight: var(--weight-emphasis); color: var(--ink); }
+.reports-list .reports-list-migrated-18 { font-size: var(--text-meta); color: var(--muted); }
+.reports-list .reports-list-migrated-19 { font-size: var(--text-meta); color: var(--ink-soft); }
+.reports-list .reports-list-migrated-20 { color: var(--negative); }
+.reports-list .reports-list-migrated-21 { font-size: var(--text-small); font-weight: var(--text-meta-weight); }
+.reports-list .reports-list-migrated-22 { font-size: var(--text-ui); color: var(--muted); }
+.reports-list .reports-list-migrated-23 { color: var(--negative); }
+.reports-list .reports-list-migrated-24 { font-size: var(--text-ui); font-weight: var(--weight-emphasis); color: var(--ink); line-height: var(--text-ui-line); }
+.reports-list .reports-list-migrated-25 { border: 0; background: transparent; color: var(--muted); font-size: var(--text-meta); }
+.reports-list .reports-list-migrated-26 { border: 0; background: transparent; color: var(--warning); font-size: var(--text-meta); }
+.reports-list .reports-list-migrated-27 { font-size: var(--text-small); font-weight: var(--text-meta-weight); color: var(--ink-soft); }
+.reports-list .reports-list-migrated-28 { font-size: var(--text-meta); }
+.reports-list .reports-list-migrated-29 { font-style: italic; }
+
+.reports-page button:disabled { cursor: not-allowed; opacity: 0.65; }
+
+.reports-page-load-action[class] { display:inline-flex; align-items:center; padding:6px 14px; height:auto; border:var(--border-hair) solid var(--ink); border-radius:var(--radius); background:var(--raised); color:var(--ink); cursor:pointer; font:var(--text-ui-weight) var(--text-ui)/var(--text-ui-line) var(--font-sans); }
+
+.reports-list .dl-bar, .reports-list .dl-bar i { border-radius:var(--radius); }
+.reports-page .dl-seg button:disabled { cursor: not-allowed; opacity: 0.5; }

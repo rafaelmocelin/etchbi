@@ -1,0 +1,88 @@
+/* Scoped Phase 7 setup and admin surfaces. Imported centrally by the application entry point. */
+.workspace-settings-page,
+.widget-catalog-page,
+.health-page,
+.admin-versions {
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+.workspace-settings-page :is(button, input),
+.widget-catalog-page :is(button, input),
+.workspace-settings-dialog :is(button, input) {
+  font-family: var(--font-sans);
+}
+
+.workspace-settings-dialog,
+.workspace-settings-dialog input {
+  color: var(--ink);
+}
+
+.workspace-settings-page [role="alert"],
+.widget-catalog-page [role="alert"] {
+  border-color: var(--negative);
+  background: var(--negative-tint);
+  color: var(--ink);
+}
+
+.widget-catalog-back-link {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 8px;
+  border: var(--border-hair) solid var(--rule);
+  padding: 4px 10px;
+  background: var(--highlight);
+  color: var(--muted);
+  font-size: var(--text-meta);
+  font-weight: var(--text-label-weight);
+  text-decoration: none;
+  transition: color 120ms;
+}
+.widget-catalog-back-link:hover { color: var(--ink); }
+.widget-catalog-id { color: var(--muted); font-family: var(--font-code); font-size: var(--text-meta); }
+.widget-catalog-size { color: var(--muted); font-size: var(--text-meta); }
+
+.admin-versions {
+  display: flex;
+  max-width: 900px;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: 32px 40px;
+}
+.admin-state { display: block; max-width: none; }
+.admin-page-title { margin: 0; color: var(--ink); font-size: var(--text-page); font-weight: var(--text-page-weight); line-height: var(--text-page-line); letter-spacing: var(--text-page-tracking); }
+.admin-page-description { margin-top: 4px; color: var(--muted); font-size: var(--text-body); }
+.admin-muted { color: var(--muted); font-size: var(--text-ui); }
+.admin-error { color: var(--ink-soft); font-size: var(--text-body); }
+.admin-versions .admin-code { font-family: var(--font-code); }
+.admin-table-copy { font-size: var(--text-ui); }
+.admin-catalog-version { margin-left: 8px; }
+.admin-versions .admin-stale-version { border-color: var(--warning); background: var(--warning-tint); color: var(--warning); }
+
+.health-page { min-height: 100vh; padding: 32px; background: var(--paper); }
+.health-page h1 { margin: 0 0 32px; font-size: var(--text-title); font-weight: var(--weight-emphasis); }
+.health-page h2 { margin: 0 0 16px; font-size: var(--text-body); font-weight: var(--text-label-weight); }
+.health-page section { margin-bottom: 48px; }
+.health-page .health-card { overflow: hidden; margin-bottom: 48px; border-bottom: var(--border-hair) solid var(--rule); background: transparent; box-shadow: none; }
+.health-page .health-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.health-page .health-swatch { overflow: hidden; border: var(--border-hair) solid var(--rule); }
+.health-page .health-swatch-color { height: 48px; border-bottom: var(--border-hair) solid var(--rule); }
+.health-page .health-swatch-labels { padding: 6px 8px; }
+.health-page .health-token-name { margin: 0; font-family: var(--font-code); font-size: var(--text-meta); }
+.health-page .health-token-description { margin: 0; color: var(--muted); font-size: var(--text-label); }
+.health-page .health-type-samples { display: flex; flex-direction: column; gap: 8px; }
+.health-page .health-type-sample { margin: 0; font-family: var(--font-sans); font-size: var(--text-body); }
+.health-page .health-type-sample[data-weight="400"] { font-weight: var(--text-body-weight); }
+.health-page .health-type-sample[data-weight="500"] { font-weight: var(--text-label-weight); }
+.health-page .health-type-sample[data-weight="600"] { font-weight: var(--weight-emphasis); }
+.health-page .health-type-sample[data-weight="700"] { font-weight: var(--weight-strong); }
+.health-page .health-type-sample[data-weight="800"] { font-weight: var(--text-page-weight); }
+.health-page .health-components { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.workspace-settings-page .admin-page-title,
+.widget-catalog-page .admin-page-title { font-size: var(--text-page); font-weight: var(--text-page-weight); line-height: var(--text-page-line); letter-spacing: var(--text-page-tracking); }
+.workspace-settings-page .admin-section-title,
+.widget-catalog-page .admin-section-title,
+.admin-versions .admin-section-title { font-size: var(--text-title); font-weight: var(--text-title-weight); line-height: var(--text-title-line); letter-spacing: var(--text-title-tracking); }
+.widget-catalog-page textarea { font-family: var(--font-code); }
+.workspace-settings-dialog.workspace-settings-dialog { max-height: calc(100dvh - var(--space-48)); overflow-y: auto; }

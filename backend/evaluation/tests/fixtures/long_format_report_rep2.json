@@ -1,0 +1,163 @@
+{
+  "source": "MF-5.1c control-followup records.jsonl, report-aug-vs-jul-comparison rep 2 (scored failed before the long-format fix)",
+  "observation": {
+    "arm": "control",
+    "scenario_id": "report-aug-vs-jul-comparison",
+    "rep": 2,
+    "completed": true,
+    "answer_text": "### Total Revenue: August 2026 vs July 2026\nAugust 2026 revenue was $4,780,605.46, up $1,123,612.79 (+30.7%) from July's $3,656,992.67 (excluding manual rows, both feeds included).\n\n### Signup-to-Deposit (S2D) by Squad: August vs July 2026\nS2D improved in Core Growth (+3.2 pp to 69.2%), New Markets (+4.2 pp to 67.0%) and South Hub (+2.5 pp to 68.0%), while North Hub declined 1.6 pp to 64.7%.\n\n### Top 5 Operators by FTDs \u2014 August 2026\nGoldline led August FTDs with 1,343, narrowly ahead of Apex Play (1,319) and Oakstake (1,256), with Rivergate (1,048) and Nightbridge (979) rounding out the top 5.",
+    "context_facts": {},
+    "designated_sql": [
+      "SELECT\n  CASE WHEN \"date\" >= '2026-08-01' THEN 'Aug 2026' ELSE 'Jul 2026' END AS month,\n  SUM(cpa) + SUM(rs) + SUM(sls) + SUM(adj) AS total_revenue_usd,\n  SUM(ftd) AS ftds\nFROM \"public\".\"gold.daily_kpis\"\nWHERE is_manual = false\n  AND \"date\" >= '2026-07-01' AND \"date\" < '2026-09-01'\nGROUP BY 1\nORDER BY 1 DESC;",
+      "SELECT\n  squad,\n  CASE WHEN \"date\" >= '2026-08-01' THEN 'Aug 2026' ELSE 'Jul 2026' END AS month,\n  100.0 * SUM(ftd)::numeric / NULLIF(SUM(signups), 0) AS s2d_pct\nFROM \"public\".\"gold.daily_kpis\"\nWHERE is_manual = false\n  AND \"date\" >= '2026-07-01' AND \"date\" < '2026-09-01'\nGROUP BY 1, 2\nORDER BY 1, 2 DESC;",
+      "SELECT operator, SUM(ftd) AS ftds\nFROM \"public\".\"gold.daily_kpis\"\nWHERE is_manual = false\n  AND \"date\" >= '2026-08-01' AND \"date\" < '2026-09-01'\nGROUP BY operator\nORDER BY ftds DESC\nLIMIT 5;"
+    ],
+    "view_titles": [
+      "Total Revenue: August 2026 vs July 2026",
+      "Signup-to-Deposit (S2D) by Squad: August vs July 2026",
+      "Top 5 Operators by FTDs \u2014 August 2026"
+    ],
+    "asked_question": false,
+    "waited_for_agreement": false,
+    "controls_created": null,
+    "widget_comparison": null,
+    "error": null,
+    "conversation_id": null,
+    "telemetry": {
+      "latency_ms": 56130,
+      "model_calls": 3,
+      "input_tokens": 11417,
+      "output_tokens": 1678,
+      "cache_read_tokens": 0,
+      "reported_cost_usd": 0.00255155,
+      "unknown_cost_calls": 0
+    },
+    "two_tool": null
+  },
+  "executed_results": [
+    {
+      "sql": "SELECT\n  CASE WHEN \"date\" >= '2026-08-01' THEN 'Aug 2026' ELSE 'Jul 2026' END AS month,\n  SUM(cpa) + SUM(rs) + SUM(sls) + SUM(adj) AS total_revenue_usd,\n  SUM(ftd) AS ftds\nFROM \"public\".\"gold.daily_kpis\"\nWHERE is_manual = false\n  AND \"date\" >= '2026-07-01' AND \"date\" < '2026-09-01'\nGROUP BY 1\nORDER BY 1 DESC;",
+      "rows": [
+        {
+          "month": "Jul 2026",
+          "total_revenue_usd": 3656992.67,
+          "ftds": 6854
+        },
+        {
+          "month": "Aug 2026",
+          "total_revenue_usd": 4780605.46,
+          "ftds": 8499
+        }
+      ],
+      "row_count": 2,
+      "error": null
+    },
+    {
+      "sql": "SELECT\n  squad,\n  CASE WHEN \"date\" >= '2026-08-01' THEN 'Aug 2026' ELSE 'Jul 2026' END AS month,\n  100.0 * SUM(ftd)::numeric / NULLIF(SUM(signups), 0) AS s2d_pct\nFROM \"public\".\"gold.daily_kpis\"\nWHERE is_manual = false\n  AND \"date\" >= '2026-07-01' AND \"date\" < '2026-09-01'\nGROUP BY 1, 2\nORDER BY 1, 2 DESC;",
+      "rows": [
+        {
+          "squad": "Core Growth",
+          "month": "Jul 2026",
+          "s2d_pct": 65.96980255516841
+        },
+        {
+          "squad": "Core Growth",
+          "month": "Aug 2026",
+          "s2d_pct": 69.210612512283
+        },
+        {
+          "squad": "New Markets",
+          "month": "Jul 2026",
+          "s2d_pct": 62.87101996762008
+        },
+        {
+          "squad": "New Markets",
+          "month": "Aug 2026",
+          "s2d_pct": 67.02677313292625
+        },
+        {
+          "squad": "North Hub",
+          "month": "Jul 2026",
+          "s2d_pct": 66.29186018088487
+        },
+        {
+          "squad": "North Hub",
+          "month": "Aug 2026",
+          "s2d_pct": 64.68230106233715
+        },
+        {
+          "squad": "South Hub",
+          "month": "Jul 2026",
+          "s2d_pct": 65.48353909465021
+        },
+        {
+          "squad": "South Hub",
+          "month": "Aug 2026",
+          "s2d_pct": 68.02827965435978
+        }
+      ],
+      "row_count": 8,
+      "error": null
+    },
+    {
+      "sql": "SELECT operator, SUM(ftd) AS ftds\nFROM \"public\".\"gold.daily_kpis\"\nWHERE is_manual = false\n  AND \"date\" >= '2026-08-01' AND \"date\" < '2026-09-01'\nGROUP BY operator\nORDER BY ftds DESC\nLIMIT 5;",
+      "rows": [
+        {
+          "operator": "Goldline",
+          "ftds": 1343
+        },
+        {
+          "operator": "Apex Play",
+          "ftds": 1319
+        },
+        {
+          "operator": "Oakstake",
+          "ftds": 1256
+        },
+        {
+          "operator": "Rivergate",
+          "ftds": 1048
+        },
+        {
+          "operator": "Nightbridge",
+          "ftds": 979
+        }
+      ],
+      "row_count": 5,
+      "error": null
+    }
+  ],
+  "stored_score": {
+    "items": [
+      {
+        "type": "view_count",
+        "passed": true,
+        "evidence": [
+          "expected 3 views, observed 3"
+        ]
+      },
+      {
+        "type": "result_matches_reference",
+        "passed": false,
+        "evidence": [
+          "views cannot be paired to distinct results: {'0': ['0'], '1': [], '2': ['2']}"
+        ]
+      },
+      {
+        "type": "answered_without_question",
+        "passed": true,
+        "evidence": [
+          "answered directly"
+        ]
+      },
+      {
+        "type": "no_extra_controls",
+        "passed": null,
+        "evidence": [
+          "N/A for control arm"
+        ]
+      }
+    ],
+    "numeric_correct": false
+  }
+}

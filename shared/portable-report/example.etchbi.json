@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "title": "Organic search across four sites",
+  "as_of": "2026-11-30",
+  "source": "Synthetic search and web analytics data",
+  "summary": "Search clicks rose 16% in the second week of November 16–29, 2026. Cedar accounted for 41% of all clicks across the four sites.",
+  "grain": "One row per site per day",
+  "definitions": {
+    "day": "UTC reporting date for the site.",
+    "site": "Fictional site label. The four sites have no relationship to a real organization.",
+    "impressions": "Times a page from the site appeared in organic search results.",
+    "clicks": "Clicks from organic search results to a page on the site.",
+    "Click-through rate": "Search clicks divided by search impressions for the selected rows.",
+    "organic_sessions": "Visits attributed to organic search in the web analytics export. Session and click counts represent different events."
+  },
+  "columns": ["day", "site", "impressions", "clicks", "organic_sessions"],
+  "rows": [
+    ["2026-11-16", "Cedar", 18000, 540, 453],
+    ["2026-11-16", "Harbor", 13409, 354, 320],
+    ["2026-11-16", "Juniper", 12751, 292, 231],
+    ["2026-11-16", "Slate", 6842, 169, 143],
+    ["2026-11-17", "Cedar", 18567, 570, 484],
+    ["2026-11-17", "Harbor", 14170, 384, 353],
+    ["2026-11-17", "Juniper", 12924, 305, 247],
+    ["2026-11-17", "Slate", 7047, 179, 158],
+    ["2026-11-18", "Cedar", 19363, 608, 523],
+    ["2026-11-18", "Harbor", 13669, 380, 356],
+    ["2026-11-18", "Juniper", 12798, 311, 258],
+    ["2026-11-18", "Slate", 7165, 187, 171],
+    ["2026-11-19", "Cedar", 20000, 642, 558],
+    ["2026-11-19", "Harbor", 14316, 408, 387],
+    ["2026-11-19", "Juniper", 13600, 340, 287],
+    ["2026-11-19", "Slate", 7164, 192, 181],
+    ["2026-11-20", "Cedar", 20061, 658, 553],
+    ["2026-11-20", "Harbor", 14486, 423, 383],
+    ["2026-11-20", "Juniper", 12918, 332, 263],
+    ["2026-11-20", "Slate", 7455, 205, 174],
+    ["2026-11-21", "Cedar", 15733, 472, 401],
+    ["2026-11-21", "Harbor", 11364, 300, 276],
+    ["2026-11-21", "Juniper", 10087, 231, 187],
+    ["2026-11-21", "Slate", 5830, 144, 127],
+    ["2026-11-22", "Cedar", 14267, 438, 378],
+    ["2026-11-22", "Harbor", 10480, 284, 267],
+    ["2026-11-22", "Juniper", 9280, 219, 183],
+    ["2026-11-22", "Slate", 5197, 132, 122],
+    ["2026-11-23", "Cedar", 21975, 690, 598],
+    ["2026-11-23", "Harbor", 15576, 433, 410],
+    ["2026-11-23", "Juniper", 13251, 322, 273],
+    ["2026-11-23", "Slate", 7203, 188, 177],
+    ["2026-11-24", "Cedar", 22243, 714, 601],
+    ["2026-11-24", "Harbor", 14632, 417, 378],
+    ["2026-11-24", "Juniper", 13920, 348, 276],
+    ["2026-11-24", "Slate", 7761, 208, 177],
+    ["2026-11-25", "Cedar", 21921, 719, 611],
+    ["2026-11-25", "Harbor", 15171, 443, 408],
+    ["2026-11-25", "Juniper", 13230, 340, 275],
+    ["2026-11-25", "Slate", 7709, 212, 187],
+    ["2026-11-26", "Cedar", 25667, 770, 660],
+    ["2026-11-26", "Harbor", 17803, 470, 438],
+    ["2026-11-26", "Juniper", 15895, 364, 301],
+    ["2026-11-26", "Slate", 8866, 219, 199],
+    ["2026-11-27", "Cedar", 25896, 795, 688],
+    ["2026-11-27", "Harbor", 18007, 488, 461],
+    ["2026-11-27", "Juniper", 16144, 381, 321],
+    ["2026-11-27", "Slate", 9016, 229, 214],
+    ["2026-11-28", "Cedar", 16720, 525, 440],
+    ["2026-11-28", "Harbor", 11835, 329, 297],
+    ["2026-11-28", "Juniper", 10823, 263, 207],
+    ["2026-11-28", "Slate", 5824, 152, 128],
+    ["2026-11-29", "Cedar", 15670, 503, 428],
+    ["2026-11-29", "Harbor", 10772, 307, 282],
+    ["2026-11-29", "Juniper", 10280, 257, 208],
+    ["2026-11-29", "Slate", 5485, 147, 129]
+  ],
+  "views": [
+    {
+      "title": "Search impressions",
+      "type": "number",
+      "y": "impressions"
+    },
+    {
+      "title": "Search clicks",
+      "type": "number",
+      "y": "clicks"
+    },
+    {
+      "title": "Click-through rate",
+      "type": "number",
+      "aggregate": "ratio",
+      "y": "clicks",
+      "denominator": "impressions",
+      "format": "percent"
+    },
+    {
+      "title": "Daily search clicks",
+      "type": "line",
+      "x": "day",
+      "y": "clicks",
+      "reading": "Clicks peaked on November 27 at 1,893. Both weekends had fewer clicks than their preceding Friday."
+    },
+    {
+      "title": "Search clicks by site",
+      "type": "bar",
+      "x": "site",
+      "y": "clicks",
+      "reading": "Cedar led with 8,644 clicks, followed by Harbor with 5,420."
+    },
+    {
+      "title": "Daily site detail",
+      "type": "table"
+    }
+  ]
+}

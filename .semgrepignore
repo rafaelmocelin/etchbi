@@ -1,0 +1,27 @@
+# Semgrep scans product source. A custom file replaces Semgrep's defaults, so the
+# usual exclusions are restated here. Each excluded path below was reviewed, and
+# the reason is given next to it.
+
+:include .gitignore
+node_modules/
+
+# Tests and test harnesses.
+tests/
+__tests__/
+*.test.ts
+*.test.tsx
+frontend/e2e/
+# Local journey harnesses. Not in the image.
+infra/journeys/
+frontend/scripts/journeys/
+# Browser smoke harness for the widget spike. It plays the host page.
+backend/mcp_server/widget_spike/smoke.cjs
+
+# Generated evidence and one-off screening scripts. Not in the image.
+quality-reports/
+
+# Alembic revisions: fixed DDL and data fixes built from module constants.
+backend/migrations/versions/
+
+# Developer, seeding and acceptance scripts. Not in the image.
+infra/scripts/
