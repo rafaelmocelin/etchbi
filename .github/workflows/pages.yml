@@ -2,6 +2,13 @@ name: Pages
 
 on:
   workflow_dispatch:
+    inputs:
+      release_version:
+        type: string
+        required: false
+      release_digest:
+        type: string
+        required: false
 
 permissions: {}
 
@@ -34,6 +41,8 @@ jobs:
       - run: python3 infra/scripts/build_report_kit.py
       - name: Stage site
         env:
+          RELEASE_VERSION: ${{ inputs.release_version || vars.ETCHBI_RELEASE_VERSION }}
+          RELEASE_DIGEST: ${{ inputs.release_digest || vars.ETCHBI_RELEASE_DIGEST }}
           COSIGN_PUBLIC_KEY: ${{ vars.COSIGN_PUBLIC_KEY }}
         run: |
           set -euo pipefail
@@ -41,6 +50,12 @@ jobs:
           if [[ -n "$COSIGN_PUBLIC_KEY" ]]; then
             printf '%s\n' "$COSIGN_PUBLIC_KEY" > "$RUNNER_TEMP/cosign.pub"
             set -- "$@" --cosign-pub "$RUNNER_TEMP/cosign.pub"
+          fi
+          if [[ -n "$RELEASE_VERSION" ]]; then
+            set -- "$@" --release-version "$RELEASE_VERSION"
+          fi
+          if [[ -n "$RELEASE_DIGEST" ]]; then
+            set -- "$@" --release-digest "$RELEASE_DIGEST"
           fi
           python3 infra/scripts/build_site.py "$@"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa

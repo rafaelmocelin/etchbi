@@ -14,18 +14,69 @@ EtchBI turns business data into interactive Reports. Connect PostgreSQL or StarR
 
 A connected assistant uses its own model. EtchBI can return a published Report, run an approved calculation or create a private draft depending on your permissions.
 
-## Install from a checkout
+## Install
 
-These steps build the image from the source on your machine. EtchBI is available under [AGPL-3.0](LICENSE).
+On macOS or Linux, run this command in a terminal with Docker and Compose v2 installed (OrbStack, Docker Desktop or Docker Engine).
 
-### Requirements
+```sh
+curl -fsSL https://rafaelmocelin.github.io/etchbi/install.sh | sh
+```
 
-- Git.
-- Docker with the `docker compose` command. Confirm it works with `docker compose version`.
-- Network access during the build, to download base images and locked packages.
-- Optional model access for chat, conversational editing and the Configurator. The sample Report, file imports and saved-query refresh work without a model key.
+To inspect the [installer](https://rafaelmocelin.github.io/etchbi/install.sh) first, use this variant. Quitting `less` starts the install.
 
-### Build and start
+```sh
+f=$(mktemp) && curl -fsSL https://rafaelmocelin.github.io/etchbi/install.sh -o "$f" && less "$f" && sh "$f"; rm -f "$f"
+```
+
+You need network access and permission to run Docker without `sudo`. The installer needs no Git or admin rights. A model key is optional. Install `cosign` 2.x, `jq` and `bash` for automatic verification of the release signature and software bill of materials (SBOM) when `cosign.pub` is published.
+
+The installer checks Docker and offers to start OrbStack or Docker Desktop on macOS. It pulls the image by its pinned digest and finds a free port on `127.0.0.1` starting at 8000. All install methods default to the Compose project `etchbi-install`. If you already use that project, [back it up](deploy/backup-restore.md) first because the installer reuses its volumes.
+
+### Manage your install
+
+The installer saves settings in `~/.etchbi` and puts `etchbi` in `~/.local/bin`. If that directory is missing from your `PATH`, run the export command the installer prints.
+
+| Command | What it does |
+|---|---|
+| `etchbi start` | Start EtchBI. |
+| `etchbi stop` | Stop EtchBI and keep your data and secrets. |
+| `etchbi restart` | Stop and start EtchBI. |
+| `etchbi status` | Show the version, address and service health. |
+| `etchbi open` | Open EtchBI in your browser. |
+| `etchbi logs` | Show service logs. |
+| `etchbi update` | Install the latest release. Back up first. |
+| `etchbi doctor` | Check Docker, Compose, the configured port and service health. |
+| `etchbi uninstall` | Remove the containers but keep the volumes and `~/.etchbi/.env`. |
+| `etchbi uninstall --purge` | Permanently delete both volumes, local settings and the command after confirmation. |
+
+### First run
+
+The installer opens your browser when EtchBI passes its health check. You can explore the sample Report without a model key.
+
+1. **Create the first Admin.** A new install opens the setup page. Enter a workspace name, your name, an email address and a password of at least 12 characters. This creates the Admin account and the workspace. Do this before anyone else can reach the address, because whoever completes setup first owns the install.
+2. **Choose Set up later.** Setup offers to connect a model. **Set up later** skips it, and you can add one in Workspace settings. The step does not appear if you already gave the install a usable model key.
+3. **Explore the sample.** EtchBI opens the **Sample performance report** after setup. You can also pick it from **Datasets → Daily KPIs → Reports**. Change **Period** to explore four views of synthetic affiliate KPIs for August 2026. No model call is made. If the Datasets page is empty, choose **Try the sample dataset**.
+4. **Restart and check.** Run `etchbi restart`, then `etchbi status`. Once the API is healthy, reload the Report at the address shown. Your account and data persist in Docker volumes. A signed-out browser should show the sign-in page instead of setup, and a signed-out request to `/api/auth/session` should return `401`.
+5. **Add your own data.** In **Datasets → New dataset**, choose **Import a file** for a snapshot. For a live source, add a dedicated read-only account in **Connections**, then select a table or view and follow the Configurator, which needs a model. See the [data source guide](deploy/data-sources.md) for permissions and limits.
+
+The install also serves the offline kit at `/etchbi-offline.zip` and the viewer at `/etchbi-report.html` without a workspace login. The kit includes only the viewer, instructions, license and a fictional example.
+
+### Install a release image by digest (manual)
+
+Use the source checkout that matches the release so the Compose file and image agree. Run the commands from the repository root.
+
+Get the image digest from the [release notes](https://github.com/rafaelmocelin/etchbi/releases) and the public signing key from a channel you trust. Follow [release image verification](deploy/release-verification.md) to check the signature and SBOM of one exact digest. It needs `cosign` and `jq`. After it passes, put that same reference in `deploy/.env` as `ETCHBI_IMAGE=ghcr.io/rafaelmocelin/etchbi@sha256:<digest>`. The release image supports native `linux/amd64` and `linux/arm64`. Docker selects the host platform automatically, including on Apple Silicon. Start without building.
+
+```bash
+docker compose -f deploy/docker-compose.yml pull --policy always api
+docker compose -f deploy/docker-compose.yml up -d --no-build
+```
+
+A tag such as `latest` can move and is not a verified install. Check `docker compose -f deploy/docker-compose.yml ps` and open `http://localhost:8000` once the API is healthy.
+
+### Build from a source checkout
+
+You need Git and Docker with Compose v2. The build downloads base images and locked packages.
 
 Clone [EtchBI](https://github.com/rafaelmocelin/etchbi) or use your existing checkout. Run every command below from the repository root.
 
@@ -40,35 +91,7 @@ Remove any release image and platform settings before switching to a source buil
 
 To use another host port, add `ETCHBI_PORT=8080` to `deploy/.env`, run the `up` command again and open `http://localhost:8080`.
 
-### Or install a release image by digest
-
-Get the image digest from the [release notes](https://github.com/rafaelmocelin/etchbi/releases) and the public signing key from a channel you trust. Follow [release image verification](deploy/release-verification.md) to check the signature and SBOM of one exact digest. It needs `cosign` and `jq`. After it passes, put that same reference in `deploy/.env` as `ETCHBI_IMAGE=ghcr.io/rafaelmocelin/etchbi@sha256:<digest>`. The release image supports native `linux/amd64` and `linux/arm64`. Docker selects the host platform automatically, including on Apple Silicon. Start without building.
-
-```bash
-docker compose -f deploy/docker-compose.yml pull --policy always api
-docker compose -f deploy/docker-compose.yml up -d --no-build
-```
-
-Use the checkout that matches the release, so the Compose file and the image agree. A tag such as `latest` can move and is not a verified install.
-
-### First run
-
-1. **Create the first Admin.** A new install opens the setup page. Enter a workspace name, your name, an email address and a password of at least 12 characters. This creates the Admin account and the workspace. Do this before anyone else can reach the address, because whoever completes setup first owns the install.
-2. **Choose Set up later.** Setup offers to connect a model. **Set up later** skips it, and you can add one in Workspace settings. The step does not appear if you already gave the install a usable model key.
-3. **Explore the sample.** EtchBI opens the **Sample performance report** after setup. You can also pick it from **Datasets → Daily KPIs → Reports**. Change **Period** to explore four views of synthetic affiliate KPIs for August 2026. No model call is made. If the Datasets page is empty, choose **Try the sample dataset**.
-4. **Restart and check.** Your account and data are kept in Docker volumes.
-
-   ```bash
-   docker compose -f deploy/docker-compose.yml restart
-   docker compose -f deploy/docker-compose.yml ps
-   ```
-
-   When the api is healthy, reload the Report. In a signed-out browser you should see the sign-in page, not the setup page. `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/api/auth/session` prints `401`.
-5. **Add your own data.** In **Datasets → New dataset**, choose **Import a file** for a snapshot. For a live source, add a dedicated read-only account in **Connections**, then select a table or view and follow the Configurator, which needs a model. See the [data source guide](deploy/data-sources.md) for permissions and limits.
-
-To stop the install and keep its data, run `docker compose -f deploy/docker-compose.yml down`. Start it again with `up -d`.
-
-The install also serves the offline kit at `/etchbi-offline.zip` and the viewer at `/etchbi-report.html` without a workspace login. The kit includes only the viewer, instructions, license and a fictional example.
+For either checkout method, run `docker compose -f deploy/docker-compose.yml down` to stop and keep your data. Start again with `up -d`. Adding `-v` to `down` permanently deletes both volumes, including generated secrets.
 
 ### Network access
 
@@ -160,7 +183,9 @@ All settings are optional. With none set, the install starts, generates its secr
 | `BEDROCK_RUNTIME_ENDPOINT` | empty | Bedrock runtime endpoint. |
 | `ETCHBI_BEDROCK_MODEL_ID` | empty | Bedrock model ID. Required when `ETCHBI_LLM_PROVIDER=bedrock`. |
 
-Compose reads `deploy/.env` automatically. Add or edit lines there, using [the example file](deploy/.env.example) as the list of settings, then apply them:
+For a guided install, edit `~/.etchbi/.env` and run `etchbi stop` followed by `etchbi start`.
+
+For a checkout, Compose reads `deploy/.env` automatically. Add or edit lines there, using [the example file](deploy/.env.example) as the list of settings, then apply them:
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d
@@ -217,14 +242,14 @@ Do not lose the secrets volume. If you keep the database but lose the secrets, t
 
 Earlier versions could accept an empty password for an invited account. Empty passwords can no longer sign in. Older nonempty passwords still work. If you suspect an account had an empty password, restrict access and review that account's memberships and recent activity. An upgrade alone leaves existing sessions in place. Use [account recovery](deploy/account-recovery.md) to replace an unusable password and end prior access. Stop older API versions before migrating.
 
-Back up first. For a source build, get the newer source and rebuild:
+Back up first. For a guided install, run `etchbi update`. For a source build, get the newer source and rebuild:
 
 ```bash
 git pull
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-For a digest install, verify the new digest, replace `ETCHBI_IMAGE` in `deploy/.env`, check out the matching source and repeat the pull and start commands above.
+For a manual digest install, verify the new digest, replace `ETCHBI_IMAGE` in `deploy/.env`, check out the matching source and repeat the pull and start commands above.
 
 Migrations run when the api starts. There is no tested downgrade. To go back, restore the backup into an install running the earlier version.
 
@@ -232,7 +257,9 @@ The image runs as a non-root user (uid and gid 10001). A secrets volume created 
 
 ### Reset
 
-To erase an install and return to the setup page:
+For a guided install, `etchbi uninstall --purge` permanently removes the data, secrets, settings and CLI. Run the installer again to start fresh.
+
+To erase a checkout install and return to the setup page:
 
 ```bash
 docker compose -f deploy/docker-compose.yml down -v

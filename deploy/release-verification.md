@@ -155,6 +155,14 @@ workflow file.
   the `release` environment) when staging `cosign.pub` for GitHub Pages. Set
   that repository variable to the same PEM public key (never the private key)
   if you want Pages to serve `cosign.pub`.
+- **One-command installer.** After promotion, set the optional repository
+  variables `ETCHBI_RELEASE_VERSION` (such as `v0.2.0`) and
+  `ETCHBI_RELEASE_DIGEST` (the index `sha256:` digest). Run Pages to publish
+  `latest.env` and checksums. The `workflow_dispatch` inputs `release_version`
+  and `release_digest` override their respective defaults for one run. Supply
+  both values or omit both. Without them the installer requires `--image`.
+  The installer trusts Pages for the scripts, checksums and public key.
+  For independent verification, follow the manual steps above.
 - **Multi-platform attestation note.** `release-image.yml` verifies and
   attaches separate `linux/amd64` and `linux/arm64` SPDX attestations to the
   multi-arch index digest. `deploy/verify-release.sh` verifies every present

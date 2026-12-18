@@ -473,3 +473,8 @@ def test_actionlint_and_shellcheck_pass():
         [shellcheck, str(STEPS), str(STEPS.parent / "verify-release.sh")], capture_output=True, text=True
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    result = subprocess.run(
+        [shellcheck, "-s", "sh", str(STEPS.parent / "install.sh"), str(STEPS.parent / "etchbi-cli.sh")],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr

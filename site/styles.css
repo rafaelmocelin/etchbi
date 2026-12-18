@@ -375,6 +375,17 @@ pre {
   margin-top: var(--space-8);
 }
 
+details {
+  margin-top: var(--space-16);
+  border-top: 1px solid var(--rule);
+}
+
+summary {
+  padding-block: var(--space-12);
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .command {
   display: flex;
   flex-wrap: wrap;
