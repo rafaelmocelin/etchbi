@@ -325,7 +325,10 @@ export function McpTokensDialog({ close, restoreFocus, ...account }: McpTokensDi
         </DialogHeader>
 
         <Tabs value={assistant} onValueChange={changeAssistant} activationMode="manual">
-          <TabsList aria-label="Assistant" className="grid grid-cols-2 sm:grid-cols-4">
+          <TabsList
+            aria-label="Assistant"
+            className="grid grid-cols-2 sm:grid-cols-[1fr_1fr_auto_1fr_auto] sm:gap-x-3"
+          >
             {Object.entries(ASSISTANTS).map(([id, name]) => (
               <TabsTrigger key={id} value={id} disabled={busy} className="justify-center px-1">
                 {name}

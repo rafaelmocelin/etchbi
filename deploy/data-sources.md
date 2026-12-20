@@ -92,7 +92,7 @@ Reduce the number of groups if it exceeds these limits.
    the container itself.
 2. Enter the host, port, database and dedicated reader credentials. Use the
    grant examples in the form with the database administrator.
-   Leave **Require verified TLS** on for a network database. Use the
+   Keep certificate verification on for a network database. Use the
    hostname on the certificate. The API and worker must both trust the
    issuing authority. Arrange private CA trust with whoever manages the
    installation. A browser certificate alone covers a different connection.
@@ -107,9 +107,16 @@ Reduce the number of groups if it exceeds these limits.
      keeps the [driver default](https://magicstack.github.io/asyncpg/current/api/index.html#asyncpg.connect),
      which can allow an unencrypted session.
    - **StarRocks** uses the frontend MySQL protocol port, usually 9030.
-     Grant `SELECT` directly to a dedicated user. The probe rejects grants
-     it cannot verify. The cluster administrator must also check the
-     built-in public role.
+     **Verify certificate** checks the hostname and issuing authority. For a
+     private CA, paste its public PEM certificate or bundle (up to 64 KiB).
+     **Encrypted (private network)** requires TLS without verifying server
+     identity. Use it only on a trusted private network or VPN.
+     **None (unencrypted)** sends traffic in clear text.
+     Grant `SELECT` directly or through active read-only roles. EtchBI
+     inspects every assigned role, including inherited and inactive roles,
+     with `SHOW GRANTS FOR ROLE` (up to 64 roles and five levels). It rejects
+     write privileges and grants it cannot verify. The cluster administrator
+     must keep the built-in `public` role read-only.
 3. Choose **Test connection**, save the tested settings, then choose **New
    dataset** and a readable table or view. The Configurator uses the workspace
    model to ask about grain, metric definitions, units and dates. Review these

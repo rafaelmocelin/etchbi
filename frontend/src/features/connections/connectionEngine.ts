@@ -48,3 +48,22 @@ export function grantRequest(
     ...(existingReader && { existingReader }),
   }
 }
+
+export type TlsMode = 'verify_identity' | 'required' | 'disabled'
+
+export interface TlsFields {
+  tls?: boolean
+  tls_mode?: TlsMode
+  tls_ca_pem?: string | null
+}
+
+export function tlsFields(engine: ConnectionEngine | undefined, source: TlsFields = {}) {
+  const verified = source.tls ?? databaseSettings(engine).verified_tls_option
+  if (engine !== 'starrocks') return { tls: verified }
+  const mode = source.tls_mode ?? (verified ? 'verify_identity' : 'disabled')
+  return {
+    tls: mode === 'verify_identity',
+    tls_mode: mode,
+    tls_ca_pem: mode === 'verify_identity' ? source.tls_ca_pem ?? null : null,
+  }
+}

@@ -83,6 +83,10 @@ async def test_approved_file_totals_station_rates_and_missing_weekend(
         **dataset,
         "date_range": WEEKEND,
         "reporting_date": "date",
+        "metrics": [],
+        "units": {
+            k: {"format": "number"} for k in ("date", "station", "parcels", "late")
+        },
         "columns": [
             {"name": "date", "type": "date"},
             {"name": "station", "type": "category"},
@@ -202,7 +206,16 @@ async def test_postgres_actual_types_zero_denominator_and_bounds(monkeypatch):
                         "columns": [
                             {"name": name}
                             for name in ("day", "squad", "clicks", "signups")
-                        ]
+                        ],
+                        "metrics": [
+                            {
+                                "name": "revenue",
+                                "unit": "USD",
+                                "format": "integer",
+                                "expression_sql": "SUM(clicks) + SUM(signups)",
+                                "description": "Sales",
+                            }
+                        ],
                     },
                 )
             )
@@ -214,6 +227,31 @@ async def test_postgres_actual_types_zero_denominator_and_bounds(monkeypatch):
             ],
             "group_by": ["squad"],
         }
+        description = await analysis.dispatch(
+            w.admin,
+            "describe_dataset",
+            {"dataset_id": args["dataset_id"]},
+            authorize=_allow,
+        )
+        assert description["metrics"] == [
+            {
+                "name": "revenue",
+                "unit": "USD",
+                "format": "currency",
+                "description": "Sales",
+                "aggregation": None,
+            }
+        ]
+        ranked = await analysis.dispatch(
+            w.admin,
+            "analyze_dataset",
+            {**args, "measures": [{"op": "metric", "name": "revenue"}], "limit": 1},
+            authorize=_allow,
+        )
+        assert ranked["units"] == {"revenue": {"format": "currency", "unit": "USD"}}
+        assert len(ranked["rows"]) == 1
+        assert ranked["rows"][0]["revenue"] == 2
+        assert ranked["rows"][0]["revenue (display)"].startswith("$")
         result = await analysis.dispatch(
             w.admin, "analyze_dataset", args, authorize=_allow
         )

@@ -1,0 +1,13 @@
+# Enabled only by etchbi aws-profile. AWS_REGION comes from the base file.
+x-aws: &aws
+  volumes:
+    - "${ETCHBI_AWS_DIR}:/home/etchbi/.aws:ro"
+  environment:
+    AWS_SHARED_CREDENTIALS_FILE: /home/etchbi/.aws/credentials
+    AWS_CONFIG_FILE: /home/etchbi/.aws/config
+    AWS_PROFILE: ${ETCHBI_AWS_PROFILE:-}
+    AWS_SDK_LOAD_CONFIG: "1"
+
+services:
+  api: *aws
+  worker: *aws

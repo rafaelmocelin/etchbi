@@ -13,6 +13,7 @@ INSTALL_FILES = (
     "install.sh",
     "etchbi-cli.sh",
     "docker-compose.yml",
+    "docker-compose.aws.yml",
     "verify-release.sh",
 )
 

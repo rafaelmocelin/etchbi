@@ -1483,3 +1483,85 @@ async def test_failed_probe_history_write_rolls_back_the_entire_rotation(
         assert [sample.latency_ms for sample in history] == [42]
     finally:
         await _cleanup_workspace(workspace)
+
+
+def test_starrocks_ca_rotation(monkeypatch):
+    import ssl
+
+    _configure_dev_master_key(monkeypatch)
+    certs = ssl.create_default_context().get_ca_certs(binary_form=True)
+    first, second = map(ssl.DER_cert_to_PEM_cert, certs[:2])
+
+    async def body():
+        workspace = uuid.uuid4()
+        await _seed_workspace(workspace)
+        try:
+            stored = await create(
+                workspace,
+                ConnectionDraft(
+                    "Test",
+                    "db",
+                    9030,
+                    "core",
+                    "reader",
+                    "pw",
+                    engine="starrocks",
+                    tls=False,
+                    tls_mode="verify_identity",
+                    tls_ca_pem=first,
+                ),
+            )
+            assert stored.tls and stored.tls_ca_pem == first
+            for update, expected in [
+                (ConnectionCredentialUpdate(password="new"), first),
+                (ConnectionCredentialUpdate(password="new", tls_ca_pem=second), second),
+                (ConnectionCredentialUpdate(password="new", tls_ca_pem=None), None),
+                (ConnectionCredentialUpdate(password="new", tls_ca_pem=first), first),
+                (ConnectionCredentialUpdate(password="new", tls_mode="required"), None),
+                (ConnectionCredentialUpdate(password="new"), None),
+            ]:
+                updated = await update_credentials(
+                    workspace,
+                    stored.id,
+                    update,
+                )
+                secret = await get(workspace, stored.id)
+                assert updated is not None and secret is not None
+                assert updated.tls_ca_pem == secret.tls_ca_pem == expected
+                assert updated.tls == (secret.tls_mode == "verify_identity")
+            assert secret is not None and secret.tls_mode == "required"
+        finally:
+            await _cleanup_workspace(workspace)
+
+    run_connections_test(body)
+
+
+def test_migration_0082_downgrade_refuses_required_or_custom_ca(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    spec = importlib.util.spec_from_file_location(
+        "m0082",
+        Path("backend/migrations/versions/0082_connection_tls_mode.py"),
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    dropped: list[str] = []
+
+    def fake_bind(count: int):
+        return SimpleNamespace(
+            execute=lambda _stmt: SimpleNamespace(scalar_one=lambda: count)
+        )
+
+    monkeypatch.setattr(module.op, "get_bind", lambda: fake_bind(1))
+    monkeypatch.setattr(module.op, "drop_column", lambda _t, c: dropped.append(c))
+    with pytest.raises(RuntimeError, match="Cannot downgrade"):
+        module.downgrade()
+    assert dropped == []
+
+    monkeypatch.setattr(module.op, "get_bind", lambda: fake_bind(0))
+    module.downgrade()
+    assert dropped == ["tls_ca_pem", "tls_mode"]

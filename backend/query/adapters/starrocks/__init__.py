@@ -85,6 +85,8 @@ class StarRocks:
             password=config.password,
             engine=config.engine,
             tls=config.tls,
+            tls_mode=config.tls_mode,
+            tls_ca_pem=config.tls_ca_pem,
         )
         pool = starrocks.StarRocksPool(target, max_size=max_size)
         return NativeReader(pool, pool.fetch, needs_dataset_database=True)

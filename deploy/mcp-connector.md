@@ -131,6 +131,23 @@ revoked session needs fresh consent or a replacement personal token.
 Existing replies can still show previously delivered figures. Open the
 Report and sign in again if prompted to check the latest publication.
 
+### Managed Claude Desktop
+
+1. Choose **Claude Desktop** in EtchBI and create a personal token. On that
+   computer, run `etchbi mcp-token` and paste the token at the hidden prompt.
+   Running it again replaces the token for every connector using that helper.
+2. In **Setup → Connectors → + Add**, set **Transport** to **Streamable HTTP**,
+   **URL** to the MCP endpoint shown in EtchBI and **OAuth** to **None**.
+   Paste the printed absolute path to `mcp-headers.sh` into **Headers helper script**.
+   Leave inline headers empty.
+3. Choose **Test connection**, set read-only tools to **allow** and write
+   tools to **ask**, then select **Apply Changes**.
+
+For Bedrock on a managed install, `etchbi aws-profile NAME` mounts the entire
+`~/.aws` directory read-only in the API and worker. Use `--aws-dir PATH` for
+a dedicated directory or `etchbi aws-profile --off` to disable the mount.
+Run `etchbi restart` after either change.
+
 ### Claude Code and Codex
 
 Sign in to your client. Use a secret manager to set the variable named

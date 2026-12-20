@@ -64,6 +64,7 @@ validate() {
         v=ENVIRON["VALUE"]
         if (key=="VERSION") ok=v~/^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$/
         if (key=="PROJECT") ok=length(v)<=63 && v~/^[a-z0-9][a-z0-9_-]*$/
+        if (key=="AWS_PROFILE") ok=length(v)<=128 && v~/^[A-Za-z0-9._-]+$/
         if (key=="PORT") ok=v~/^[0-9]+$/ && v+0>=1 && v+0<=65535
         if (key=="BIND_HOST") ok=v~/^[0-9A-Za-z.:-]+$/
         if (key=="START_TIMEOUT") ok=v~/^[0-9]+$/ && v+0>=0 && v+0<=3600
@@ -224,7 +225,115 @@ verify_image() {
     fi
 }
 
+# Share the token grammar with the standalone Desktop helper.
+# shellcheck disable=SC2016 # $0 is the awk record.
+token_filter='
+    {
+        if (!headers) {
+            sub(/^[ \r]+/, "")
+            sub(/[ \r]+$/, "")
+            if (!length) next
+        }
+        if (++count != 1 || length > 4096 || $0 !~ /^[A-Za-z0-9._~+\/-]+=*$/) {
+            invalid=1
+            exit
+        }
+        token=$0
+    }
+    END {
+        if (invalid || count != 1) exit 1
+        if (headers) printf "{\"Authorization\":\"Bearer %s\"}\n", token
+        else print token
+    }'
+
+read_token() {
+    tty_state=$(stty -g 2>/dev/null </dev/tty) || die "No terminal. Use --stdin."
+    trap 'stty "$tty_state" </dev/tty; exit 1' HUP INT TERM
+    stty -echo </dev/tty
+    printf 'Personal MCP token: ' >&2
+    reply=''
+    IFS= read -r reply </dev/tty || reply=''
+    stty "$tty_state" </dev/tty
+    trap 'exit 1' HUP INT TERM
+    printf '\n' >&2
+    printf '%s\n' "$reply"
+}
+
+save_token() {
+    [ -d "$root" ] || die "EtchBI is not installed. Run the installer."
+    case "$#:${1:-}" in
+        0:) read_token > "$work/input" ;;
+        1:--stdin) cat > "$work/input" ;;
+        *) die "Usage: etchbi mcp-token [--stdin]" ;;
+    esac
+    awk "$token_filter" "$work/input" > "$work/token" || die "Invalid MCP token."
+    {
+        echo '#!/bin/sh'
+        printf '# token=%s/mcp-token\n' "$root"
+        cat <<'HELPER'
+set -eu
+umask 077
+export LC_ALL=C
+file=$(sed -n 's/^# token=//p' "$0")
+[ -f "$file" ] && [ ! -L "$file" ] || exit 1
+HELPER
+        printf "awk -v headers=1 '%s' \"\$file\"\n" "$token_filter"
+    } > "$work/helper"
+    atomic_copy "$work/token" "$root/mcp-token" 600
+    atomic_copy "$work/helper" "$root/mcp-headers.sh" 700
+    printf '[ok] Saved MCP token.\nHeaders helper script:\n%s/mcp-headers.sh\n' "$root"
+}
+
+check_aws_dir() {
+    check_dir "$1"
+    # Keep the unquoted dotenv value literal and the volume spec unambiguous.
+    case "$1" in
+        *..*|*:*|*=*|*'$'*|*'#'*|*\\*|*'"'*|*"'"*|*' '|*[[:cntrl:]]*) die "Invalid AWS directory." ;;
+    esac
+    [ -d "$1" ] && [ ! -L "$1" ] || die "AWS directory missing or unsafe. Run etchbi aws-profile --off to disable."
+}
+
+require_override() {
+    [ -f "$root/docker-compose.aws.yml" ] || die "Missing AWS override. Run etchbi update."
+}
+
+configure_aws() {
+    [ -f "$config" ] || die "EtchBI is not installed. Run the installer."
+    if [ "$#" = 0 ]; then
+        aws_profile=$(setting AWS_PROFILE "$source_env")
+        if [ -n "$aws_profile" ]; then validate AWS_PROFILE "$aws_profile"; fi
+        printf '%s\n' "${aws_profile:-AWS profile mount is disabled.}"
+        return
+    fi
+    awk -F= '$1!~/^ETCHBI_AWS_(PROFILE|DIR)$/' "$config" > "$work/config"
+    if [ "$1" = --off ] && [ "$#" = 1 ]; then
+        atomic_copy "$work/config" "$config" 600
+        echo '[ok] Disabled AWS profile mount. Run etchbi restart to apply.'
+        return
+    fi
+    aws_profile=$1
+    validate AWS_PROFILE "$aws_profile"
+    aws_dir=$HOME/.aws
+    if [ "$#" != 1 ]; then
+        [ "$#" = 3 ] && [ "$2" = --aws-dir ] && [ "$1" != --off ] ||
+            die "Usage: etchbi aws-profile [NAME [--aws-dir PATH] | --off]"
+        aws_dir=$3
+    fi
+    require_override
+    check_aws_dir "$aws_dir"
+    printf 'ETCHBI_AWS_PROFILE=%s\nETCHBI_AWS_DIR=%s\n' "$aws_profile" "$aws_dir" >> "$work/config"
+    atomic_copy "$work/config" "$config" 600
+    printf '[ok] Configured AWS profile %s. Run etchbi restart to apply.\n' "$aws_profile"
+    if [ "$os" = Linux ]; then echo 'On Linux, the container user needs read access to the host AWS files.'; fi
+}
+
 compose() {
+    if [ -n "$aws_profile" ]; then
+        check_aws_dir "$aws_dir"
+        require_override
+        export ETCHBI_AWS_PROFILE="$aws_profile" ETCHBI_AWS_DIR="$aws_dir"
+        set -- -f "$root/docker-compose.aws.yml" "$@"
+    fi
     check_local_docker
     ETCHBI_IMAGE=$image ETCHBI_PORT=$port docker compose -p "$project" --env-file "$config" \
         -f "$root/docker-compose.yml" "$@"
@@ -232,10 +341,13 @@ compose() {
 
 # Suppress diagnostics containing private settings, including Compose parse errors.
 diagnostics() {
+    token_file=/dev/null
+    if [ -f "$root/mcp-token" ]; then token_file=$root/mcp-token; fi
     awk -F= '
         function add_secret(s) {
             if (length(s)>0) secret[++n]=s
         }
+        FILENAME==ARGV[2] {add_secret($0); next}
         FILENAME==ARGV[1] {
             if ($1~/(_KEY|_TOKEN|_PASSWORD|_SECRET|DATABASE_URL)$/ && length($0)>length($1)+1) {
                 raw=substr($0,length($1)+2)
@@ -264,7 +376,7 @@ diagnostics() {
             for (i=1;i<=n;i++) if (index($0,secret[i])) next
             if ($0 !~ /(_KEY|_TOKEN|_PASSWORD|_SECRET|DATABASE_URL|[.]env)/) print
         }
-    ' "$source_env" "$work/log" >&2
+    ' "$source_env" "$token_file" "$work/log" >&2
 }
 
 run() {
@@ -298,7 +410,7 @@ save_install() {
         if [ -n "$version" ]; then printf 'ETCHBI_VERSION=%s\n' "$version"; fi
         printf 'ETCHBI_PORT=%s\n' "$port"
     } >> "$work/config"
-    for file in install.sh docker-compose.yml verify-release.sh cosign.pub; do
+    for file in install.sh docker-compose.yml docker-compose.aws.yml verify-release.sh cosign.pub; do
         if [ -f "$stage/$file" ]; then
             atomic_copy "$stage/$file" "$root/$file" 600
         else
@@ -413,6 +525,8 @@ main() {
         help|--help)
             echo 'etchbi start|stop|restart|status|open|logs [service] [-f] [--tail N]'
             echo 'etchbi update [--yes] [--require-verify] [--image REF] [--no-open] [--verbose]'
+            echo 'etchbi mcp-token [--stdin] | etchbi mcp-headers'
+            echo 'etchbi aws-profile [NAME [--aws-dir PATH] | --off]'
             echo 'etchbi doctor|version|help|uninstall [--purge] [--yes]'
             return ;;
     esac
@@ -428,7 +542,8 @@ main() {
     check_dir "$bin"
     validate PROJECT "$project"
     config=$root/.env
-    for file in .env .etchbi-managed docker-compose.yml verify-release.sh install.sh cosign.pub; do
+    for file in .env .etchbi-managed mcp-token mcp-headers.sh docker-compose.yml \
+        docker-compose.aws.yml verify-release.sh install.sh cosign.pub; do
         check_target "$root/$file"
     done
     check_target "$bin/etchbi"
@@ -439,6 +554,21 @@ main() {
     trap 'exit 1' HUP INT TERM
     source_env=/dev/null
     if [ -f "$config" ]; then source_env=$config; fi
+    case "$action" in
+        mcp-token) save_token "$@"; return ;;
+        mcp-headers)
+            [ "$#" = 0 ] || die "Usage: etchbi mcp-headers"
+            [ -f "$root/mcp-token" ] || die "No MCP token. Run etchbi mcp-token."
+            awk -v headers=1 "$token_filter" "$root/mcp-token" || die "Invalid MCP token."
+            return ;;
+        aws-profile) configure_aws "$@"; return ;;
+    esac
+    aws_profile=$(setting AWS_PROFILE "$source_env")
+    aws_dir=$(setting AWS_DIR "$source_env")
+    if [ -n "$aws_profile" ]; then
+        validate AWS_PROFILE "$aws_profile"
+        check_aws_dir "$aws_dir"
+    fi
     saved_project=$(setting PROJECT "$source_env")
     if [ -n "$saved_project" ]; then
         validate PROJECT "$saved_project"
@@ -511,6 +641,7 @@ main() {
                 ensure_docker
                 run "Could not remove EtchBI volumes." compose down -v
                 rm -f "$config" "$root/.etchbi-managed" "$root/docker-compose.yml" \
+                    "$root/mcp-token" "$root/mcp-headers.sh" "$root/docker-compose.aws.yml" \
                     "$root/verify-release.sh" "$root/install.sh" "$root/cosign.pub" "$bin/etchbi"
                 rmdir "$root" 2>/dev/null || echo "[info] Kept other files in $root."
             else

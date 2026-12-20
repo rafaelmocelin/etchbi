@@ -4,6 +4,7 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from enum import Enum
 
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,7 +21,7 @@ from backend.models.schema import (
     pins_table,
     query_executions_table,
 )
-from backend.query.adapters.registry import verified_tls
+from backend.query.adapters.registry import TlsMode, resolve_tls
 from backend.query.connection_activity import AuditEvent
 from backend.query.connection_health import ConnectionHealthStatus, HealthVerdict
 from backend.query.connection_validator import ConnectionEngine, ValidationStatus
@@ -45,6 +46,12 @@ class ConnectionDraft:
     password: str = field(repr=False)
     engine: str = "postgresql"
     tls: bool | None = None
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = field(default=None, repr=False)
+
+
+class Unchanged(Enum):
+    CA = "unchanged"
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +65,23 @@ class ConnectionCredentialUpdate:
     username: str | None = None
     password: str | None = field(default=None, repr=False)
     tls: bool | None = None
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None | Unchanged = field(default=Unchanged.CA, repr=False)
+
+    def resolve_policy(
+        self, engine: str, current_mode: TlsMode, current_ca: str | None
+    ) -> tuple[TlsMode, str | None]:
+        mode = self.tls_mode
+        if mode is None and self.tls is None:
+            mode = current_mode
+        ca = self.tls_ca_pem
+        if ca is Unchanged.CA:
+            ca = (
+                current_ca
+                if resolve_tls(engine, self.tls, mode)[0] == "verify_identity"
+                else None
+            )
+        return resolve_tls(engine, self.tls, mode, ca)
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,6 +103,8 @@ class StoredConnection:
     created_at: datetime
     engine: ConnectionEngine = "postgresql"
     tls: bool = False
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = field(default=None, repr=False)
     credential_revision: bytes = field(default=b"", repr=False, compare=False)
 
 
@@ -117,6 +143,8 @@ class StoredConnectionSecret:
     created_at: datetime
     engine: ConnectionEngine = "postgresql"
     tls: bool = False
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = field(default=None, repr=False)
     credential_revision: bytes = field(default=b"", repr=False, compare=False)
 
 
@@ -126,7 +154,7 @@ async def create(
     *,
     vault: CredentialVault | None = None,
 ) -> StoredConnection:
-    tls = verified_tls(draft.engine, draft.tls)
+    mode, ca = resolve_tls(draft.engine, draft.tls, draft.tls_mode, draft.tls_ca_pem)
 
     resolved_vault = vault or CredentialVault()
     encrypted = resolved_vault.encrypt(workspace_id, draft.password.encode("utf-8"))
@@ -138,7 +166,9 @@ async def create(
         database_name=draft.database_name,
         username=draft.username,
         engine=draft.engine,
-        tls=tls,
+        tls=mode == "verify_identity",
+        tls_mode=mode,
+        tls_ca_pem=ca,
         password_ciphertext=encrypted.ciphertext,
         password_nonce=encrypted.nonce,
         password_key_version=encrypted.key_version,
@@ -201,6 +231,8 @@ async def get(
         created_at=model.created_at,
         engine=model.engine,
         tls=model.tls,
+        tls_mode=model.tls_mode,
+        tls_ca_pem=model.tls_ca_pem,
         credential_revision=model.password_nonce,
     )
 
@@ -306,14 +338,18 @@ async def update_credentials(
             raise PermissionDenied(
                 "File connections are managed through their Dataset."
             )
-        if update.password is None and any(
-            field is not None
-            for field in (
-                update.host,
-                update.port,
-                update.database_name,
-                update.username,
-                update.tls,
+        if update.password is None and (
+            update.tls_ca_pem is not Unchanged.CA
+            or any(
+                field is not None
+                for field in (
+                    update.host,
+                    update.port,
+                    update.database_name,
+                    update.username,
+                    update.tls,
+                    update.tls_mode,
+                )
             )
         ):
             raise ConnectionValidationFailed(
@@ -330,9 +366,11 @@ async def update_credentials(
             model.database_name = update.database_name
         if update.username is not None:
             model.username = update.username
-        if update.tls is not None:
-            model.tls = verified_tls(model.engine, update.tls)
         if update.password is not None:
+            model.tls_mode, model.tls_ca_pem = update.resolve_policy(
+                model.engine, model.tls_mode, model.tls_ca_pem
+            )
+            model.tls = model.tls_mode == "verify_identity"
             resolved_vault = vault or CredentialVault()
             encrypted = resolved_vault.encrypt(
                 workspace_id, update.password.encode("utf-8")
@@ -861,5 +899,7 @@ def _to_stored_connection(model: Connection) -> StoredConnection:
         created_at=model.created_at,
         engine=model.engine,
         tls=model.tls,
+        tls_mode=model.tls_mode,
+        tls_ca_pem=model.tls_ca_pem,
         credential_revision=model.password_nonce,
     )

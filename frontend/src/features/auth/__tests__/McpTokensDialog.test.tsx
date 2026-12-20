@@ -147,6 +147,20 @@ describe('assistant guide', () => {
     expect(screen.getByText(/you have no tokens/i)).toBeVisible()
   })
 
+  it('copies only the local helper command for managed Claude Desktop', async () => {
+    const user = open()
+    await user.click(screen.getByRole('tab', { name: 'Claude Desktop' }))
+    const guide = screen.getByRole('tabpanel', { name: 'Claude Desktop' })
+    expect(guide).toHaveTextContent(endpoint)
+    expect(guide).toHaveTextContent(/Streamable HTTP.*OAuth to None.*Headers helper script/)
+    expect(guide).toHaveTextContent(/Test connection.*allow.*ask.*Apply Changes/)
+    await user.click(screen.getByRole('button', { name: 'Create token' }))
+    await screen.findByLabelText('New token')
+    expect(guide).not.toHaveTextContent(issued.token)
+    await user.click(within(guide).getByRole('button', { name: 'Copy command' }))
+    expect(await navigator.clipboard.readText()).toBe('etchbi mcp-token')
+  })
+
   it.each(['Claude Code', 'Codex'])(
     'keeps the token out of the %s command and endpoint',
     async (name) => {

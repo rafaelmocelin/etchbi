@@ -1,4 +1,4 @@
-import { cellLabel, columnLabel, measureLabel } from '@/portable/viewData'
+import { cellLabel, columnLabel, measureLabel, pointLabel } from '@/portable/viewData'
 import { barExtent, barGeometry, barMode, zeroPosition } from '@/widgets/barLayout'
 import { formatNumber } from '@/widgets/formatNumber'
 
@@ -147,13 +147,155 @@ function breakdown(rows: Row[], columns: Column[], spec: Row) {
   }
 }
 
+// The catalog binds a single measure inside series. Never plot just the
+// first column of a multi-series or pivoted result.
+function trendSpec(spec: Row, rows: Row[]): Row {
+  const binding = spec.series ?? spec.y
+  if (
+    (Array.isArray(binding) && binding.length !== 1) ||
+    spec.comparison ||
+    spec.pivot ||
+    spec.series_key
+  )
+    return { ...spec, value_key: undefined }
+  const series = Array.isArray(binding) ? binding[0] : binding
+  const keys = [...new Set(rows.flatMap(Object.keys))].filter((key) => key !== spec.x_key)
+  const key =
+    text(spec.value_key) ??
+    text(spec.y_key) ??
+    (isRow(series)
+      ? (text(series.value_key) ?? text(series.key) ?? text(series.column))
+      : text(series)) ??
+    (keys.length === 1 ? keys[0] : undefined)
+  return {
+    ...spec,
+    value_key: key,
+    value_format: spec.y_format ?? spec.value_format ?? (isRow(series) ? series.format : undefined),
+    y_label: text(spec.y_label) ?? (isRow(series) ? text(series.name) : undefined),
+  }
+}
+
+const axisNumber = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumSignificantDigits: 4,
+})
+
+function trend(rows: Row[], columns: Column[], spec: Row) {
+  if (spec.widget !== 'time_trend') return
+  const dimension = columns.find((c) => c.key === spec.x_key)
+  const measure = columns.find((c) => c.key === spec.value_key)
+  if (!dimension || !measure || dimension === measure) return
+  const samples = rows.flatMap((row, rowIndex) => {
+    const value = numericValue(row[measure.key], measure)
+    if (value === null || row[dimension.key] == null || !Object.hasOwn(row, dimension.key))
+      return []
+    return [
+      {
+        rowIndex,
+        value,
+        label: cell(row[dimension.key], dimension),
+        display: figureLabel(cell(value, measure), measure),
+      },
+    ]
+  })
+  if (samples.length < 2) return
+  const values = samples.map((p) => p.value)
+  const yMin = Math.min(...values)
+  const yMax = Math.max(...values)
+  const range = yMax - yMin
+  if (!Number.isFinite(range)) return
+  const y = (value: number) => (range ? 180 - 160 * ((value - yMin) / range) : 100)
+  const first = samples[0].rowIndex
+  const span = samples[samples.length - 1].rowIndex - first
+  const points = samples.map((sample) => ({
+    ...sample,
+    x: 20 + (380 * (sample.rowIndex - first)) / span,
+    targetWidth: Math.min(40, 380 / span),
+    y: y(sample.value),
+  }))
+  const crossesZero = yMin < 0 && yMax > 0
+  const ticks = range ? [yMax, crossesZero ? 0 : yMin + range / 2, yMin] : [yMin]
+  const yTicks = ticks.map((value, index) => ({
+    y: y(value),
+    label:
+      index === 1 && crossesZero && Math.min(yMax, -yMin) / range < 0.12
+        ? ''
+        : Math.abs(value) >= 100000 && measure.format !== 'percent'
+          ? axisNumber.format(value)
+          : cell(value, measure),
+    zero: value === 0,
+  }))
+  const xLabels = points.flatMap(({ x, label }, i) => {
+    const anchor: 'start' | 'middle' | 'end' =
+      i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'
+    if (anchor === 'middle' && (i !== Math.floor(points.length / 2) || x < 135 || x > 285))
+      return []
+    const short = pointLabel(label, true)
+    return [{ x, label: short.length > 12 ? short.slice(0, 11) + '…' : short, anchor }]
+  })
+  return { points, yMin, yMax, yTicks, xLabels, seriesLabel: text(spec.y_label) ?? measure.label }
+}
+
+function computedDelta(value: number, baseline: number, measure: Column) {
+  const diff = value - baseline
+  const sign = diff < 0 ? '-' : '+'
+  if (measure.format === 'percent') return `${sign}${Math.abs(diff * 100).toFixed(1)} pts`
+  if (baseline === 0)
+    return `${sign}${measureLabel(Math.abs(diff), measure.format === 'currency' ? 'currency' : undefined)}`
+  return `${sign}${measureLabel(Math.abs(diff / baseline), 'percent')}`
+}
+
+function comparison(row: Row, spec: Row, measure: Column) {
+  const info = isRow(spec.comparison) ? spec.comparison : {}
+  const key = text(info.baseline_key)
+  const baseline = key && key !== measure.key ? numericValue(row[key], measure) : null
+  const value = numericValue(row[measure.key], measure)
+  if (key && baseline === null) return undefined
+  let delta =
+    text(row.delta) ??
+    text(info.delta) ??
+    text(spec.delta) ??
+    (typeof row.delta === 'number' ? cellLabel(row.delta) : undefined)
+  if (baseline !== null && value !== null) {
+    if (baseline === 0 && measure.format !== 'percent' && delta?.includes('%')) {
+      delta = computedDelta(value, baseline, measure)
+    } else if (!delta) {
+      delta = computedDelta(value, baseline, measure)
+    }
+  }
+  const label = text(row.comparison) ?? text(info.label) ?? text(spec.comparison)
+  const direction =
+    baseline !== null && value !== null
+      ? value > baseline
+        ? 'up'
+        : value < baseline
+          ? 'down'
+          : undefined
+      : info.direction
+  const good = spec.good_direction
+  const tone =
+    (good === 'up' || good === 'down') && (direction === 'up' || direction === 'down')
+      ? direction === good
+        ? 'positive'
+        : 'failure'
+      : undefined
+  const description = [
+    delta,
+    label,
+    baseline !== null && !delta ? 'vs. ' + cell(baseline, measure) : undefined,
+  ]
+    .filter(Boolean)
+    .join(' ')
+  return description ? { description, tone } : undefined
+}
+
 // Hosts can sort JSON object keys. The Report's column list and chart
 // bindings still carry the intended order. Only current rows supply keys.
 function orderedKeys(rows: Row[], spec: Row) {
   const remaining = new Set(rows.flatMap(Object.keys))
   const bindings = Array.isArray(spec.columns)
     ? spec.columns.filter(isRow).map((column) => column.key)
-    : [spec.label_key, spec.value_key]
+    : [spec.x_key ?? spec.label_key, spec.value_key]
   const ordered = bindings.filter(
     (key): key is string => typeof key === 'string' && remaining.delete(key),
   )
@@ -162,12 +304,13 @@ function orderedKeys(rows: Row[], spec: Row) {
 
 function readView(value: unknown, index: number) {
   const view = isRow(value) ? value : {}
-  const spec = view.status === 'current' && isRow(view.widget_spec) ? view.widget_spec : {}
+  const raw = view.status === 'current' && isRow(view.widget_spec) ? view.widget_spec : {}
   const units = isRow(view.units) ? view.units : {}
   // A widget can carry an entire old picture, or rows beyond the tool's cut.
-  // Consult it only for column bindings and formatting. Never read its values.
+  // Read figures and points from current rows, never from embedded snapshots.
   const rows =
     view.status === 'current' && Array.isArray(view.rows) && view.rows.every(isRow) ? view.rows : []
+  const spec = raw.widget === 'time_trend' ? trendSpec(raw, rows) : raw
   const columns = orderedKeys(rows, spec).map((key) => column(key, rows, spec, units))
   const message = notice(view, rows.length)
   const cells = rows.map((row) =>
@@ -177,7 +320,16 @@ function readView(value: unknown, index: number) {
     spec.widget === 'single_number' &&
     !message &&
     rows.length === 1 &&
-    columns.length === 1 &&
+    columns.length > 0 &&
+    columns
+      .slice(1)
+      .every(
+        (c) =>
+          c.key === 'delta' ||
+          c.key === 'comparison' ||
+          c.key === 'previous' ||
+          (isRow(spec.comparison) && c.key === spec.comparison.baseline_key),
+      ) &&
     spec.value_key === columns[0].key
       ? figureLabel(cells[0][0], columns[0])
       : undefined
@@ -194,6 +346,8 @@ function readView(value: unknown, index: number) {
     columns,
     cells,
     figure,
+    comparison: figure ? comparison(rows[0], spec, columns[0]) : undefined,
+    line: trend(rows, columns, spec),
     bars: breakdown(rows, columns, spec),
   }
 }
@@ -202,10 +356,10 @@ export type ReportView = ReturnType<typeof readView>
 
 export function readReport(content: unknown) {
   if (!isRow(content) || content.kind !== 'report' || !Array.isArray(content.visuals)) return null
-  const views = content.visuals.map(readView)
-  // Keep a simple leading KPI in sight while inspecting the other views.
-  const headline = views.length > 1 && views[0].figure ? views.shift() : undefined
-  const firstChart = views.findIndex((view) => view.bars)
+  const all = content.visuals.map(readView)
+  const headlines = all.filter((view) => view.figure).slice(0, 3)
+  const views = all.filter((view) => !headlines.includes(view))
+  const firstChart = views.findIndex((view) => view.bars || view.line)
   const firstResult = views.findIndex((view) => view.cells.length)
   return {
     title: text(content.title) ?? 'Published report',
@@ -219,7 +373,7 @@ export function readReport(content: unknown) {
         : content.refresh_status === 'superseded'
           ? 'A newer refresh replaced this one.'
           : undefined,
-    headline,
+    headlines,
     views,
     initial: firstChart < 0 ? Math.max(firstResult, 0) : firstChart,
   }

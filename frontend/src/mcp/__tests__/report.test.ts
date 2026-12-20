@@ -22,8 +22,10 @@ const chart = {
     items: [{ label: 'Outside the cut', value: 9999 }],
   },
 }
-const view = (fields: object) =>
-  readReport({ ...report, visuals: [{ ...chart, ...fields }] })!.views[0]
+const view = (fields: object) => {
+  const result = readReport({ ...report, visuals: [{ ...chart, ...fields }] })!
+  return result.views[0] ?? result.headlines[0]
+}
 
 describe('published Report data from fetch_report', () => {
   it('leaves unrelated and absent results out of the Report', () => {
@@ -179,12 +181,13 @@ describe('published Report data from fetch_report', () => {
       widget_spec: { widget: 'single_number', value: 'fake', value_key: 'units' },
     }
     const data = readReport({ ...report, visuals: [number, chart] })!
-    expect(data.headline?.figure).toBe('2,900')
+    expect(data.headlines[0]?.figure).toBe('2,900')
     expect(data.views[0].title).toBe(chart.title)
     expect(
-      readReport({ ...report, visuals: [{ ...number, rows_truncated: true }, chart] })!.headline,
+      readReport({ ...report, visuals: [{ ...number, rows_truncated: true }, chart] })!
+        .headlines[0],
     ).toBeUndefined()
-    expect(readReport({ ...report, visuals: [chart] })!.headline).toBeUndefined()
+    expect(readReport({ ...report, visuals: [chart] })!.headlines[0]).toBeUndefined()
   })
 })
 
@@ -222,4 +225,112 @@ describe('Open in EtchBI', () => {
       expect(result.views[0].cells).toHaveLength(2)
     }
   })
+})
+
+describe('published trends', () => {
+  const spec = {
+    widget: 'time_trend',
+    x_key: 'day',
+    series: { value_key: 'amount', name: 'Sales', points: [{ x: 'old', y: 999 }] },
+  }
+  const line = (values: unknown[], widget_spec: object = spec) =>
+    view({
+      widget_spec,
+      row_count: values.length,
+      rows: values.map((amount, i) => ({ amount, day: 'Day ' + i })),
+    })
+  it('keeps sparse points aligned to the delivered table and ignores embedded points', () => {
+    const result = line(['-10', null, '5', Number.POSITIVE_INFINITY, 10])
+    expect(result.line).toMatchObject({
+      seriesLabel: 'Sales',
+      yMin: -10,
+      yMax: 10,
+      points: [
+        { rowIndex: 0, value: -10 },
+        { rowIndex: 2, value: 5 },
+        { rowIndex: 4, value: 10 },
+      ],
+    })
+    expect(result.line!.points[0].y).toBeGreaterThan(result.line!.points[2].y)
+    expect(result.line!.xLabels.map((t) => t.anchor)).toEqual(['start', 'middle', 'end'])
+    expect(result.cells).toHaveLength(5)
+  })
+  it.each([{ value_key: 'amount' }, { y: ['amount'] }, { series: [{ value_key: 'amount' }] }])(
+    'centers flat lines with %j',
+    (binding) => {
+      const result = line(['0.25', '0.25'], {
+        widget: 'time_trend',
+        x_key: 'day',
+        y_format: 'percent',
+        ...binding,
+      })
+      expect(result.line?.points.map((p) => [p.y, p.display])).toEqual([
+        [100, '25%'],
+        [100, '25%'],
+      ])
+      expect(result.line?.yTicks).toHaveLength(1)
+    },
+  )
+  it('retains the table for unplottable and multi-series trends', () => {
+    expect(line([null, 'bad', 1]).line).toBeUndefined()
+    expect(
+      line([1, 2], { ...spec, series: [spec.series, { value_key: 'other' }] }).line,
+    ).toBeUndefined()
+  })
+})
+
+it('promotes up to three KPIs in report order and only colors explicit directions', () => {
+  const metric = {
+    status: 'current',
+    rows: [{ amount: '8', prior: '10' }],
+    widget_spec: {
+      widget: 'single_number',
+      value_key: 'amount',
+      comparison: { baseline_key: 'prior', delta: '-2', label: 'vs yesterday' },
+    },
+  }
+  const good = { ...metric, widget_spec: { ...metric.widget_spec, good_direction: 'down' } }
+  const result = readReport({ ...report, visuals: [metric, chart, good, metric, metric] })!
+  expect(result.headlines).toHaveLength(3)
+  expect(result.headlines[0].comparison).toEqual({
+    description: '-2 vs yesterday',
+    tone: undefined,
+  })
+  expect(result.headlines[1].comparison?.tone).toBe('positive')
+  expect(result.views.map((v) => v.title)).toEqual([chart.title, 'View 5'])
+})
+
+it('keeps KPI headlines when previous baseline is zero or missing and suppresses undefined %', () => {
+  const zero = view({
+    row_count: 1,
+    rows: [{ row_count: 3, previous: 0 }],
+    widget_spec: {
+      widget: 'single_number',
+      value_key: 'row_count',
+      comparison: { baseline_key: 'previous', delta: '+0.0%', label: 'Previous period' },
+    },
+  })
+  expect(zero.figure).toBe('3')
+  expect(zero.comparison?.description).toBe('+3 Previous period')
+  expect(zero.comparison?.description).not.toContain('%')
+
+  const missingWithSpec = view({
+    row_count: 1,
+    rows: [{ row_count: 3, previous: null }],
+    widget_spec: {
+      widget: 'single_number',
+      value_key: 'row_count',
+      comparison: { baseline_key: 'previous', delta: '', label: 'Previous period' },
+    },
+  })
+  expect(missingWithSpec.figure).toBe('3')
+  expect(missingWithSpec.comparison).toBeUndefined()
+
+  const missingNoSpec = view({
+    row_count: 1,
+    rows: [{ row_count: 3, previous: null }],
+    widget_spec: { widget: 'single_number', value_key: 'row_count' },
+  })
+  expect(missingNoSpec.figure).toBe('3')
+  expect(missingNoSpec.comparison).toBeUndefined()
 })

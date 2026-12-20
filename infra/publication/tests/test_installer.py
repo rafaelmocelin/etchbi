@@ -15,7 +15,13 @@ from release_fakes import REPO
 
 DIGEST = "sha256:" + "a" * 64
 IMAGE = "ghcr.io/rafaelmocelin/etchbi@" + DIGEST
-FILES = ["docker-compose.yml", "etchbi-cli.sh", "install.sh", "verify-release.sh"]
+FILES = [
+    "docker-compose.yml",
+    "docker-compose.aws.yml",
+    "etchbi-cli.sh",
+    "install.sh",
+    "verify-release.sh",
+]
 RELEASE = ["--release-version", "v1.2.3", "--release-digest", DIGEST]
 
 
@@ -175,7 +181,7 @@ class Install:
             sums(self.site, [*FILES, "latest.env", "cosign.pub"])
         )
 
-    def run(self, *args, cli=False, ok=True, **env):
+    def run(self, *args, cli=False, ok=True, data=None, **env):
         cmd = (
             [str(self.cli)]
             if cli
@@ -191,7 +197,8 @@ class Install:
             cwd=self.home,
             env={**self.env, **env},
             text=True,
-            stdin=subprocess.DEVNULL,
+            input=data,
+            stdin=subprocess.DEVNULL if data is None else None,
             capture_output=True,
             start_new_session=True,
             timeout=15,
@@ -633,3 +640,107 @@ def test_missing_bash_skips_or_fails_verify(install):
 def test_curl_proto_redir(install):
     install.run("--dry-run", LOG_CURL="1")
     assert "--proto-redir =http,https" in install.log.read_text()
+
+
+def test_mcp_helper(install):
+    i = install
+    root = i.home / "Team's install $1"
+    i.run("--dir", str(root))
+    token = "test._~+/-123=="
+    assert "No terminal" in i.run("mcp-token", cli=True, ok=False)
+    assert "No MCP token" in i.run("mcp-headers", cli=True, ok=False)
+    output = i.run("mcp-token", "--stdin", cli=True, data=f" \r\n {token} \r\n")
+    helper = root / "mcp-headers.sh"
+    saved = root / "mcp-token"
+    assert str(helper) in output and token not in output
+    assert saved.stat().st_mode & 0o777 == 0o600
+    assert helper.stat().st_mode & 0o777 == 0o700
+    expected = '{"Authorization":"Bearer ' + token + '"}\n'
+    assert i.run("mcp-headers", cli=True) == expected
+    assert subprocess.check_output([helper], text=True) == expected
+    output = i.run("start", cli=True, UP_FAIL=f"oops {token}", ok=False)
+    assert token not in output
+    for bad in ("", "=", "x=y", "a b", "a\nb", "bad!", "a" * 4097):
+        output = i.run("mcp-token", "--stdin", data=bad, cli=True, ok=False)
+        assert output.strip() == "[error] Invalid MCP token."
+    assert saved.read_text().strip() == token
+    saved.write_text("bad!")
+    assert "Invalid MCP token" in i.run("mcp-headers", cli=True, ok=False)
+    result = subprocess.run([helper], capture_output=True)
+    assert result.returncode and not result.stdout
+    i.run("uninstall", "--purge", "--yes", cli=True)
+    assert not root.exists()
+
+
+@pytest.mark.parametrize(
+    "name", ["mcp-token", "mcp-headers.sh", "docker-compose.aws.yml"]
+)
+def test_managed_symlinks(install, name):
+    i = install
+    i.run()
+    target = i.root / name
+    target.unlink(missing_ok=True)
+    target.symlink_to(i.config)
+    assert "symlink" in i.run("mcp-token", "--stdin", data="secret", cli=True, ok=False)
+
+
+def test_aws_profile(install):
+    i = install
+    i.run()
+    aws = i.home / ".aws"
+    aws.mkdir()
+    override = i.root / "docker-compose.aws.yml"
+    original = i.config.read_text() + "PRIVATE_KEY=keep\n"
+    i.config.write_text(original)
+    assert "disabled" in i.run("aws-profile", cli=True)
+    assert str(override) not in i.log.read_text()
+    i.run("aws-profile", "team-1", cli=True)
+    assert i.config.stat().st_mode & 0o777 == 0o600
+    assert i.run("aws-profile", cli=True).strip() == "team-1"
+    assert f"ETCHBI_AWS_DIR={aws}\n" in i.config.read_text()
+    i.run("update", "--yes", cli=True)
+    assert f"-f {i.root}/docker-compose.yml -f {override} up" in i.log.read_text()
+    assert "PRIVATE_KEY=keep" in i.config.read_text()
+    assert i.run("aws-profile", cli=True).strip() == "team-1"
+    custom = i.home / "Team AWS"
+    custom.mkdir()
+    i.run("aws-profile", "team.2", "--aws-dir", str(custom), cli=True)
+    assert f"ETCHBI_AWS_DIR={custom}\n" in i.config.read_text()
+    custom.rmdir()
+    custom.symlink_to(aws)
+    i.run("start", cli=True, ok=False)
+    i.run("aws-profile", "--off", cli=True)
+    assert "ETCHBI_AWS_" not in i.config.read_text()
+    i.log.write_text("")
+    i.run("restart", cli=True)
+    assert str(override) not in i.log.read_text()
+    for bad in ("", "a" * 129, "bad name", "x\ny", "x$"):
+        i.run("aws-profile", bad, cli=True, ok=False)
+    for path in (custom, "relative", f"{aws}/../.aws", f"{aws}\n", i.config):
+        i.run("aws-profile", "abc", "--aws-dir", str(path), cli=True, ok=False)
+
+
+def test_legacy_site_without_override(install):
+    i = install
+    names = [name for name in FILES if name != "docker-compose.aws.yml"]
+    (i.site / "SHA256SUMS").write_text(
+        sums(i.site, [*names, "latest.env", "cosign.pub"])
+    )
+    i.run()
+    assert "etchbi update" in i.run("aws-profile", "team", cli=True, ok=False)
+
+
+def test_aws_override():
+    import yaml
+
+    services = yaml.safe_load((REPO / "deploy/docker-compose.aws.yml").read_text())[
+        "services"
+    ]
+    for name in ("api", "worker"):
+        assert services[name]["volumes"] == ["${ETCHBI_AWS_DIR}:/home/etchbi/.aws:ro"]
+        assert services[name]["environment"] == {
+            "AWS_PROFILE": "${ETCHBI_AWS_PROFILE:-}",
+            "AWS_CONFIG_FILE": "/home/etchbi/.aws/config",
+            "AWS_SHARED_CREDENTIALS_FILE": "/home/etchbi/.aws/credentials",
+            "AWS_SDK_LOAD_CONFIG": "1",
+        }

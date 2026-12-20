@@ -103,6 +103,9 @@ main() {
     artifact etchbi-cli.sh
     if [ -z "$image" ]; then artifact latest.env; fi
     artifact docker-compose.yml
+    if grep -Eq '(^|[[:space:]])docker-compose[.]aws[.]yml([[:space:]]|$)' "$stage/SHA256SUMS"; then
+        artifact docker-compose.aws.yml
+    fi
     artifact verify-release.sh
     if grep -Eq '(^|[[:space:]])cosign\.pub([[:space:]]|$)' "$stage/SHA256SUMS"; then
         artifact cosign.pub

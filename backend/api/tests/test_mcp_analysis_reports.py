@@ -190,8 +190,8 @@ async def test_real_private_file_draft_concurrent_retries_controls_and_refresh(
     )
     assert report.published_version_id is None and report.controls
     # Three station rows fit without using the full long-list defaults.
-    assert [tile["h"] for tile in report.layout] == [6, 7, 10, 8]
-    assert [tile["y"] for tile in report.layout] == [0, 6, 13, 23]
+    assert [tile["h"] for tile in report.layout] == [7, 10, 12, 8]
+    assert [tile["y"] for tile in report.layout] == [0, 7, 17, 29]
     assert report.controls["period"] == {
         "kind": "fixed",
         "start": "2026-08-01",
@@ -302,7 +302,7 @@ async def test_real_private_file_draft_concurrent_retries_controls_and_refresh(
 
 
 @pytest.mark.parametrize(
-    ("count", "heights"), [(2, [6, 8]), (12, [10, 14]), (26, [14, 14])]
+    ("count", "heights"), [(2, [8, 8]), (12, [18, 14]), (26, [14, 14])]
 )
 async def test_draft_uses_result_size_and_retains_full_lists(
     install: tuple[Account, Account], count: int, heights: list[int]
@@ -671,3 +671,120 @@ async def test_read_only_rate_from_the_current_published_detail_rows(
     with pytest.raises(tools.InvalidToolArguments, match="complete"):
         await tools.dispatch(reader, "fetch_report", args)
     assert await _llm_calls(workspace) == 0
+
+
+async def test_headline_comparison_and_editorial_rows(
+    install: tuple[Account, Account], pool: CustomerPool
+):
+    admin, _ = install
+    snapshot = await parse_upload(
+        "dispatch.csv", DISPATCH + b"2026-07-31,Cedar,500,10\n"
+    )
+    saved = await file_sources.create(*admin, "Dispatch", snapshot)
+    who = await _token(*admin)
+    views = [
+        VIEWS[3],
+        {**VIEWS[1], "limit": 1},
+        {**VIEWS[0], "compare_previous": True},
+        VIEWS[1],
+        VIEWS[0],
+    ]
+    args = {
+        "dataset_id": str(saved.dataset_id),
+        "title": "Operations",
+        "date_range": WEEKEND,
+        "views": views,
+    }
+
+    async def save(**extra):
+        result = await analysis.dispatch(who, TOOL, {**args, **extra}, authorize=_allow)
+        report = await dashboards.get_dashboard(admin[0], UUID(result["id"]))
+        assert report
+        return report.layout
+
+    layout = await save()
+    assert [(t["x"], t["y"], t["w"], t["h"]) for t in layout] == [
+        (0, 0, 6, 7),
+        (6, 0, 6, 7),
+        (0, 7, 6, 10),
+        (6, 7, 6, 10),
+        (0, 17, 12, 8),
+    ]
+    pin = await pins.get_pin(admin[0], UUID(str(layout[0]["i"])))
+    assert pin
+    comparison = pin.widget_spec["comparison"]
+    assert isinstance(comparison, dict)
+    assert comparison["baseline_key"] == "previous"
+    assert comparison["delta"] == "+30%"
+
+    def row(*pairs):
+        return {"tiles": [{"index": i, "span": w} for i, w in pairs]}
+
+    custom = await save(layout=[row((3, 7), (2, 5)), row((0, 12)), row((4, 4), (1, 8))])
+    assert [(t["x"], t["y"], t["w"], t["h"]) for t in custom] == [
+        (0, 0, 7, 10),
+        (7, 0, 5, 10),
+        (0, 10, 12, 8),
+        (0, 18, 4, 7),
+        (4, 18, 8, 7),
+    ]
+    for first in [
+        row((0, 12)),
+        row((0, 6), (0, 6)),
+        row((0, 4), (1, 8)),
+        row((0, 7), (1, 7)),
+        row((0, 6), (9, 6)),
+    ]:
+        with pytest.raises(analysis.AnalysisError):
+            await save(layout=[first, row((2, 4), (3, 4), (4, 4))])
+
+
+async def test_currency_bindings_for_columns_and_approved_metrics():
+    from dataclasses import replace
+
+    from backend.mcp_server.analysis_query import available_fields
+    from backend.mcp_server.analysis_report import View, _widget
+    from backend.query.tests.test_mcp_analysis_query import CATALOG, SOURCE
+
+    source = replace(
+        SOURCE,
+        semantic_layer={
+            "columns": [
+                {**c, "currency": "USD"} if c["name"] == "clicks" else c
+                for c in CATALOG
+            ],
+            "metrics": [
+                {
+                    "name": "revenue",
+                    "expression_sql": "SUM(clicks)",
+                    "unit": "USD",
+                    "format": "integer",
+                }
+            ],
+        },
+    )
+    fields = available_fields(source, CATALOG)
+    metric = {"op": "metric", "name": "revenue"}
+    amount = {"op": "sum", "column": "clicks"}
+
+    def widget(groups, measures, rows):
+        return _widget(
+            View.model_validate(
+                {"title": "Revenue", "group_by": groups, "measures": measures}
+            ),
+            fields,
+            rows,
+        )
+
+    kpi = widget([], [metric], [{"revenue": 431313.77}])
+    assert kpi["format"] == "currency" and kpi["value"] == "$431,313.77"
+    trend = widget(
+        ["day"],
+        [amount],
+        [{"day": "2026-08-01", "clicks": 10}, {"day": "2026-08-02", "clicks": 20}],
+    )
+    assert trend["y_format"] == "currency"
+    bars = widget(["squad"], [metric], [{"squad": "A", "revenue": 10}])
+    assert bars["value_format"] == "currency"
+    table = widget([], [metric, amount], [{"revenue": 10, "clicks": 10}])
+    assert [c["format"] for c in table["columns"]] == ["currency", "currency"]

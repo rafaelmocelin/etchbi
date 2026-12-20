@@ -207,6 +207,36 @@ describe('ConnectionsPage', () => {
     )
   })
 
+  it('keeps the saved StarRocks CA until cleared and requires a new test', async () => {
+    vi.mocked(connectionsApi.listConnections).mockResolvedValue([
+      connection({ engine: 'starrocks', tls_mode: 'verify_identity', tls_ca_pem: 'saved CA' }),
+    ])
+    vi.mocked(connectionsApi.testConnectionDraft).mockResolvedValue({
+      ok: true, health: 'ok', latency_ms: 22, server_version: '3.5',
+      is_read_only: true, table_count: 12, readable_schemas: [],
+      error_code: null, error_detail: null,
+    })
+    renderPage()
+    await openCredentialsDialog('Warehouse')
+    const ca = screen.getByLabelText(/Custom CA certificate/)
+    expect(ca).toHaveValue('saved CA')
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'new' } })
+    const test = screen.getByRole('button', { name: /test connection/i })
+    const save = screen.getByRole('button', { name: /save connection/i })
+    fireEvent.click(test)
+    await waitFor(() => expect(save).toBeEnabled())
+    expect(connectionsApi.testConnectionDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tls_mode: 'verify_identity', tls_ca_pem: 'saved CA' }),
+    )
+    fireEvent.change(ca, { target: { value: '' } })
+    expect(save).toBeDisabled()
+    fireEvent.click(test)
+    await waitFor(() => expect(save).toBeEnabled())
+    expect(connectionsApi.testConnectionDraft).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tls_ca_pem: null }),
+    )
+  })
+
   it.each([true, false])('keeps verified TLS set to %s when rotating credentials', async (tls) => {
     vi.mocked(connectionsApi.listConnections).mockResolvedValue([connection({ id: 'c1', tls })])
     vi.mocked(connectionsApi.testConnectionDraft).mockResolvedValue({

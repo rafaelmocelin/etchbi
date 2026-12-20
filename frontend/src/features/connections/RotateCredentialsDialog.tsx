@@ -24,7 +24,7 @@ import {
 import { ConnectionTestVerdict } from '@/features/connections/ConnectionTestVerdict'
 import { ConnectionTlsField } from '@/features/connections/ConnectionTlsField'
 import { diagnoseConnection } from '@/features/connections/connectionDiagnosis'
-import { databaseSettings, grantRequest } from '@/features/connections/connectionEngine'
+import { databaseSettings, grantRequest, tlsFields, type TlsFields } from '@/features/connections/connectionEngine'
 
 /**
  * Rotates the credentials of an existing connection — opened from a row's
@@ -48,13 +48,12 @@ interface RotateCredentialsDialogProps {
   onSaved: (connection: ConnectionSummary) => void
 }
 
-interface RotateForm {
+interface RotateForm extends TlsFields {
   host: string
   port: number
   database_name: string
   username: string
   password: string
-  tls?: boolean
 }
 
 function formFromConnection(connection: ConnectionSummary): RotateForm {
@@ -66,7 +65,7 @@ function formFromConnection(connection: ConnectionSummary): RotateForm {
     // Never populated from the stored value — rotating credentials means
     // typing the new password, which also doubles as what gets tested.
     password: '',
-    ...(databaseSettings(connection.engine).verified_tls_option && { tls: connection.tls ?? true }),
+    ...(databaseSettings(connection.engine).verified_tls_option && tlsFields(connection.engine, connection)),
   }
 }
 
@@ -133,8 +132,12 @@ export function RotateCredentialsDialog({
   const canSave = testResult !== null && testResult.ok && testResult.is_read_only
 
   function updateField<K extends keyof RotateForm>(key: K, value: RotateForm[K]) {
-    requestVersion.current += 1
     setForm((current) => ({ ...current, [key]: value }))
+    clearTestState()
+  }
+
+  function clearTestState() {
+    requestVersion.current += 1
     // Editing any field stales out the last test — credentials changed, so
     // the previous verdict no longer applies and save re-locks.
     setTestResult(null)
@@ -300,8 +303,11 @@ export function RotateCredentialsDialog({
             </label>
             {settings.verified_tls_option && (
               <ConnectionTlsField
-                checked={form.tls ?? true}
-                onChange={(value) => updateField('tls', value)}
+                {...tlsFields(engine, form)}
+                onChange={(fields) => {
+                  setForm((current) => ({ ...current, ...tlsFields(engine, fields) }))
+                  clearTestState()
+                }}
               />
             )}
           </div>

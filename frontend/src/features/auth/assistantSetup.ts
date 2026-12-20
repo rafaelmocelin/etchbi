@@ -12,6 +12,7 @@ export const CALLBACKS: Record<(typeof WEB_CLIENTS)[number], string> = {
 export const ASSISTANTS = {
   [CLAUDE_WEB]: 'Claude web',
   [CHATGPT_WEB]: 'ChatGPT web',
+  'claude-desktop': 'Claude Desktop',
   'claude-code': 'Claude Code',
   codex: 'Codex',
 } as const
@@ -171,6 +172,35 @@ export function assistantSetup(
       recovery:
         'If Claude cannot reach the server, ask your admin to check the address. If setup stops, revoke the unused token below. For an expired connection, replace the token in Claude.',
       help: 'https://claude.com/docs/connectors/custom/add-unlisted',
+    }
+  }
+
+  if (assistant === 'claude-desktop') {
+    const help = 'https://support.claude.com/'
+    if (!local && !https) {
+      return {
+        usesToken: false,
+        tip: 'Reopen EtchBI over HTTPS before sending a personal token across the network.',
+        steps: [{ text: 'Ask your admin for the approved HTTPS address of this workspace.' }],
+        help,
+      }
+    }
+    return {
+      usesToken: true,
+      tip: 'For managed Claude Desktop. Run the command on the computer where you use Claude.',
+      steps: [
+        {
+          text: 'Create a personal token below. Run this command and paste the token at the prompt.',
+          command: 'etchbi mcp-token',
+        },
+        {
+          text: 'In Claude Desktop, choose Setup → Connectors → + Add. Set Transport to Streamable HTTP, URL to the endpoint above and OAuth to None. In Headers helper script, paste the absolute path printed by the command (usually the full path to ~/.etchbi/mcp-headers.sh).',
+        },
+        {
+          text: 'Choose Test connection. Set read-only tools to allow and write tools to ask, then select Apply Changes.',
+        },
+      ],
+      help,
     }
   }
 

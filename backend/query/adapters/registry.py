@@ -6,6 +6,7 @@ rejected statement against another parser.
 
 from __future__ import annotations
 
+import ssl
 from enum import StrEnum
 from functools import cache
 from importlib import import_module
@@ -146,6 +147,51 @@ def database_settings(engine: str) -> DatabaseSettings:
     return _SETTINGS[_database_dialect(engine)]
 
 
-def verified_tls(engine: str, requested: bool | None) -> bool:
-    """An explicit opt-out is required where verified TLS is offered."""
-    return database_settings(engine).verified_tls_option and requested is not False
+TlsMode = Literal["verify_identity", "required", "disabled"]
+
+
+def resolve_tls(
+    engine: str,
+    requested: bool | None,
+    mode: TlsMode | None = None,
+    ca: str | None = None,
+) -> tuple[TlsMode, str | None]:
+    if not database_settings(engine).verified_tls_option:
+        return "disabled", None
+    if mode is None:
+        mode = "disabled" if requested is False else "verify_identity"
+    if mode not in ("verify_identity", "required", "disabled"):
+        raise ConnectionValidationFailed("Invalid TLS mode.")
+    if engine != "starrocks" and (mode == "required" or ca is not None):
+        raise ConnectionValidationFailed("This TLS option requires StarRocks.")
+    if ca is not None:
+        if mode != "verify_identity":
+            raise ConnectionValidationFailed(
+                "Choose Verify certificate to use a custom CA."
+            )
+        if len(ca.encode()) > 65536:
+            raise ConnectionValidationFailed("The CA certificate exceeds 65,536 bytes.")
+        # Reject private keys and trailing junk even if OpenSSL ignores them.
+        end = "-----END CERTIFICATE-----"
+        parts = ca.strip().split(end)
+        if (
+            len(parts) < 2
+            or parts[-1]
+            or any(
+                not part.strip().startswith("-----BEGIN CERTIFICATE-----")
+                or part.count("-----BEGIN") != 1
+                for part in parts[:-1]
+            )
+        ):
+            raise ConnectionValidationFailed("Provide a PEM-encoded CA certificate.")
+        try:
+            ssl.create_default_context(cadata=ca)
+        except (ValueError, ssl.SSLError) as exc:
+            raise ConnectionValidationFailed("Invalid CA certificate.") from exc
+    return mode, ca
+
+
+def verified_tls(
+    engine: str, requested: bool | None, mode: TlsMode | None = None
+) -> bool:
+    return resolve_tls(engine, requested, mode)[0] == "verify_identity"

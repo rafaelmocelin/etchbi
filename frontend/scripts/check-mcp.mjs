@@ -45,7 +45,7 @@ function visual(n, title, rows, spec) {
     link: link + '&tile=' + visual_id,
   }
 }
-// The three views returned by a file Report built with Sum parcels by station.
+// The views returned by a file Report built with Sum parcels by station.
 // SUM(bigint) is NUMERIC, serialized to a string in the raw rows.
 const total = visual(1, 'Total parcels', [{ parcels: '650' }], {
   widget: 'single_number',
@@ -89,7 +89,11 @@ function result(report) {
   // Claude can alphabetize object keys between the server and the card.
   const sorted = JSON.stringify(report, (_, value) =>
     value && typeof value === 'object' && !Array.isArray(value)
-      ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]))
+      ? Object.fromEntries(
+          Object.keys(value)
+            .sort()
+            .map((key) => [key, value[key]]),
+        )
       : value,
   )
   return { content: [{ type: 'text', text: sorted }], structuredContent: JSON.parse(sorted) }
@@ -265,6 +269,52 @@ async function interaction() {
   await finish()
 }
 
+async function trend() {
+  const { ui, button, deliver, screenshot, finish } = await host({ width: 390, theme: 'light' })
+  const daily = visual(
+    4,
+    'Daily parcels',
+    [
+      { date: '2026-08-01', parcels: '100' },
+      { date: '2026-08-02', parcels: null },
+      { date: '2026-08-03', parcels: '250' },
+      { date: '2026-08-04', parcels: '300' },
+    ],
+    { widget: 'time_trend', x_key: 'date', series: { name: 'Parcels', value_key: 'parcels' } },
+  )
+  const late = visual(5, 'Late parcels', [{ late: 25, previous: 30 }], {
+    widget: 'single_number',
+    value_key: 'late',
+    good_direction: 'down',
+    comparison: { baseline_key: 'previous', delta: '-5', label: 'vs last week' },
+  })
+  await expect(button('Cedar 222')).toBeVisible()
+  await deliver({ ...dispatch, visuals: [total, daily, late, detail] })
+  await expect(ui.getByRole('tab')).toHaveCount(2)
+  await expect(ui.getByText('-5 vs last week')).toBeVisible()
+  await expect(ui.locator('svg.trend polyline')).toBeVisible()
+  await button('2026-08-01 100').tap()
+  await expect(ui.getByRole('status')).toContainText('2026-08-01')
+  await button('2026-08-03 250').press('Enter')
+  await expect(ui.getByRole('status')).toContainText('2026-08-03')
+  await expect(ui.getByRole('status')).toContainText('250')
+  await screenshot('trend')
+  await button('Show table').tap()
+  await expect(ui.getByRole('row')).toHaveCount(5)
+  await expect(ui.getByRole('row', { name: '2026-08-03 250' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  )
+  await button('Show chart').tap()
+  await expect(button('2026-08-03 250')).toHaveAttribute('aria-pressed', 'true')
+  await deliver({ ...dispatch, visuals: [total, late] })
+  await expect(ui.getByRole('tablist')).toHaveCount(0)
+  await expect(ui.getByText(/no views/)).toHaveCount(0)
+  await expect(ui.getByText('650')).toBeVisible()
+  await screenshot('metrics')
+  await finish()
+}
+
 async function interrupted() {
   const { ui, deliver, notify, screenshot, finish } = await host({
     width: 360,
@@ -384,6 +434,7 @@ const errors = []
 const browser = await chromium.launch({ headless: true })
 try {
   await interaction()
+  await trend()
   await interrupted()
   await cutAndUnsafe()
   const { ui, finish } = await host({ width: 390, refuseInit: true })

@@ -2,13 +2,13 @@ import { authFetch, getActiveWorkspaceId } from '@/lib/auth'
 
 import type { ConnectionHealthStatus } from '@/lib/connectionHealth'
 
-import type { ConnectionEngine, DatabaseEngine } from './connectionEngine'
+import type { ConnectionEngine, DatabaseEngine, TlsFields } from './connectionEngine'
 
 export type { ConnectionHealthStatus } from '@/lib/connectionHealth'
 
 export type { ConnectionEngine, DatabaseEngine } from './connectionEngine'
 
-export interface ConnectionSummary {
+export interface ConnectionSummary extends TlsFields {
   id: string
   workspace_id: string
   name: string
@@ -17,7 +17,6 @@ export interface ConnectionSummary {
   database_name: string
   username: string
   engine?: ConnectionEngine
-  tls?: boolean
   /** Auto-provisioned by the sample-data flow; grouped and bulk-cleanable. */
   is_sample: boolean
   dataset_count: number
@@ -47,7 +46,7 @@ export interface ConnectionTestResult {
   error_detail: string | null
 }
 
-export interface CreateConnectionInput {
+export interface CreateConnectionInput extends TlsFields {
   name: string
   host: string
   port: number
@@ -55,18 +54,16 @@ export interface CreateConnectionInput {
   username: string
   password: string
   engine?: DatabaseEngine
-  tls?: boolean
 }
 
 /** Credential rotation — every field optional except the ones being changed. */
-export interface UpdateConnectionInput {
+export interface UpdateConnectionInput extends TlsFields {
   name?: string
   host?: string
   port?: number
   database_name?: string
   username?: string
   password?: string
-  tls?: boolean
 }
 
 export interface SchemaRelation {

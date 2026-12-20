@@ -47,7 +47,7 @@ _MAX_ROWS = 200
 _DEFINITIONS: dict[str, tuple[type[Describe], str]] = {
     "describe_dataset": (
         Describe,
-        "Discover the approved, readable columns of one Dataset before computing "
+        "Discover approved Dataset columns and metrics before computing "
         "new values. Use a dataset_id from list_datasets. Returns number, category "
         "and date columns, the reporting_date column and its actual first and last "
         "dates, when available. Bounds do not imply every day has data.",
@@ -55,7 +55,8 @@ _DEFINITIONS: dict[str, tuple[type[Describe], str]] = {
     "analyze_dataset": (
         Analyze,
         "Compute totals, rates or grouped values directly from one Dataset. Use "
-        "describe_dataset for column names and dates. For example, measures can be "
+        'describe_dataset for names, units and dates. Use {"op":"metric","name":"…"} '
+        "for approved metrics and limit for ranked groups. Examples include "
         '[{"op":"sum","column":"orders"},{"op":"ratio","numerator":"returns",'
         '"denominator":"orders"}] with group_by ["region"]. Omit group_by for '
         "overall values. Each ratio also returns rates with its two sums, weighted "
@@ -68,7 +69,11 @@ _DEFINITIONS: dict[str, tuple[type[Describe], str]] = {
         "Save a new refreshable private draft Report in EtchBI. Use the same "
         "date_range and filters for all views. Give each view a title and the "
         "measures and optional group_by from analyze_dataset. One measure makes "
-        "a number, bars by category or a daily line. Multiple measures, two "
+        'a number, bars by category or a daily line. Use op "metric" for approved '
+        "metrics, compare_previous: true for headline KPIs and limit for ranked bars. "
+        "Automatic layout puts KPIs first, pairs bars and ends with tables. Optional "
+        "layout rows contain tiles with zero-based view index and span (12 per row). "
+        "Multiple measures, two "
         "groups or many categories make a table. Returns a link to the draft. "
         "Identical requests reuse it. Never publishes, shares or edits existing work.",
     ),
@@ -157,7 +162,9 @@ class _Request:
             anchor=None,
             purpose="mcp_analysis",
             # Fetch one extra group to detect overflow. Never save a truncated recipe.
-            transform=(lambda sql: f"{sql} LIMIT {limit + 1}") if limit else None,
+            transform=(lambda sql: f"{sql} LIMIT {limit + 1}")
+            if limit and not recipe.limited
+            else None,
         )
         async with metadata_session() as session:
             if await self.source(session) != source:
@@ -243,12 +250,28 @@ async def _dispatch(request: _Request, args: Describe) -> dict[str, Any]:
         recipe = aggregate(source, fields, args, args)
         rows = await request.read(source, recipe)
         rates = _comparisons(args, recipe, rows, fields)
-        formats = {k: v for k, v in measure_keys(args).items() if v == "percent"}
+        formats = measure_keys(args, fields)
+        units = {}
+        for key, measure in zip(formats, args.measures, strict=True):
+            if measure.op == "metric":
+                units[key] = fields.metrics[key].units
+            elif measure.op == "sum":
+                units[key] = fields.units[key]
+            else:
+                units[key] = {"format": formats[key]}
         return {
             **({"rates": rates} if rates else {}),
             **args.model_dump(mode="json"),
             "status": "current" if rows else "empty",
-            "rows": with_display(rows, formats),
+            "units": units,
+            "rows": with_display(
+                rows,
+                {
+                    k: "count" if v == "integer" else v
+                    for k, v in formats.items()
+                    if v != "number"
+                },
+            ),
         }
     bounds = None
     if fields.reporting_date:
@@ -258,6 +281,16 @@ async def _dispatch(request: _Request, args: Describe) -> dict[str, Any]:
     return {
         "dataset_id": str(request.dataset_id),
         "columns": [{"name": k, "type": v} for k, v in fields.kinds.items()],
+        "units": fields.units,
+        "metrics": [
+            {
+                "name": name,
+                "description": m.description,
+                "aggregation": m.aggregation,
+                **m.units,
+            }
+            for name, m in fields.metrics.items()
+        ],
         "reporting_date": fields.reporting_date,
         "date_range": bounds,
     }

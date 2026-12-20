@@ -83,6 +83,8 @@ async def _get_target(
         password=secret.password,
         engine=secret.engine,
         tls=secret.tls,
+        tls_mode=getattr(secret, "tls_mode", None),
+        tls_ca_pem=getattr(secret, "tls_ca_pem", None),
     )
 
 

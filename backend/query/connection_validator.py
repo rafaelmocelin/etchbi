@@ -6,7 +6,12 @@ from typing import Any, Protocol
 
 from backend.query.adapters.registry import ConnectionEngine as ConnectionEngine
 from backend.query.adapters.registry import DatabaseEngine as DatabaseEngine
-from backend.query.adapters.registry import database_adapter
+from backend.query.adapters.registry import (
+    Dialect,
+    TlsMode,
+    database_adapter,
+    resolve_tls,
+)
 
 
 class ValidationStatus(StrEnum):
@@ -26,6 +31,17 @@ class ConnectionTarget:
     password: str = field(repr=False)
     engine: str = "postgresql"
     tls: bool = False
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        # The caller dispatches file readers and reports unsupported engines.
+        if self.engine not in Dialect:
+            return
+        mode, ca = resolve_tls(self.engine, self.tls, self.tls_mode, self.tls_ca_pem)
+        object.__setattr__(self, "tls", mode == "verify_identity")
+        object.__setattr__(self, "tls_mode", mode)
+        object.__setattr__(self, "tls_ca_pem", ca)
 
 
 @dataclass(frozen=True, slots=True)

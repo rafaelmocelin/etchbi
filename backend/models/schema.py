@@ -4,7 +4,7 @@ import enum
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import sqlalchemy as sa
 from sqlalchemy import Computed
@@ -435,6 +435,8 @@ connections_table = sa.Table(
         "engine", sa.String(length=32), nullable=False, server_default="postgresql"
     ),
     sa.Column("tls", sa.Boolean(), nullable=False, server_default=sa.false()),
+    sa.Column("tls_mode", sa.String(32), nullable=False, server_default="disabled"),
+    sa.Column("tls_ca_pem", sa.Text()),
     sa.Column("password_ciphertext", sa.LargeBinary(), nullable=False),
     sa.Column("password_nonce", sa.LargeBinary(), nullable=False),
     sa.Column("password_key_version", sa.String(length=255), nullable=False),
@@ -2328,6 +2330,8 @@ class Connection(Base):
     username: str
     engine: ConnectionEngine
     tls: bool
+    tls_mode: Literal["verify_identity", "required", "disabled"]
+    tls_ca_pem: str | None
     password_ciphertext: bytes
     password_nonce: bytes
     password_key_version: str

@@ -276,6 +276,8 @@ async def _load_connection(
         password=connection.password,
         engine=connection.engine,
         tls=connection.tls,
+        tls_mode=getattr(connection, "tls_mode", None),
+        tls_ca_pem=getattr(connection, "tls_ca_pem", None),
     )
 
 

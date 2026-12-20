@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from typing import Literal
 
@@ -16,7 +18,7 @@ from backend.permissions import (
     resolve_dataset_access,
 )
 from backend.permissions.resolver import Capability, resolve
-from backend.query.adapters.registry import database_adapter, verified_tls
+from backend.query.adapters.registry import TlsMode, database_adapter
 from backend.query.connection_activity import ActivityEvent, build_activity
 from backend.query.connection_health import (
     ConnectionHealthProber,
@@ -48,6 +50,7 @@ from backend.storage.connections import (
     ConnectionUsageStats,
     StoredConnection,
     StoredConnectionSecret,
+    Unchanged,
     compute_removal_impact,
     create,
     delete,
@@ -75,6 +78,14 @@ _PROBE_WINDOW_HOURS = 24
 router = APIRouter(prefix="/api/workspaces/{workspace_id}/connections")
 
 
+@contextmanager
+def _tls_input_errors() -> Iterator[None]:
+    try:
+        yield
+    except ConnectionValidationFailed as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 class ConnectionCreateRequest(BaseModel):
     name: str
     host: str
@@ -84,17 +95,22 @@ class ConnectionCreateRequest(BaseModel):
     password: str = Field(repr=False)
     engine: DatabaseEngine = "postgresql"
     tls: bool | None = None
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = Field(default=None, repr=False)
 
     def target(self) -> ConnectionTarget:
-        return ConnectionTarget(
-            host=self.host,
-            port=self.port,
-            database_name=self.database_name,
-            username=self.username,
-            password=self.password,
-            engine=self.engine,
-            tls=verified_tls(self.engine, self.tls),
-        )
+        with _tls_input_errors():
+            return ConnectionTarget(
+                host=self.host,
+                port=self.port,
+                database_name=self.database_name,
+                username=self.username,
+                password=self.password,
+                engine=self.engine,
+                tls=self.tls is not False,
+                tls_mode=self.tls_mode,
+                tls_ca_pem=self.tls_ca_pem,
+            )
 
 
 class ConnectionUpdateRequest(BaseModel):
@@ -109,6 +125,8 @@ class ConnectionUpdateRequest(BaseModel):
     username: str | None = None
     password: str | None = Field(default=None, repr=False)
     tls: bool | None = None
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = Field(default=None, repr=False)
 
 
 class ConnectionResponse(BaseModel):
@@ -122,6 +140,8 @@ class ConnectionResponse(BaseModel):
     username: str
     engine: ConnectionEngine = "postgresql"
     tls: bool = False
+    tls_mode: TlsMode = "disabled"
+    tls_ca_pem: str | None = None
     is_sample: bool
     dataset_count: int
     dashboard_count: int
@@ -152,6 +172,9 @@ class ConnectionResponse(BaseModel):
             username="" if is_file else connection.username,
             engine=connection.engine,
             tls=connection.tls,
+            tls_mode=connection.tls_mode
+            or ("verify_identity" if connection.tls else "disabled"),
+            tls_ca_pem=connection.tls_ca_pem,
             is_sample=connection.is_sample,
             dataset_count=usage.dataset_count,
             dashboard_count=usage.dashboard_count,
@@ -412,6 +435,8 @@ def _target_from_secret(secret: StoredConnectionSecret) -> ConnectionTarget:
         password=secret.password,
         engine=secret.engine,
         tls=secret.tls,
+        tls_mode=secret.tls_mode,
+        tls_ca_pem=secret.tls_ca_pem,
     )
 
 
@@ -492,6 +517,8 @@ async def create_connection(
             password=payload.password,
             engine=target.engine,
             tls=target.tls,
+            tls_mode=target.tls_mode,
+            tls_ca_pem=target.tls_ca_pem,
         ),
     )
     await audit_log.record(
@@ -847,10 +874,22 @@ async def patch_connection(
     changes = payload.model_dump(exclude_none=True, exclude={"name"})
     verdict = None
     update = ConnectionCredentialUpdate(name=payload.name)
-    if changes:
+    if changes or "tls_ca_pem" in payload.model_fields_set:
         if payload.password is None:
             raise ConnectionValidationFailed(
                 "Enter the password to change database credentials."
+            )
+        with _tls_input_errors():
+            mode, ca = ConnectionCredentialUpdate(
+                tls=payload.tls,
+                tls_mode=payload.tls_mode,
+                tls_ca_pem=payload.tls_ca_pem
+                if "tls_ca_pem" in payload.model_fields_set
+                else Unchanged.CA,
+            ).resolve_policy(
+                current.engine,
+                current.tls_mode or ("verify_identity" if current.tls else "disabled"),
+                current.tls_ca_pem,
             )
         target = ConnectionTarget(
             host=payload.host if payload.host is not None else current.host,
@@ -863,9 +902,8 @@ async def patch_connection(
             else current.username,
             password=payload.password,
             engine=current.engine,
-            tls=verified_tls(
-                current.engine, payload.tls if payload.tls is not None else current.tls
-            ),
+            tls_mode=mode,
+            tls_ca_pem=ca,
         )
         verdict = await build_connection_health_prober().probe(target)
         if verdict.health is ConnectionHealthStatus.READ_WRITE:
@@ -883,6 +921,8 @@ async def patch_connection(
             username=target.username,
             password=target.password,
             tls=target.tls,
+            tls_mode=target.tls_mode,
+            tls_ca_pem=target.tls_ca_pem,
         )
     updated = await update_credentials(
         workspace_id,

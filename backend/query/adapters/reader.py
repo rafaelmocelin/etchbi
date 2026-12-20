@@ -7,6 +7,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Protocol
 
+from backend.query.adapters.registry import Dialect, TlsMode, resolve_tls
+
 ROW_LIMIT = 10_000
 ROW_LIMIT_SENTINEL = ROW_LIMIT + 1
 
@@ -22,6 +24,17 @@ class CustomerConnectionConfig:
     password: str = field(repr=False)
     engine: str = "postgresql"
     tls: bool = False
+    tls_mode: TlsMode | None = None
+    tls_ca_pem: str | None = field(default=None, repr=False)
+
+    def __post_init__(self) -> None:
+        # The caller dispatches file readers and reports unsupported engines.
+        if self.engine not in Dialect:
+            return
+        mode, ca = resolve_tls(self.engine, self.tls, self.tls_mode, self.tls_ca_pem)
+        object.__setattr__(self, "tls", mode == "verify_identity")
+        object.__setattr__(self, "tls_mode", mode)
+        object.__setattr__(self, "tls_ca_pem", ca)
 
 
 class FetchRows(Protocol):

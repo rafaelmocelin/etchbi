@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
-from math import ceil
+from types import SimpleNamespace
 from typing import Annotated
 from uuid import UUID, uuid5
 
 import sqlalchemy as sa
-from pydantic import Field, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.api.plan_layout import (
+    apply_row_heights,
+    compute_plan_layout,
+    height_from_widget_spec,
+    resolve_plan_layout,
+)
 from backend.mcp_server.analysis_query import (
     AnalysisError,
     Fields,
@@ -26,10 +33,12 @@ from backend.models.schema import (
     dashboard_share_links_table,
     dashboards_table,
 )
+from backend.reports.build import layout_order
 from backend.reports.persist import LayoutHint, persist_pin_in_session
 from backend.shared.config import get_settings
 from backend.storage.mcp_access import McpAccessDenied, McpPrincipal
 from backend.storage.pins import PinDraft
+from backend.widgets.declared_format import widget_format
 from backend.widgets.emitted import project_emitted_widget
 from backend.widgets.from_result import SHAPE_RANKED_MAX_ROWS
 from backend.widgets.registry import CATALOG_VERSION
@@ -43,20 +52,40 @@ _Title = Annotated[
 type Result = list[dict[str, object]]
 
 
+class LayoutTile(BaseModel, extra="forbid"):
+    index: int = Field(ge=0, strict=True)
+    span: int = Field(ge=2, le=12, strict=True)
+
+
+class LayoutRow(BaseModel, extra="forbid"):
+    tiles: list[LayoutTile] = Field(min_length=1, max_length=4)
+
+
 class View(Query):
+    compare_previous: bool = False
     title: _Title
 
 
 class CreateReport(Selection):
     title: _Title
-    views: list[View] = Field(min_length=1, max_length=6)
+    views: list[View] = Field(min_length=1, max_length=8)
+    layout: list[LayoutRow] | None = Field(default=None, max_length=8)
 
     def report_id(self, principal: McpPrincipal) -> UUID:
-        # Pydantic emits fields in declaration order and includes defaults. An
-        # identical retry, even after reconnecting, maps to the same primary key.
+        # Preserve pre-v0.2.0 serialization when new optional fields retain
+        # their defaults so retries across upgrades map to the same UUID.
+        payload = self.model_dump(mode="json")
+        if payload.get("layout") is None:
+            payload.pop("layout", None)
+        for view in payload["views"]:
+            if view.get("limit") is None:
+                view.pop("limit", None)
+            if view.get("compare_previous") is False:
+                view.pop("compare_previous", None)
+        serialized = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
         return uuid5(
             principal.workspace_id,
-            f"mcp-report:{principal.user_id}:{self.model_dump_json()}",
+            f"mcp-report:{principal.user_id}:{serialized}",
         )
 
 
@@ -131,21 +160,58 @@ async def existing_draft(
 
 def _widget(view: View, fields: Fields, rows: Result) -> dict[str, object]:
     """Use explicit result bindings so missing rates stay missing on refresh."""
-    formats = measure_keys(view)
+    formats = measure_keys(view, fields)
     spec: dict[str, object] = {"source_values": True, "title": view.title}
     if len(formats) == 1 and len(view.group_by) <= 1:
         key, fmt = next(iter(formats.items()))
         if not view.group_by:
-            spec.update(widget="single_number", label=view.title, format=fmt)
+            spec.update(
+                widget="single_number",
+                label=view.title,
+                format=widget_format(fmt, "single_number"),
+            )
+            if view.compare_previous:
+                prev = rows[0].get("previous") if rows else None
+                if fmt == "percent":
+                    delta_template = "+0.0 pts"
+                elif prev == 0:
+                    delta_template = "+$0" if fmt == "currency" else "+0"
+                else:
+                    delta_template = "+0.0%"
+                spec["comparison"] = {
+                    "baseline_key": "previous",
+                    "direction": "up",
+                    "label": "Previous period",
+                    "delta": delta_template,
+                }
         elif fields.kinds[view.group_by[0]] == "date":
-            spec.update(widget="time_trend", x_key=view.group_by[0], y_format=fmt)
+            spec.update(
+                widget="time_trend",
+                x_key=view.group_by[0],
+                y_format=widget_format(fmt, "time_trend"),
+            )
         elif len(rows) <= SHAPE_RANKED_MAX_ROWS:
             spec.update(
-                widget="ranked_breakdown", label_key=view.group_by[0], value_format=fmt
+                widget="ranked_breakdown",
+                label_key=view.group_by[0],
+                value_format=widget_format(fmt, "ranked_breakdown"),
             )
         if "widget" in spec:
             chart = project_emitted_widget({**spec, "value_key": key}, rows)
             if chart is not None:
+                if (
+                    spec.get("widget") == "single_number"
+                    and view.compare_previous
+                    and "comparison" not in chart
+                ):
+                    # Retain the comparison binding when the initial baseline is
+                    # missing so later refreshes with a non-null baseline compare.
+                    chart["comparison"] = {
+                        "baseline_key": "previous",
+                        "direction": "up",
+                        "label": "Previous period",
+                        "delta": "",
+                    }
                 return chart
     # SQL aliases may be shortened (ratio_2), or include a literal "_per_"
     # in a source name. Use the declared operands to label a division.
@@ -164,7 +230,11 @@ def _widget(view: View, fields: Fields, rows: Result) -> dict[str, object]:
             "key": key,
             "label": heading(key),
             "type": "number" if key in formats else "string",
-            **({"format": formats[key]} if key in formats else {}),
+            **(
+                {"format": widget_format(formats[key], "tabular")}
+                if key in formats
+                else {}
+            ),
         }
         for key in [*view.group_by, *formats]
     ]
@@ -174,6 +244,33 @@ def _widget(view: View, fields: Fields, rows: Result) -> dict[str, object]:
     if table is None:
         raise AnalysisError("No rows to display. Check the date range and filters.")
     return table
+
+
+def _placements(
+    widgets: list[dict[str, object]], layout: list[LayoutRow] | None
+) -> list[tuple[int, dict[str, int]]]:
+    families = [str(w["widget"]) for w in widgets]
+    tiles = [
+        SimpleNamespace(widget_type=family, index=i)
+        for i, family in enumerate(families)
+    ]
+    if layout is None:
+        order = layout_order(families)
+        slots = compute_plan_layout([tiles[i] for i in order], [])
+    else:
+        order = [tile.index for row in layout for tile in row.tiles]
+        if sorted(order) != list(range(len(widgets))):
+            raise AnalysisError(
+                "Include each zero-based view index exactly once in layout."
+            )
+        resolved = resolve_plan_layout(tiles, [], [row.model_dump() for row in layout])
+        if resolved.source != "planner":
+            raise AnalysisError(
+                "Allow each widget its minimum width and at most 12 per row."
+            )
+        slots = [resolved.slots[i] for i in order]
+    heights = [height_from_widget_spec(families[i], widgets[i]) for i in order]
+    return list(zip(order, apply_row_heights(slots, heights), strict=True))
 
 
 async def save_draft(
@@ -223,20 +320,15 @@ async def save_draft(
             raise McpAccessDenied()
         return prior
 
-    numbers = sum(not v.group_by and len(v.measures) == 1 for v in args.views)
-    for view, (recipe, rows) in zip(args.views, results, strict=True):
-        widget = _widget(view, fields, rows)
-        layout = None
-        if widget["widget"] == "single_number":
-            layout = LayoutHint(w=12 // min(numbers, 3), h=6)
-        elif widget["widget"] in {"ranked_breakdown", "tabular"}:
-            # Three results occupy about four grid rows. Reserve the title
-            # and table header, and keep long lists at their scrollable size.
-            height = 3 + ceil(len(rows) * 4 / 3)
-            if widget["widget"] == "tabular":
-                layout = LayoutHint(w=12, h=min(14, max(8, height + 1)))
-            else:
-                layout = LayoutHint(w=12, h=min(10, max(6, height)))
+    widgets = [
+        _widget(view, fields, rows)
+        for view, (_, rows) in zip(args.views, results, strict=True)
+    ]
+    for i, slot in _placements(widgets, args.layout):
+        view = args.views[i]
+        recipe, rows = results[i]
+        widget = widgets[i]
+        layout = LayoutHint(x=slot["x"], y=slot["y"], w=slot["w"], h=slot["h"])
         pin = await persist_pin_in_session(
             session,
             workspace,

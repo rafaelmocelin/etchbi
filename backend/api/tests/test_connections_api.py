@@ -692,8 +692,7 @@ def test_connection_detail_filters_datasets_and_reports_effective_chat_grants(
             str(hidden_dataset_id),
         }
         assert all(
-            item["can_chat"] is True
-            for item in admin_response.json()["datasets"]
+            item["can_chat"] is True for item in admin_response.json()["datasets"]
         )
         assert admin_response.json()["connection"]["dataset_count"] == 2
     finally:
@@ -863,7 +862,7 @@ def test_refresh_pins_intersects_member_dataset_grants(monkeypatch) -> None:
 
 
 def test_connection_detail_404s_for_another_workspaces_connection(monkeypatch) -> None:
-    """"Gone" and "your session is dead" are deliberately different answers.
+    """ "Gone" and "your session is dead" are deliberately different answers.
 
     The old page collapsed "gone", "not yours" and a dropped request into one
     string ("Connection not found."), so a lapsed session told the user their
@@ -1269,4 +1268,52 @@ def test_blocked_removal_audit_has_no_credential_material(monkeypatch) -> None:
         assert "database_name" not in blocked.payload
     finally:
         run_db(_delete_jobs(job_ids))
+        run_db(_cleanup_workspace_member(workspace_id, user_id))
+
+
+def test_starrocks_tls_policy_and_ca_validation(monkeypatch) -> None:
+    from unittest.mock import AsyncMock
+
+    from backend.api.routes import connections as routes
+
+    _configure_dev_master_key(monkeypatch)
+    workspace_id, user_id = uuid.uuid4(), uuid.uuid4()
+    run_db(_seed_workspace_member(workspace_id, user_id, role="admin"))
+    try:
+        validator = AsyncMock()
+        validator.validate.return_value = ValidationResult(status=ValidationStatus.OK)
+        monkeypatch.setattr(routes, "build_connection_validator", lambda: validator)
+        client = TestClient(create_app())
+        endpoint = f"/api/workspaces/{workspace_id}/connections"
+        headers = _auth_headers(user_id, workspace_id)
+        draft = dict(
+            name="Reader",
+            host="db",
+            database_name="core",
+            username="reader",
+            password="secret",
+            port=9030,
+            engine="starrocks",
+            tls=True,
+        )
+        invalid = "-----BEGIN CERTIFICATE-----\nBAD\n-----END CERTIFICATE-----"
+        for options in [
+            {"tls_ca_pem": ""},
+            {"tls_ca_pem": invalid},
+            {"tls_ca_pem": "x" * 65537},
+            {"tls_mode": "required", "tls_ca_pem": invalid},
+            {"engine": "postgresql", "tls_mode": "required"},
+        ]:
+            response = client.post(endpoint, headers=headers, json={**draft, **options})
+            assert response.status_code == 422
+            assert "secret" not in response.text
+        validator.validate.assert_not_awaited()
+        created = client.post(
+            endpoint, headers=headers, json={**draft, "tls_mode": "required"}
+        )
+        assert created.status_code == 201
+        assert created.json()["tls_mode"] == "required"
+        assert created.json()["tls"] is False
+        assert validator.validate.await_args.args[0].tls_mode == "required"
+    finally:
         run_db(_cleanup_workspace_member(workspace_id, user_id))

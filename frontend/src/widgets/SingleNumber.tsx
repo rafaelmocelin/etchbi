@@ -145,7 +145,7 @@ function NumberCard({
         >
           {shownValue}
         </p>
-        {comparison && !change ? (
+        {comparison && !change && comparison.delta ? (
           <span
             className="widget-delta widget-delta--single figures"
             style={{ background: tone.bg, color: tone.fg }}
@@ -176,7 +176,7 @@ function NumberCard({
             {versusLine(comparison.label, formatCompact(baseline as number, read.format))}
           </p>
         </>
-      ) : comparison ? (
+      ) : comparison && (comparison.baseline_value || comparison.delta) ? (
         <p className="widget-card-note mt-1.5">
           {comparison.baseline_value
             ? `vs. ${comparison.baseline_value} · ${comparison.label}`

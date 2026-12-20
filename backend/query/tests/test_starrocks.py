@@ -32,7 +32,12 @@ _PASSWORD = "synthetic-sr-test"
 
 def _target(user: str, *, password: str = _PASSWORD) -> ConnectionTarget:
     return ConnectionTarget(
-        "127.0.0.1", 59030, _DATABASE, f"sr_driver_test_{user}", password
+        "127.0.0.1",
+        59030,
+        _DATABASE,
+        f"sr_driver_test_{user}",
+        password,
+        engine="starrocks",
     )
 
 
@@ -130,6 +135,8 @@ async def test_pool_deadline_releases_lease_and_discards_interrupted_socket(
                     "TO USER 'read'@'%'"
                 }
             ]
+        if sql == "SHOW GRANTS FOR ROLE 'public'":
+            return []
         if interrupt_query:
             await asyncio.Event().wait()
         return [{"value": 1}]
@@ -203,7 +210,7 @@ async def local_starrocks() -> AsyncIterator[None]:
                 "TO USER 'sr_driver_test_live_read'@'%'",
                 "INSERT, SELECT ON TABLE sr_driver_test.live_numbers "
                 "TO USER 'sr_driver_test_live_write'@'%'",
-                "SELECT ON TABLE sr_driver_test.live_numbers "
+                "INSERT, SELECT ON TABLE sr_driver_test.live_numbers "
                 "TO ROLE sr_driver_test_live_reader",
                 "sr_driver_test_live_reader TO USER 'sr_driver_test_live_role'@'%'",
             ):
@@ -234,9 +241,11 @@ async def test_local_starrocks_reader_contract(local_starrocks: None) -> None:
     missing = await starrocks.probe(replace(target, database_name="sr_driver_missing"))
     assert not missing.ok and "database name" in (missing.error_detail or "")
 
-    plaintext = await starrocks.probe(replace(_target("live_read"), tls=True))
+    plaintext = await starrocks.probe(
+        replace(_target("live_read"), tls_mode="verify_identity")
+    )
     assert not plaintext.ok
-    assert "TLS negotiation failed" in (plaintext.error_detail or "")
+    assert "TLS certificate verification failed" in (plaintext.error_detail or "")
 
     denied = await starrocks.probe(_target("live_ungranted"))
     assert not denied.ok and denied.error_code == "missing_select_privilege"
@@ -376,3 +385,175 @@ async def test_local_starrocks_control_sql(local_starrocks: None) -> None:
         assert await pool.fetch(anchored.sql) == [{"total": Decimal("12.25")}]
     finally:
         await pool.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("failure", [None, "write", "denied", "missing"])
+async def test_role_graph(monkeypatch, failure):
+    calls = []
+
+    async def read(connection, sql):
+        calls.append(sql)
+        if sql == "SHOW GRANTS":
+            grants = ["GRANT 'gold', 'core', 'public' TO 'reader'@'100.113.%'"]
+        elif sql == "SHOW GRANTS FOR ROLE 'gold'":
+            grants = ["GRANT 'nested' TO ROLE 'gold'"]
+        elif sql == "SHOW GRANTS FOR ROLE 'nested'":
+            grants = [
+                "GRANT 'gold' TO ROLE 'nested'",
+                "GRANT USAGE ON FUNCTION core.f(INT) TO ROLE 'nested'",
+            ]
+            if failure != "missing":
+                grants.append(
+                    "GRANT SELECT ON ALL VIEWS IN DATABASE core TO ROLE 'nested'"
+                )
+        elif sql == "SHOW GRANTS FOR ROLE 'public'":
+            return []
+        else:
+            assert sql == "SHOW GRANTS FOR ROLE 'core'"
+            if failure == "denied":
+                raise aiomysql.OperationalError(1044, "denied")
+            grants = [
+                "GRANT USAGE ON ALL FUNCTIONS IN DATABASE core TO ROLE 'core'",
+                "GRANT USAGE ON CATALOG default_catalog TO ROLE 'core'",
+            ]
+            if failure == "write":
+                grants.append("GRANT INSERT ON TABLE core.t TO ROLE 'core'")
+        return [{"Grants": grant} for grant in grants]
+
+    monkeypatch.setattr(starrocks, "_read_rows", read)
+    status = await starrocks._validate_grants(starrocks._ReaderConnection())
+    assert len(calls) == (4 if failure in ("write", "denied") else 5)
+    assert (
+        status
+        is {
+            None: ValidationStatus.OK,
+            "missing": ValidationStatus.MISSING_SELECT_PRIVILEGE,
+            "denied": ValidationStatus.READ_WRITE_ROLE,
+            "write": ValidationStatus.READ_WRITE_ROLE,
+        }[failure]
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("wide", [True, False])
+async def test_role_limits(monkeypatch, wide):
+    calls = 0
+
+    async def read(connection, sql):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            roles = ", ".join(f"'r{i}'" for i in range(65 if wide else 1))
+            return [{"Grants": f"GRANT {roles} TO USER 'u'@'%'"}]
+        role = sql.split("'")[1]
+        grant = "SELECT ON TABLE db.t" if wide else f"'r{calls}'"
+        return [{"Grants": f"GRANT {grant} TO ROLE '{role}'"}]
+
+    monkeypatch.setattr(starrocks, "_read_rows", read)
+    status = await starrocks._validate_grants(starrocks._ReaderConnection())
+    assert status is ValidationStatus.READ_WRITE_ROLE
+    assert calls == (65 if wide else 6)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("source", ["cause", "context", "code", "message"])
+async def test_probe_explains_tls_errors(monkeypatch, source):
+    async def connect(target):
+        if source == "code":
+            raise aiomysql.OperationalError(5205, "denied")
+        if source == "message":
+            raise aiomysql.OperationalError(2003, "Insecure transport prohibited")
+        error = aiomysql.OperationalError(2003, "unreachable")
+        setattr(error, f"__{source}__", ssl.SSLCertVerificationError())
+        raise error
+
+    monkeypatch.setattr(starrocks, "_connect", connect)
+    verdict = await starrocks.probe(_target("read"))
+    expected = (
+        "requires TLS" if source in ("code", "message") else "verification failed"
+    )
+    assert expected in (verdict.error_detail or "")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["required", "verify_identity", "disabled"])
+async def test_wire_policy(monkeypatch, mode):
+    from dataclasses import replace
+    from unittest.mock import AsyncMock
+
+    monkeypatch.setattr(starrocks._ReaderConnection, "_connect", AsyncMock())
+    query = AsyncMock()
+    monkeypatch.setattr(starrocks._ReaderConnection, "query", query)
+    connection = await starrocks._connect(replace(_target("read"), tls_mode=mode))
+    context = connection._ssl_context
+    if mode == "disabled":
+        assert not context
+    else:
+        assert context.check_hostname == (mode == "verify_identity")
+        assert context.verify_mode == (
+            ssl.CERT_REQUIRED if mode == "verify_identity" else ssl.CERT_NONE
+        )
+    assert all("SET ROLE" not in call.args[0] for call in query.await_args_list)
+    connection.close()
+
+
+@pytest.mark.asyncio
+async def test_rejected_grant_closes_probe_and_pool_before_reads(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    sockets = [_Socket(), _Socket()]
+    monkeypatch.setattr(starrocks, "_connect", AsyncMock(side_effect=sockets))
+    read = AsyncMock(return_value=[{"Grants": "GRANT INSERT ON TABLE t TO 'u'@'%'"}])
+    monkeypatch.setattr(starrocks, "_read_rows", read)
+    target = _target("writer")
+    assert (await starrocks.probe(target)).health is ConnectionHealthStatus.READ_WRITE
+    pool = starrocks.StarRocksPool(target)
+    with pytest.raises(ReadOnlyRoleRequired):
+        await pool.fetch("SELECT 1")
+    assert all(sock.closed for sock in sockets)
+    assert [call.args[1] for call in read.await_args_list] == ["SHOW GRANTS"] * 2
+    await pool.close()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("case", ["empty", "readonly", "write", "denied"])
+async def test_implicit_public_role_verified_and_fails_closed(monkeypatch, case):
+    calls: list[str] = []
+
+    async def read(connection, sql):
+        calls.append(sql)
+        if sql == "SHOW GRANTS":
+            return [
+                {
+                    "Grants": "GRANT SELECT ON TABLE sr_driver_test.numbers "
+                    "TO USER 'reader'@'%'"
+                }
+            ]
+        assert sql == "SHOW GRANTS FOR ROLE 'public'"
+        if case == "denied":
+            raise aiomysql.OperationalError(5203, "Access denied")
+        if case == "empty":
+            return []
+        if case == "readonly":
+            return [
+                {
+                    "Grants": "GRANT USAGE ON CATALOG default_catalog "
+                    "TO ROLE 'public'"
+                }
+            ]
+        return [
+            {
+                "Grants": "GRANT INSERT ON TABLE sr_driver_test.numbers "
+                "TO ROLE 'public'"
+            }
+        ]
+
+    monkeypatch.setattr(starrocks, "_read_rows", read)
+    status = await starrocks._validate_grants(starrocks._ReaderConnection())
+    assert calls == ["SHOW GRANTS", "SHOW GRANTS FOR ROLE 'public'"]
+    assert status is (
+        ValidationStatus.OK
+        if case in ("empty", "readonly")
+        else ValidationStatus.READ_WRITE_ROLE
+    )

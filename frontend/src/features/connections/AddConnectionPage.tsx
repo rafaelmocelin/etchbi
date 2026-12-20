@@ -25,6 +25,7 @@ import {
   ENGINE_OPTIONS,
   engineLabel,
   grantRequest,
+  tlsFields,
 } from '@/features/connections/connectionEngine'
 import { parseConnectionString } from '@/features/connections/connectionString'
 import { routePath } from '@/lib/routePolicy'
@@ -143,7 +144,13 @@ export function AddConnectionPage() {
     const next = changeEngine(form.engine, portText, value)
     if (!next) return
     setPortText(next.portText)
-    setForm((current) => ({ ...current, engine: next.engine, tls: next.tls }))
+    setForm((current) => ({
+      ...current,
+      engine: next.engine,
+      tls_mode: undefined,
+      tls_ca_pem: undefined,
+      ...tlsFields(next.engine),
+    }))
     setConnectionString('')
     clearTestState()
   }
@@ -456,7 +463,13 @@ export function AddConnectionPage() {
               </div>
             </div>
             {settings.verified_tls_option && (
-              <ConnectionTlsField checked={form.tls} onChange={(value) => updateField('tls', value)} />
+              <ConnectionTlsField
+                {...tlsFields(form.engine, form)}
+                onChange={(fields) => {
+                  setForm((current) => ({ ...current, ...tlsFields(current.engine, fields) }))
+                  clearTestState()
+                }}
+              />
             )}
           </section>
 

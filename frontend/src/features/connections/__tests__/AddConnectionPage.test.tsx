@@ -113,8 +113,8 @@ describe('AddConnectionPage', () => {
     await user.click(screen.getByRole('option', { name: 'StarRocks' }))
     expect(screen.getByRole('textbox', { name: 'Port' })).toHaveValue('9030')
     expect(screen.queryByLabelText(/connection string/i)).not.toBeInTheDocument()
-    const tls = screen.getByRole('checkbox', { name: 'Require verified TLS' })
-    expect(tls).toBeChecked()
+    const tls = screen.getByRole('combobox', { name: 'TLS mode' })
+    expect(tls).toHaveTextContent('Verify certificate')
 
     fillCredentialFields({
       host: 'db.internal', port: '9030', database: 'gold', name: '', username: 'reader', password: 'secret',
@@ -124,20 +124,28 @@ describe('AddConnectionPage', () => {
     await user.click(testButton)
     expect(await screen.findByText(/StarRocks 4\.0\.1/)).toBeInTheDocument()
     expect(connectionsApi.testConnectionDraft).toHaveBeenLastCalledWith(
-      expect.objectContaining({ engine: 'starrocks', port: 9030, tls: true }),
+      expect.objectContaining({ engine: 'starrocks', port: 9030, tls: true, tls_mode: 'verify_identity' }),
     )
     expect(saveButton).toBeEnabled()
 
+    await user.type(screen.getByLabelText(/Custom CA certificate/), 'PEM')
+    expect(saveButton).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: /test connection/i }))
+    await screen.findByText('Connected · Read-only access verified')
+    expect(saveButton).toBeEnabled()
     await user.click(tls)
+    await user.click(screen.getByRole('option', { name: 'Encrypted (private network)' }))
+    expect(screen.queryByLabelText(/Custom CA certificate/)).not.toBeInTheDocument()
+    expect(screen.getByText(/trusted private network or VPN/)).toBeInTheDocument()
     expect(saveButton).toBeDisabled()
     await user.click(screen.getByRole('button', { name: /test connection/i }))
     await screen.findByText('Connected · Read-only access verified')
     expect(connectionsApi.testConnectionDraft).toHaveBeenLastCalledWith(
-      expect.objectContaining({ engine: 'starrocks', port: 9030, tls: false }),
+      expect.objectContaining({ engine: 'starrocks', port: 9030, tls: false, tls_mode: 'required', tls_ca_pem: null }),
     )
     await user.click(saveButton)
     expect(connectionsApi.createConnection).toHaveBeenCalledWith(
-      expect.objectContaining({ engine: 'starrocks', port: 9030, tls: false }),
+      expect.objectContaining({ engine: 'starrocks', port: 9030, tls: false, tls_mode: 'required', tls_ca_pem: null }),
     )
   })
 
